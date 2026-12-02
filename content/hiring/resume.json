@@ -53,7 +53,11 @@
       "url": "https://mauriciotaguchi.com.br/case-studies/dataflow.html",
       "repo": "https://github.com/MauricioTaguchi/data-analytics-platform",
       "text": "Personal platform for data import, validation and transformation with version history, undo, asynchronous processing and tests. Python/FastAPI, React, PostgreSQL, Celery and Redis.",
-      "demo": "https://mauriciotaguchi.com.br/demos/dataflow/"
+      "demo": "https://mauriciotaguchi.com.br/demos/dataflow/",
+      "retail_study": {
+        "label": "Brazilian retail study (IBGE)",
+        "url": "https://mauriciotaguchi.com.br/case-studies/brazil-retail.html"
+      }
     }
   ],
   "education": "B.Sc. in Computer Science | Universidade Paulista (UNIP), São Paulo | Graduated August 2026",
