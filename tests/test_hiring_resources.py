@@ -5,6 +5,15 @@ ROOT=Path(__file__).resolve().parents[1]
 LAB=ROOT/'public/case-studies/downloads/income-analysis-lab.zip'
 class HiringResourcesTests(unittest.TestCase):
     def test_resume_is_pdf(self):self.assertTrue((ROOT/'public/resume/mauricio-taguchi-resume.pdf').read_bytes().startswith(b'%PDF-'))
+    def test_pdf_links_to_retail_study_in_its_language(self):
+        for filename, study in [
+            ('mauricio-taguchi-resume.pdf', 'brazil-retail.html'),
+            ('mauricio-taguchi-curriculo-pt.pdf', 'varejo-brasil.html'),
+        ]:
+            with self.subTest(filename=filename):
+                document = (ROOT / 'public/resume' / filename).read_bytes()
+                uri = f'https://mauriciotaguchi.com.br/case-studies/{study}'.encode('ascii')
+                self.assertRegex(document, rb'/URI\s*\(' + re.escape(uri) + rb'\)')
     def test_resume_facts_match(self):
         text=(ROOT/'public/resume/index.html').read_text();self.assertIn('June 2024 - December 2025',text);self.assertIn('Graduated August 2026',text)
     def test_archive_contains_only_lab(self):

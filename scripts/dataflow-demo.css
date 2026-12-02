@@ -59,3 +59,12 @@
   .topbar-tools { margin-left: auto; }
   .title-line { flex-wrap: wrap; }
 }
+
+.retail-demo-pt {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 clamp(.65rem, 3vw, 2rem) 2rem;
+}
+.retail-demo-pt .retail-case table { max-width: none; }
+.retail-demo-pt .retail-case h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); }
+.retail-demo-pt [role="status"] { font-size: .9rem; }

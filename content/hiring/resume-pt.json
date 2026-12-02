@@ -53,7 +53,11 @@
       "url": "https://mauriciotaguchi.com.br/case-studies/dataflow.html",
       "repo": "https://github.com/MauricioTaguchi/data-analytics-platform",
       "text": "Plataforma pessoal para importação, validação e transformação de dados, com histórico de versões, desfazer, processamento assíncrono e testes. Python/FastAPI, React, PostgreSQL, Celery e Redis.",
-      "demo": "https://mauriciotaguchi.com.br/demos/dataflow/"
+      "demo": "https://mauriciotaguchi.com.br/demos/dataflow/",
+      "retail_study": {
+        "label": "Estudo do varejo brasileiro (IBGE)",
+        "url": "https://mauriciotaguchi.com.br/case-studies/varejo-brasil.html"
+      }
     }
   ],
   "education": "Bacharelado em Ciência da Computação | Universidade Paulista (UNIP), São Paulo | Concluído em agosto de 2026",

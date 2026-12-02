@@ -118,6 +118,9 @@ def monthly_figure(path, language="en"):
 
 def retail_body(snapshot, language="en"):
     copy = EDITIONS[language]
+    demo_url = "/demos/dataflow/?case=brazil-retail"
+    if language == "pt-BR":
+        demo_url += "&amp;lang=pt-BR"
     with snapshot.open(encoding="utf-8", newline="") as source:
         rows = list(csv.DictReader(source))
     if (len(rows) != len(SECTORS) or {int(row["activity_id"]) for row in rows} != set(SECTORS)
@@ -150,7 +153,7 @@ def retail_body(snapshot, language="en"):
       <h1>{copy['question']}</h1>
       <p class="lead">{copy['lead']}</p>
       <p>{copy['contribution']}</p>
-      <div class="actions"><a class="button" href="/demos/dataflow/?case=brazil-retail">{copy['demo']}</a></div>
+      <div class="actions"><a class="button" href="{demo_url}">{copy['demo']}</a></div>
       <figure aria-labelledby="retail-figure-title">
         <figcaption><h2 id="retail-figure-title">{copy['annual_title']}</h2>
           <p>{copy['annual_period']}</p></figcaption>
