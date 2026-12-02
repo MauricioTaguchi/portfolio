@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, io, json, shutil, subprocess, tempfile, urllib.request, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-COMMIT='c966f233b1e7d7c9757e62610c72f1c5031a85f6'
+COMMIT='58211858a8a8e252b58961131df90603c221729c'
 
 def replace_once(source, before, after):
     if source.count(before) != 1:
@@ -13,11 +13,12 @@ def replace_once(source, before, after):
 def adapt_app(source):
     for before, after in [
         ('onConnect={() => openSignIn()}', 'onConnect={() => setNotice("This public demo uses sample data only. Accounts and API connections are unavailable here.")}'),
-        ('disabled={combinedBusy} onChange={(event) => { const file', 'disabled={true} onChange={(event) => { const file'),
+        ('const uploadDisabled = combinedBusy || (auth.live && !auth.project);', 'const uploadDisabled = true;'),
+        ('disabled={uploadDisabled} onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file); }}', 'disabled={uploadDisabled}'),
         ('Explore the sample, or sign in to save your datasets and return to your work later.', 'Explore the sample data here. To save datasets, jobs, and lineage, run the full platform.'),
         ('Explore the sample, or sign in to save and reopen your own work.', 'The sample is ready to explore. Changes stay in this tab and reset when you reload.'),
         ('The service is unavailable right now. You can keep exploring the sample.', 'This demo runs without a backend. Use the full platform for server features.'),
-        ('className={`primary file-button${combinedBusy ? " disabled" : ""}`} aria-disabled={combinedBusy}', 'className="primary file-button disabled" aria-disabled={true} title="File uploads are available in the full platform."'),
+        ('className={`primary file-button${uploadDisabled ? " disabled" : ""}`} aria-disabled={uploadDisabled}', 'className="primary file-button disabled" aria-disabled={uploadDisabled} title="File uploads are available in the full platform."'),
         ('"Upload dataset"', '"Upload disabled"'),
     ]:
         source = replace_once(source, before, after)
@@ -89,7 +90,7 @@ def main():
             if file.is_file():notices.append(str(file.relative_to(front/'node_modules'))+'\n'+file.read_text(errors='replace'))
         if (work/'LICENSE').exists():notices.insert(0,'DataFlow project\n'+(work/'LICENSE').read_text())
         (output/'THIRD-PARTY-NOTICES.txt').write_text('\n\n'.join(notices))
-        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sample only; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled with a visible unavailable state','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
+        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sample only; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled and its file-selection handler removed', 'Five-order sales replay and its undo run in memory','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
         if any(p.suffix.lower() in {'.ttf','.woff','.woff2','.otf'} for p in output.rglob('*')):raise ValueError('Unexpected font files in output')
         print('Built isolated sample-only DataFlow frontend from '+COMMIT)
 if __name__=='__main__':main()

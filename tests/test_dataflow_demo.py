@@ -16,11 +16,12 @@ demo = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(demo)
 
 APP = '''onConnect={() => openSignIn()}
-disabled={combinedBusy} onChange={(event) => { const file
+const uploadDisabled = combinedBusy || (auth.live && !auth.project);
+disabled={uploadDisabled} onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file); }}
 Explore the sample, or sign in to save your datasets and return to your work later.
 Explore the sample, or sign in to save and reopen your own work.
 The service is unavailable right now. You can keep exploring the sample.
-className={`primary file-button${combinedBusy ? " disabled" : ""}`} aria-disabled={combinedBusy}
+className={`primary file-button${uploadDisabled ? " disabled" : ""}`} aria-disabled={uploadDisabled}
 "Upload dataset"
 "Export preview CSV (up to 100 rows)"
 '''
@@ -36,15 +37,17 @@ class DataFlowDemoTests(unittest.TestCase):
 
     def test_public_boundary_disables_uploads_and_connections(self):
         adapted = demo.adapt_app(APP)
-        self.assertIn('disabled={true} onChange=', adapted)
+        self.assertIn('const uploadDisabled = true;', adapted)
+        self.assertIn('disabled={uploadDisabled}', adapted)
+        self.assertNotIn('void upload(file)', adapted)
         self.assertIn('Accounts and API connections are unavailable here.', adapted)
-        self.assertIn('aria-disabled={true}', adapted)
+        self.assertIn('aria-disabled={uploadDisabled}', adapted)
         self.assertNotIn('onConnect={() => openSignIn()}', adapted)
         self.assertIn('Export preview CSV (up to 100 rows)', adapted)
         self.assertIn('reset when you reload', adapted)
 
     def test_changed_or_duplicated_upload_hook_fails_closed(self):
-        hook = 'disabled={combinedBusy} onChange={(event) => { const file'
+        hook = 'disabled={uploadDisabled} onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file); }}'
         for source in (APP.replace(hook, 'changed'), APP + hook):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'boundary changed'):
                 demo.adapt_app(source)

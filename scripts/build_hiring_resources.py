@@ -15,7 +15,7 @@ PUBLIC=ROOT/'public'
 SOURCE=PUBLIC/'case-studies/data/income.csv'
 BASE='https://mauriciotaguchi.com.br'
 INCOME_COMMIT='5810d34116d0e8da9ab10005c561359e73a8560a'
-DATAFLOW_COMMIT='f5f81fcbf6cc595ad19183048470e8f881a18c0e'
+DATAFLOW_COMMIT='58211858a8a8e252b58961131df90603c221729c'
 
 def write(path:Path,text:str):
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8')

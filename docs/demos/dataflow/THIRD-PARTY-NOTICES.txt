@@ -10152,7 +10152,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 
-.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/LICENSE
+.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio>
@@ -10176,7 +10176,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-.pnpm/cross-spawn@7.0.6/node_modules/which/LICENSE
+.pnpm/cross-spawn@7.1.2/node_modules/which/LICENSE
 The ISC License
 
 Copyright (c) Isaac Z. Schlueter and Contributors
@@ -14374,7 +14374,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-.pnpm/minimatch@11.0.4/node_modules/brace-expansion/LICENSE
+.pnpm/minimatch@11.0.8/node_modules/brace-expansion/LICENSE
 MIT License
 
 Copyright Julian Gruber <julian@juliangruber.com>
@@ -14400,7 +14400,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-.pnpm/minimatch@11.0.4/node_modules/minimatch/LICENSE.md
+.pnpm/minimatch@11.0.8/node_modules/minimatch/LICENSE.md
 # Blue Oak Model License
 
 Version 1.0.0
