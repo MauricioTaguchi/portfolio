@@ -119,6 +119,18 @@ def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
     activity_filter.check()
     expect(rows).to_have_count(1)
     expect(rows.first).to_contain_text('Livros, jornais, revistas e papelaria')
+    if portuguese:
+        with page.expect_download() as download:
+            frame.get_by_role('button', name='Baixar CSV das oito atividades').click()
+        with tempfile.TemporaryDirectory() as temp:
+            exported = Path(temp) / 'atividades.csv'
+            download.value.save_as(exported)
+            with exported.open(encoding='utf-8-sig', newline='') as source:
+                records = list(csv.DictReader(source))
+        assert [item['activity_pt'] for item in records] == [item['activity_pt'] for item in sectors]
+        for actual, expected in zip(records, sectors):
+            assert all(Decimal(actual[key]) == Decimal(expected[key]) for key in fields)
+        expect(frame.get_by_role('status').filter(has_text='pronto para baixar')).to_be_visible()
     page.screenshot(path=str(evidence / f'{width}-dataflow-retail-{language}.png'))
     activity_filter.uncheck()
     expect(rows).to_have_count(8)
