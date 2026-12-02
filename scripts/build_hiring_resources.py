@@ -16,7 +16,7 @@ PUBLIC=ROOT/'public'
 SOURCE=PUBLIC/'case-studies/data/income.csv'
 BASE='https://mauriciotaguchi.com.br'
 INCOME_COMMIT='5810d34116d0e8da9ab10005c561359e73a8560a'
-DATAFLOW_COMMIT='58211858a8a8e252b58961131df90603c221729c'
+DATAFLOW_COMMIT='8c56e802b01af4364c8fec049eb8f4d5b188520b'
 
 def write(path:Path,text:str):
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8')
@@ -60,7 +60,7 @@ def cases(rows):
     write(PUBLIC/'case-studies/brazil-income.html',page('Brazil income analysis','A reproducible case study of quarterly income data, its grain, SQL queries and interpretation.',body,'case-studies/brazil-income.html',social_image='images/brazil-income-featured.png',social_image_alt='BrazilIncome: real income charts across Brazil, with Q1 2026 selected in the historical IBGE SIDRA snapshot.'))
     body=f'''<div class="eyebrow">DATAFLOW / SALES ANALYSIS</div>
 <h1>Which sales channel<br><span>actually leads?</span></h1>
-<p class="lead">In a five-row sample, Retail appears to lead until you find a R$899.90 chair order recorded twice. Count it once and Online leads by R$498.10 on orders with a recorded amount.</p><div class="actions"><a class="button" href="/demos/dataflow/?case=sales-replay">Replay the sales case</a><a class="button secondary" href="{dataflow}">Inspect the source</a></div><p class="small">The demo uses synthetic data and resets when you reload.</p>
+<p class="lead">In a five-row sample, Retail appears to lead until you find a R$899.90 chair order recorded twice. Count it once and Online leads by R$498.10 on orders with a recorded amount.</p><div class="actions"><a class="button" href="/demos/dataflow/?case=sales-replay">Replay the sales case</a><a class="button secondary" href="{dataflow}">Inspect the source</a></div><p class="small">This sales case uses synthetic orders. Reload to restore the original five rows.</p>
 <h2>What counts as a second sale?</h2>
 <p>Both chair rows have the same order ID and match in every field. Two monitor orders also share a customer, date and amount, but carry distinct IDs. Both purchases belong in the total. A fourth order has no amount, so the lead applies only to the recorded sales.</p>
 <h2>My contribution</h2>

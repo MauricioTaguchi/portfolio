@@ -91,6 +91,32 @@ def check(base,evidence):
                     assert len(sectors) == 8
                     matches = [row['activity_id'] for row in sectors if float(row['nominal_revenue_change_pct']) > 0 and float(row['sales_volume_change_pct']) < 0]
                     assert matches == ['6']
+                    page.get_by_role('link', name='Explore the eight sectors in DataFlow', exact=True).click()
+                    retail_frame = page.frame_locator('iframe')
+                    retail_case = retail_frame.get_by_role('region', name='Where did revenue rise as sales volume fell?')
+                    activity_table = retail_case.get_by_role('table', name='Annual change by retail activity')
+                    expect(activity_table.locator('tbody tr')).to_have_count(8)
+                    for sector in sectors:
+                        row = activity_table.locator('tbody tr').filter(has_text=sector['activity_pt'])
+                        expected = [
+                            f"{float(sector[field]):+.1f}{unit}".replace('-', '−')
+                            for field, unit in [('nominal_revenue_change_pct', '%'), ('sales_volume_change_pct', '%'), ('gap_pp', ' pp')]
+                        ]
+                        expect(row.get_by_role('cell')).to_have_text(expected)
+                    activity_filter = retail_case.get_by_role('checkbox', name='Show only sectors with rising revenue and falling volume')
+                    activity_filter.check()
+                    expect(activity_table.locator('tbody tr')).to_have_count(1)
+                    match = activity_table.locator('tbody tr').first
+                    expect(match).to_contain_text('Livros, jornais, revistas e papelaria')
+                    expect(match).to_contain_text('+4.8%')
+                    expect(match).to_contain_text('−0.9%')
+                    expect(match).to_contain_text('+5.7 pp')
+                    activity_filter.uncheck()
+                    expect(activity_table.locator('tbody tr')).to_have_count(8)
+                    expect(retail_frame.get_by_label('Upload dataset file', exact=True)).to_be_disabled()
+                    page.screenshot(path=str(evidence/f'{width}-dataflow-retail.png'))
+                    page.get_by_role('navigation', name='Demo navigation').get_by_role('link', name='Case study', exact=True).click()
+                    expect(page.get_by_role('heading', level=1)).to_have_text('Where did retail revenue rise as sales volume fell?')
                     for path in ['case-studies/','case-studies/brazil-income.html','case-studies/dataflow.html','resume/']:
                         response=page.goto(base+path,wait_until='networkidle');assert response.status==200
                         expect(page.locator('html')).to_have_attribute('lang','en');assert page.locator('h1').count()==1
@@ -181,7 +207,7 @@ def check(base,evidence):
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
-                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
+                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','retail study opens a filterable eight-sector DataFlow workspace','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
                     (evidence/f'{width}-failure.json').write_text(json.dumps({'error':str(error),'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests},indent=2))
                     page.screenshot(path=str(evidence/f'{width}-failure.png'),full_page=True);raise
