@@ -44,7 +44,7 @@ PT_BR = {
     "question": "Em qual atividade do varejo a receita subiu e o volume de vendas caiu?",
     "lead": "Das oito atividades do varejo brasileiro, apenas o segmento de livros, jornais, revistas e papelaria apresentou esse resultado. Em 2025, a receita nominal cresceu <strong>4,8%</strong> e o volume de vendas caiu <strong>0,9%</strong> em relação a 2024.",
     "contribution": "Cruzei duas tabelas do IBGE pelo código de cada atividade e criei um filtro no DataFlow para identificar onde a receita subiu enquanto o volume caiu.",
-    "demo": "Explorar as oito atividades no DataFlow (em inglês)",
+    "demo": "Explorar as oito atividades no DataFlow",
     "annual_title": "Receita e volume de vendas por atividade",
     "annual_period": "Brasil · janeiro a dezembro de 2025 em relação ao mesmo período de 2024 · variação (%)",
     "national": "No varejo brasileiro, o volume de vendas cresceu <strong>1,6%</strong>. No segmento de livros e papelaria, caiu <strong>0,9%</strong>. A variação do setor ficou <strong>2,5 pontos percentuais abaixo</strong> da nacional.",

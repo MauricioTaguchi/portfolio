@@ -1,0 +1,20 @@
+{
+  "\"en-US\"": "\"pt-BR\"",
+  "Where did revenue rise as sales volume fell?": "Em qual atividade a receita subiu e o volume de vendas caiu?",
+  "IBGE’s December 2025 release compares January–December 2025 with January–December 2024 across Brazil’s eight main retail activities. Volume measures sales adjusted for price changes.": "A Pesquisa Mensal de Comércio do IBGE compara as oito principais atividades do varejo brasileiro em 2025 com o mesmo período de 2024. O índice de volume desconta a variação de preços.",
+  "The comparison needs {missing.join(\", \")}. Undo the change in Transformations to restore the source columns.": "Para fazer a comparação, faltam as colunas {missing.join(\", \")}. Reabra o estudo para restaurar os dados.",
+  "Show only sectors with rising revenue and falling volume": "Mostrar apenas atividades em que a receita subiu e o volume caiu",
+  "${matches.length} of ${comparable} comparable sectors meet both conditions.": "Exibindo ${displayed.length} de ${sectors.length} atividades. O filtro identifica ${matches.length} de ${comparable} atividades comparáveis.",
+  "No comparable sectors in the current preview.": "A prévia atual não contém atividades comparáveis.",
+  "${sectors.length - comparable} rows lack an activity name or a numeric rate.": "Registros sem nome da atividade ou sem taxa numérica: ${sectors.length - comparable}.",
+  "Annual change by retail activity": "Variação anual por atividade do varejo",
+  "<th scope=\"col\">Activity</th>": "<th scope=\"col\">Atividade</th>",
+  "<th scope=\"col\">Nominal revenue</th>": "<th scope=\"col\">Receita nominal</th>",
+  "<th scope=\"col\">Sales volume</th>": "<th scope=\"col\">Volume de vendas</th>",
+  "Gap (pp)": "Diferença (p.p.)",
+  "\" pp\"": "\" p.p.\"",
+  "Gap is nominal growth minus volume growth, in percentage points. The filter changes this table only. The dataset and CSV export keep the full current preview.": "A diferença, em pontos percentuais, é a variação da receita nominal menos a variação do volume. O CSV inclui as oito atividades, mesmo com o filtro ativo.",
+  "IBGE source tables": "Tabelas do IBGE",
+  ">Sales volume</a>": ">Volume de vendas</a>",
+  ">Nominal revenue</a>": ">Receita nominal</a>"
+}
