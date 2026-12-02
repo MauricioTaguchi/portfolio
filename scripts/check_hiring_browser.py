@@ -1,6 +1,8 @@
 """Verify recruiter entry points, snapshot filters and the isolated DataFlow demo."""
 from __future__ import annotations
-import argparse,csv,io,json,os,tempfile
+import argparse,csv,io,json,os,re,tempfile
+from calendar import month_name
+from decimal import Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -10,6 +12,72 @@ from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
+
+PT_MONTHS = ('janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
+             'setembro', 'outubro', 'novembro', 'dezembro')
+
+
+def check_monthly_retail(page, language):
+    portuguese = language == 'pt-BR'
+    figure = page.locator('figure[aria-labelledby="retail-monthly-title"]')
+    expect(figure).to_have_accessible_name(re.compile(r'\S'))
+    expect(figure.get_by_role('img')).to_be_visible()
+    summary = figure.locator('summary')
+    expect(summary).to_have_accessible_name(re.compile('12'))
+    summary.focus()
+    summary.press('Enter')
+    table = figure.get_by_role('table')
+    expect(table).to_have_accessible_name(re.compile(r'\S'))
+    expect(table).to_be_visible()
+    rows = table.locator('tbody tr')
+    expect(rows).to_have_count(12)
+    with page.expect_download() as download:
+        figure.get_by_role('link', name=re.compile('CSV')).click()
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / 'monthly.csv'
+        assert download.value.suggested_filename == 'ibge-books-monthly-2025.csv'
+        download.value.save_as(path)
+        assert path.read_bytes() == (ROOT / 'public/case-studies/data' / download.value.suggested_filename).read_bytes()
+        with path.open(encoding='utf-8-sig', newline='') as source:
+            observations = list(csv.DictReader(source))
+    assert [item['month'] for item in observations] == [f'2025-{n:02d}' for n in range(1, 13)]
+    for number, item in enumerate(observations, start=1):
+        row = rows.nth(number - 1)
+        month = PT_MONTHS[number - 1] if portuguese else month_name[number]
+        expect(row.get_by_role('rowheader')).to_have_text(month, ignore_case=True)
+        revenue = Decimal(item['nominal_revenue_change_pct'])
+        volume = Decimal(item['sales_volume_change_pct'])
+        values = [f'{value:+.1f}%'.replace('-', '−') for value in (revenue, volume)]
+        if portuguese:
+            values = [value.replace('.', ',') for value in values]
+        yes, no = ('Sim', 'Não') if portuguese else ('Yes', 'No')
+        expect(row.get_by_role('cell')).to_have_text([*values, yes if revenue > 0 > volume else no])
+    # Check rendered SVG coordinates: a CSS transform can move a series while its data and table stay correct.
+    plot = figure.locator('.monthly-chart').evaluate("""chart => {
+        const svg = chart.querySelector('svg');
+        const bounds = svg.getBoundingClientRect();
+        const ticks = [...chart.querySelectorAll('.monthly-y span')].map(tick => ({
+            value: parseFloat(tick.textContent.replace('−', '-')), y: tick.getBoundingClientRect().top + tick.offsetHeight / 2
+        }));
+        const values = {};
+        for (const key of ['revenue', 'volume']) {
+            const line = svg.querySelector('polyline.monthly-' + key);
+            values[key] = [...line.points].map(p => {
+                const rendered = p.matrixTransform(line.getScreenCTM());
+                return [rendered.x, rendered.y];
+            });
+        }
+        return {left: bounds.left, width: bounds.width, ticks, values};
+    }""")
+    low, high = min(plot['ticks'], key=lambda t: t['value']), max(plot['ticks'], key=lambda t: t['value'])
+    for key, field in [('revenue', 'nominal_revenue_change_pct'), ('volume', 'sales_volume_change_pct')]:
+        for index, (item, (x, y)) in enumerate(zip(observations, plot['values'][key], strict=True)):
+            expected_x = plot['left'] + (index + 0.5) * plot['width'] / 12
+            fraction = (float(item[field]) - low['value']) / (high['value'] - low['value'])
+            expected_y = low['y'] + fraction * (high['y'] - low['y'])
+            assert abs(x - expected_x) <= 2 and abs(y - expected_y) <= 2, (item['month'], key, x, y)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+    summary.press('Enter')
 
 def check(base,evidence):
     evidence.mkdir(parents=True,exist_ok=True);records=[]
@@ -73,6 +141,9 @@ def check(base,evidence):
                     page.get_by_role('link', name='Read retail analysis', exact=True).click()
                     expect(page.get_by_role('heading', level=1)).to_have_text('Where did retail revenue rise as sales volume fell?')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                    expect(page.locator('html')).to_have_attribute('lang', 'en')
+                    expect(page.locator('.retail-benchmark')).to_contain_text(re.compile(r'1\.6%.*0\.9%.*2\.5 percentage points'))
+                    check_monthly_retail(page, 'en')
                     retail_figure = page.get_by_role('figure', name='Revenue and volume by retail segment')
                     expect(retail_figure).to_be_visible()
                     retail_table = retail_figure.get_by_role('table')
@@ -91,7 +162,32 @@ def check(base,evidence):
                     assert len(sectors) == 8
                     matches = [row['activity_id'] for row in sectors if float(row['nominal_revenue_change_pct']) > 0 and float(row['sales_volume_change_pct']) < 0]
                     assert matches == ['6']
-                    page.get_by_role('link', name='Explore the eight sectors in DataFlow', exact=True).click()
+                    demo = '/demos/dataflow/?case=brazil-retail'
+                    english_cta = page.get_by_role('link', name='Explore the eight sectors in DataFlow', exact=True)
+                    expect(english_cta).to_have_attribute('href', demo)
+                    pt_link = page.locator('a[hreflang="pt-BR"]')
+                    expect(pt_link).to_have_accessible_name(re.compile('Português', re.I))
+                    pt_link.click()
+                    expect(page).to_have_url(base + 'case-studies/varejo-brasil.html')
+                    expect(page.locator('html')).to_have_attribute('lang', 'pt-BR')
+                    expect(page.locator('.retail-benchmark')).to_contain_text(re.compile(r'1,6%.*0,9%.*2,5 pontos percentuais'))
+                    check_monthly_retail(page, 'pt-BR')
+                    pt_table = page.locator('figure[aria-labelledby="retail-figure-title"]').get_by_role('table')
+                    expect(pt_table.locator('tbody tr')).to_have_count(8)
+                    pt_books = pt_table.get_by_role('row').filter(has_text='Livros, jornais, revistas e papelaria')
+                    expect(pt_books.get_by_role('cell')).to_have_text(['+4,8%', '−0,9%'])
+                    pt_cta = page.locator(f'a[href="{demo}"]')
+                    expect(pt_cta).to_have_accessible_name(re.compile('DataFlow'))
+                    en_link = page.locator('a[hreflang="en"]')
+                    expect(en_link).to_have_accessible_name(re.compile('English', re.I))
+                    en_link.click()
+                    expect(page).to_have_url(base + 'case-studies/brazil-retail.html')
+                    if width < 600:
+                        pt_link.click()
+                        pt_cta.click()
+                    else:
+                        english_cta.click()
+                    expect(page).to_have_url(base.rstrip('/') + demo)
                     retail_frame = page.frame_locator('iframe')
                     retail_case = retail_frame.get_by_role('region', name='Where did revenue rise as sales volume fell?')
                     activity_table = retail_case.get_by_role('table', name='Annual change by retail activity')
@@ -207,7 +303,7 @@ def check(base,evidence):
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
-                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','retail study opens a filterable eight-sector DataFlow workspace','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
+                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','retail study opens a filterable eight-sector DataFlow workspace','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
                     (evidence/f'{width}-failure.json').write_text(json.dumps({'error':str(error),'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests},indent=2))
                     page.screenshot(path=str(evidence/f'{width}-failure.png'),full_page=True);raise
