@@ -7,6 +7,7 @@
     "File input disabled and its file-selection handler removed",
     "Five-order sales replay and its undo run in memory",
     "Eight retail activities from the IBGE release are available for local comparison",
+    "Portuguese retail view shares the pinned filter, source rows and native CSV export",
     "Password reset fragments are removed without opening account actions",
     "API interceptor rejects all requests",
     "connect-src and form-action disabled",
@@ -15,5 +16,5 @@
     "Guided tour and status explain the sample-only scope",
     "Supporting labels use readable sizes on small screens"
   ],
-  "source_archive_sha256": "99a75c5431ce0b6659cec5f103dfbca950409c61f7485611d5ab019b886110cf"
+  "source_archive_sha256": "dacd07b69ec45989192be18fa367f43ba37a2de2d3f030c0cc1b5d67ecd4303d"
 }
