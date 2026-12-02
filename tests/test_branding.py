@@ -11,7 +11,15 @@ class BrandingTests(unittest.TestCase):
         self.assertIn('Maurício',source)
     def test_public_page_marks_and_mirror(self):
         pages=[p for p in (ROOT/'public').rglob('*.html') if 'class="brand"' in p.read_text()]
-        self.assertEqual(len(pages),11)
+        expected_pages = {
+            'blog/index.html', 'blog/csv-validation.html', 'blog/data-revisions.html',
+            'blog/reproduce.html', 'blog/sdk-evaluation.html', 'blog/study-guide.html',
+            'case-studies/index.html', 'case-studies/brazil-income.html',
+            'case-studies/dataflow.html', 'case-studies/brazil-retail.html',
+            'demos/income/index.html', 'resume/index.html',
+        }
+        missing = expected_pages - {p.relative_to(ROOT/'public').as_posix() for p in pages}
+        self.assertFalse(missing, f'Missing branded public pages: {sorted(missing)}')
         for p in pages:
             with self.subTest(page=str(p)):
                 self.assertIn('>TM<span>',p.read_text())
