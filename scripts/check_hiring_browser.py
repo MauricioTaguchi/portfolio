@@ -138,13 +138,23 @@ def check(base,evidence):
                     expect(table.get_by_role('cell',name='3497.9',exact=True)).to_be_visible()
                     assert table.evaluate('(element) => element.scrollWidth <= element.clientWidth + 1')
                     page.screenshot(path=str(evidence/f'{width}-dataflow.png'))
+                    page.goto(base + 'case-studies/dataflow.html')
+                    page.get_by_role('link', name='Replay the sales case', exact=True).click()
+                    sales = page.frame_locator('iframe').get_by_role('region', name='Which sales channel leads?')
+                    expect(sales.get_by_text('Retail leads Online', exact=False)).to_be_visible()
+                    sales.get_by_role('button', name='Remove duplicate sale', exact=True).click()
+                    expect(sales.get_by_text('Online leads Retail', exact=False)).to_contain_text('498')
+                    expect(sales.get_by_text('4 rows', exact=False)).to_contain_text('1 missing')
+                    sales.get_by_role('button', name='Undo last change', exact=True).click()
+                    expect(sales.get_by_text('Retail leads Online', exact=False)).to_be_visible()
+                    expect(sales.get_by_text('5 rows', exact=False)).to_be_visible()
                     page.goto(base+'demos/dataflow/app/#reset_token=synthetic-demo-boundary-check',wait_until='networkidle')
                     assert 'reset_token' not in page.url
                     expect(page.get_by_role('button',name='Skip tour',exact=True)).to_be_visible()
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
-                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
+                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','sales case ranking reversal and restoration','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
                     (evidence/f'{width}-failure.json').write_text(json.dumps({'error':str(error),'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests},indent=2))
                     page.screenshot(path=str(evidence/f'{width}-failure.png'),full_page=True);raise
