@@ -32,7 +32,18 @@ def load_income():
         raise ValueError('Incomplete federal-unit coverage')
     return rows
 
-def page(title,description,body,relative,*,social_image=None,social_image_alt='',extra_css=''):
+def page(title,description,body,relative,*,social_image=None,social_image_alt='',extra_css='',
+         language='en',alternate_pages=None):
+    if language == 'pt-BR':
+        skip, navigation, portfolio, studies, resume_label = (
+            'Pular para o conteúdo', 'Navegação principal', 'Portfólio', 'Estudos de caso', 'Currículo')
+        role, contact = 'Análise de dados e BI', 'Enviar e-mail'
+    else:
+        skip, navigation, portfolio, studies, resume_label = (
+            'Skip to content', 'Main navigation', 'Portfolio', 'Case studies', 'Resume')
+        role, contact = 'Data analysis and BI', 'Email me'
+    alternates = ''.join(f'<link rel="alternate" hreflang="{lang}" href="{BASE}/{path}">'
+                         for lang, path in (alternate_pages or {}).items())
     social=''
     if social_image:
         share_title=html.escape(f'{title} — Maurício Taguchi',quote=True)
@@ -40,7 +51,7 @@ def page(title,description,body,relative,*,social_image=None,social_image_alt=''
         image_url=html.escape(f'{BASE}/{social_image}',quote=True)
         image_alt=html.escape(social_image_alt,quote=True)
         social=f'''<meta property="og:type" content="article"><meta property="og:site_name" content="Maurício Taguchi"><meta property="og:url" content="{BASE}/{relative}"><meta property="og:title" content="{share_title}"><meta property="og:description" content="{share_description}"><meta property="og:image" content="{image_url}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{image_alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{share_title}"><meta name="twitter:description" content="{share_description}"><meta name="twitter:image" content="{image_url}"><meta name="twitter:image:alt" content="{image_alt}">'''
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} — Maurício Taguchi</title><meta name="description" content="{html.escape(description,quote=True)}"><link rel="canonical" href="{BASE}/{relative}">{social}<link rel="stylesheet" href="/case-studies/styles.css">{extra_css}<link rel="icon" href="/favicon.svg"><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head><body><a class="skip" href="#content">Skip to content</a><header class="top"><a class="brand" href="/">TM<span>.</span></a><nav aria-label="Main navigation"><a href="/">Portfolio</a><a href="/case-studies/">Case studies</a><a href="/blog/">Blog</a><a href="/resume/">Resume</a></nav></header><main id="content">{body}</main><footer><span>Maurício Taguchi · Data analysis and BI</span><a href="mailto:mauricioryotoitataguchi@gmail.com">Email me</a></footer></body></html>'''
+    return f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} — Maurício Taguchi</title><meta name="description" content="{html.escape(description,quote=True)}"><link rel="canonical" href="{BASE}/{relative}">{alternates}{social}<link rel="stylesheet" href="/case-studies/styles.css">{extra_css}<link rel="icon" href="/favicon.svg"><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head><body><a class="skip" href="#content">{skip}</a><header class="top"><a class="brand" href="/">TM<span>.</span></a><nav aria-label="{navigation}"><a href="/">{portfolio}</a><a href="/case-studies/">{studies}</a><a href="/blog/">Blog</a><a href="/resume/">{resume_label}</a></nav></header><main id="content">{body}</main><footer><span>Maurício Taguchi · {role}</span><a href="mailto:mauricioryotoitataguchi@gmail.com">{contact}</a></footer></body></html>'''
 
 def resume():
     from build_resumes import build_resumes
@@ -54,7 +65,7 @@ def cases(rows):
     dataflow=f'https://github.com/MauricioTaguchi/data-analytics-platform/tree/{DATAFLOW_COMMIT}'
     introduction='<div class="eyebrow">SELECTED WORK / EVIDENCE AND TRADE-OFFS</div><h1>From a question<br>to a working answer.</h1><p class="lead">Explore public economic data from Brazil or replay a sales decision in DataFlow.</p>'
     cards=f'''<div class="cards"><article><span class="eyebrow">01 / DATA ANALYSIS</span><h2>Income across Brazil</h2><p>A pinned public-data snapshot, SQL questions and an interactive view of federal-unit income.</p><a class="button" href="brazil-income.html">Read income case study</a></article><article><span class="eyebrow">02 / DATA QUALITY</span><h2>DataFlow</h2><p>Which sales channel leads once a duplicate order is counted only once? Inspect five sample rows and replay the decision.</p><a class="button" href="dataflow.html">Read DataFlow case study</a></article>
-<article><span class="eyebrow">03 / RETAIL ANALYSIS</span><h2>Revenue and volume in Brazil</h2><p>Compare sales revenue and volume by retail activity using Brazil’s official Monthly Survey of Trade.</p><a class="button" href="brazil-retail.html">Read retail analysis</a></article></div><section class="note"><h2>Evaluate the work directly.</h2><p>Open the income dashboard without installing anything, inspect the SQL lab, or read the source and its stated limits.</p><div class="actions"><a href="/demos/income/">Open income dashboard</a><a href="downloads/income-analysis-lab.zip" download>Download SQL lab</a><a href="/resume/">Resume and contact</a></div></section>'''
+<article><span class="eyebrow">03 / RETAIL ANALYSIS</span><h2>Revenue and volume in Brazil</h2><p>Compare sales revenue and volume by retail activity using Brazil’s official Monthly Survey of Trade.</p><div class="actions"><a class="button" href="brazil-retail.html">Read retail analysis</a><a href="varejo-brasil.html" lang="pt-BR" hreflang="pt-BR">Ler em português</a></div></article></div><section class="note"><h2>Evaluate the work directly.</h2><p>Open the income dashboard without installing anything, inspect the SQL lab, or read the source and its stated limits.</p><div class="actions"><a href="/demos/income/">Open income dashboard</a><a href="downloads/income-analysis-lab.zip" download>Download SQL lab</a><a href="/resume/">Resume and contact</a></div></section>'''
     write(PUBLIC/'case-studies/index.html',page('Case studies','Analytical and engineering case studies with reproducible sources and explicit limits.',introduction+cards,'case-studies/'))
     body=f'''<div class="eyebrow">CASE STUDY 01 / PYTHON · SQL · BI</div><h1>Income across Brazil.<br><span>Compare earnings across states and quarters.</span></h1><p class="lead">Explore Brazil’s 26 states and the Federal District: 27 federal units. The dashboard’s simple average is not the official national estimate.</p><div class="actions"><a class="button" href="/demos/income/">Open interactive dashboard</a><a class="button secondary" href="downloads/income-analysis-lab.zip" download>Download SQL lab</a></div><div class="facts"><div><strong>540</strong><span>state-quarter observations</span></div><div><strong>27</strong><span>federal units per quarter</span></div><div><strong>20</strong><span>quarters in this snapshot</span></div></div><h2>The question</h2><p>How do average real monthly earnings vary across Brazil’s federal units? How did earnings change compared with the same quarter a year earlier? The intended reader is an analyst comparing places and periods, not estimating an individual’s salary.</p><h2>My contribution</h2><p>This personal project combines extraction from IBGE SIDRA, a normalized dataset, coverage checks, a dashboard and an executive summary. This case study adds explicit SQL questions and a browser-based view so the analytical choices can be inspected before running the project.</p><h2>Data and analytical decisions</h2><p>The source is SIDRA table 6472, variable 5933. The grain is one federal unit per quarter. The committed extract is dated <strong>15 August 2026</strong> and spans Q2 2021–Q1 2026. This is a fixed historical snapshot, not a live feed or a claim to the latest available release.</p><p>State values must not be summed. The dashboard’s multi-state value is an <strong>unweighted mean of the selected federal units</strong>; it is not the official population-weighted national estimate. Year-over-year comparisons join the same quarter in the prior year rather than assuming four preceding rows always exist.</p><h2>What this snapshot shows</h2><p>For Q1 2026, the simple mean across all 27 federal units is <strong>BRL {mean:,.2f}</strong>. {html.escape(high['state'])} has the highest value (BRL {high['income_real_brl']:,.2f}) and {html.escape(low['state'])} the lowest (BRL {low['income_real_brl']:,.2f}). These are descriptive observations from this snapshot, not causal explanations.</p><h2>How to inspect the result</h2><ol><li>Open the dashboard and select a quarter, region or state.</li><li>Read the scope and comparison coverage alongside the metrics.</li><li>Inspect the ranking and time series, then export the displayed rows.</li><li>Run the SQL lab to reproduce coverage, ranking, regional means and exact year-over-year joins.</li></ol><h2 id="power-bi-validation">Power BI Desktop validation</h2><p>The report was refreshed in Power BI Desktop 2.159.1231.0 on 4 November 2026. All 15 DAX checks passed. In Q1 2026 the Southeast slicer returned four federal units and a mean of BRL 3,971.50. With all regions selected in Q2 2021, the year-over-year card was blank because the snapshot has no prior-year observation for that quarter.</p><p><a href="downloads/BrazilIncome_Validado.pbix" download>Download the verified Power BI report</a> · <a href="downloads/BrazilIncome_15_testes.png">View the 15 DAX results</a> · <a href="downloads/BrazilIncome_Q1_2026.png">View the report with Q1 2026 selected</a></p><p>The SQL lab ZIP includes the editable Power BI project, the DAX query and the same verified report and screenshots.</p><h2>Limitations</h2><p>No population weights, confidence intervals or causal model are supplied in this snapshot. Regional means describe their member states equally. Revisions to the underlying statistical series may change historical values. The data does not establish a company’s hiring outcomes or individual earnings.</p><h2>Source and reproducibility</h2><p><a href="{source}">Pinned source repository</a> · <a href="{source}/docs/EXECUTIVE_SUMMARY.md">Original executive summary</a> · <a href="data/income.csv" download>Exact CSV snapshot</a></p><p class="small">Source commit: {INCOME_COMMIT}. Snapshot SHA-256: {hashlib.sha256(SOURCE.read_bytes()).hexdigest()}.</p>'''
     write(PUBLIC/'case-studies/brazil-income.html',page('Brazil income analysis','A reproducible case study of quarterly income data, its grain, SQL queries and interpretation.',body,'case-studies/brazil-income.html',social_image='images/brazil-income-featured.png',social_image_alt='BrazilIncome: real income charts across Brazil, with Q1 2026 selected in the historical IBGE SIDRA snapshot.'))
@@ -88,14 +99,31 @@ def package_income_lab():
                 info=zipfile.ZipInfo(path.relative_to(lab).as_posix(),(2026,11,3,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
                 archive.writestr(info,path.read_bytes())
 
+def retail_pages():
+    paths = {'en': 'case-studies/brazil-retail.html', 'pt-BR': 'case-studies/varejo-brasil.html'}
+    titles = {'en': 'Revenue and sales volume in Brazilian retail',
+              'pt-BR': 'Receita e volume de vendas no varejo brasileiro'}
+    descriptions = {
+        'en': 'Explore eight retail activities in 2025 and see when revenue rose while sales volume fell in books and stationery, using official IBGE data.',
+        'pt-BR': 'Compare oito atividades do varejo em 2025 e veja em quais meses a receita de livros e papelaria subiu enquanto o volume caiu, segundo o IBGE.',
+    }
+    names = {'en': 'English', 'pt-BR': 'Português'}
+    for language, path in paths.items():
+        links = []
+        for code, name in names.items():
+            current = ' aria-current="page"' if code == language else ''
+            links.append(f'<a href="/{paths[code]}" lang="{code}" hreflang="{code}"{current}>{name}</a>')
+        label = 'Idioma' if language == 'pt-BR' else 'Language'
+        switch = f'<nav class="retail-languages" aria-label="{label}">{" ".join(links)}</nav>'
+        report = retail_body(PUBLIC/'case-studies/data/ibge-retail-2025.csv', language)
+        write(PUBLIC/path, page(titles[language], descriptions[language], switch + report, path,
+                                language=language, alternate_pages=paths,
+                                extra_css='<link rel="stylesheet" href="/case-studies/retail.css">'))
+
+
 def main():
     rows=load_income();resume();cases(rows)
-    write(PUBLIC/'case-studies/brazil-retail.html', page(
-        'Revenue and sales volume in Brazilian retail',
-        'Which of eight retail segments grew nominal revenue while sales volume fell in 2025? A comparison of official IBGE data.',
-        retail_body(PUBLIC/'case-studies/data/ibge-retail-2025.csv'), 'case-studies/brazil-retail.html',
-        extra_css='<link rel="stylesheet" href="/case-studies/retail.css">',
-    ))
+    retail_pages()
     write(PUBLIC/'demos/income/data.js','window.INCOME_DATA='+json.dumps(rows,ensure_ascii=False,separators=(',',':'))+';\n')
     package_income_lab()
     print('Built English résumé, three case studies and the pinned income data payload.')

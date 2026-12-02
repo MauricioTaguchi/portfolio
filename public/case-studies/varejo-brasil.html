@@ -1,0 +1,100 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receita e volume de vendas no varejo brasileiro — Maurício Taguchi</title><meta name="description" content="Compare oito atividades do varejo em 2025 e veja em quais meses a receita de livros e papelaria subiu enquanto o volume caiu, segundo o IBGE."><link rel="canonical" href="https://mauriciotaguchi.com.br/case-studies/varejo-brasil.html"><link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/case-studies/brazil-retail.html"><link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/case-studies/varejo-brasil.html"><link rel="stylesheet" href="/case-studies/styles.css"><link rel="stylesheet" href="/case-studies/retail.css"><link rel="icon" href="/favicon.svg"><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head><body><a class="skip" href="#content">Pular para o conteúdo</a><header class="top"><a class="brand" href="/">TM<span>.</span></a><nav aria-label="Navegação principal"><a href="/">Portfólio</a><a href="/case-studies/">Estudos de caso</a><a href="/blog/">Blog</a><a href="/resume/">Currículo</a></nav></header><main id="content"><nav class="retail-languages" aria-label="Idioma"><a href="/case-studies/brazil-retail.html" lang="en" hreflang="en">English</a> <a href="/case-studies/varejo-brasil.html" lang="pt-BR" hreflang="pt-BR" aria-current="page">Português</a></nav>
+    <div class="retail-report">
+      <div class="eyebrow">BRASIL · COMÉRCIO VAREJISTA · 2025</div>
+      <h1>Em qual atividade do varejo a receita subiu e o volume de vendas caiu?</h1>
+      <p class="lead">Das oito atividades do varejo brasileiro, apenas o segmento de livros, jornais, revistas e papelaria apresentou esse resultado. Em 2025, a receita nominal cresceu <strong>4,8%</strong> e o volume de vendas caiu <strong>0,9%</strong> em relação a 2024.</p>
+      <p>Cruzei duas tabelas do IBGE pelo código de cada atividade e criei um filtro no DataFlow para identificar onde a receita subiu enquanto o volume caiu.</p>
+      <div class="actions"><a class="button" href="/demos/dataflow/?case=brazil-retail">Explorar as oito atividades no DataFlow (em inglês)</a></div>
+      <figure aria-labelledby="retail-figure-title">
+        <figcaption><h2 id="retail-figure-title">Receita e volume de vendas por atividade</h2>
+          <p>Brasil · janeiro a dezembro de 2025 em relação ao mesmo período de 2024 · variação (%)</p></figcaption>
+        <p class="retail-benchmark">No varejo brasileiro, o volume de vendas cresceu <strong>1,6%</strong>. No segmento de livros e papelaria, caiu <strong>0,9%</strong>. A variação do setor ficou <strong>2,5 pontos percentuais abaixo</strong> da nacional.</p>
+        <div class="retail-legend" aria-hidden="true"><span><i class="key nominal"></i>Receita nominal</span><span><i class="key volume"></i>Volume de vendas</span></div>
+        <table><caption class="sr-retail">Variação anual por atividade. A linha em destaque indica alta da receita e queda do volume.</caption>
+          <thead><tr><th scope="col">Atividade</th><th aria-hidden="true" class="plot-cell"><div class="axis"><span>−2%</span><span>0</span><span>+10%</span></div></th>
+          <th scope="col">Receita nominal</th><th scope="col">Volume de vendas</th></tr></thead>
+          <tbody>
+          <tr>
+            <th scope="row">Combustíveis e lubrificantes</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:60.000%;--vol:21.667%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+5,2%</td><td>+0,6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Hipermercados, supermercados, produtos alimentícios bebidas e fumo</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:70.000%;--vol:23.333%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+6,4%</td><td>+0,8%</td>
+          </tr>
+          <tr>
+            <th scope="row">Tecidos, vestuário e calçados</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:57.500%;--vol:27.500%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+4,9%</td><td>+1,3%</td>
+          </tr>
+          <tr>
+            <th scope="row">Móveis e eletrodomésticos</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:50.000%;--vol:54.167%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+4,0%</td><td>+4,5%</td>
+          </tr>
+          <tr>
+            <th scope="row">Artigos farmacêuticos, médicos, ortopédicos, de perfumaria e cosméticos</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:95.833%;--vol:54.167%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+9,5%</td><td>+4,5%</td>
+          </tr>
+          <tr class="retail-focus">
+            <th scope="row">Livros, jornais, revistas e papelaria</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:56.667%;--vol:9.167%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+4,8%</td><td>−0,9%</td>
+          </tr>
+          <tr>
+            <th scope="row">Equipamentos e materiais para escritório, informática e comunicação</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:48.333%;--vol:50.833%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+3,8%</td><td>+4,1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Outros artigos de uso pessoal e doméstico</th>
+            <td class="plot-cell" aria-hidden="true"><div class="track" style="--nom:72.500%;--vol:35.000%">
+              <i class="join"></i><i class="dot nominal"></i><i class="dot volume"></i></div></td>
+            <td>+6,7%</td><td>+2,2%</td>
+          </tr></tbody></table>
+        <p class="retail-source">Dados da Pesquisa Mensal de Comércio do IBGE, edição de dezembro de 2025. <a href="https://ftp.ibge.gov.br/Comercio_e_Servicos/Pesquisa_Mensal_de_Comercio/Fasciculo_Indicadores_IBGE/2025/pmc_202512caderno.pdf#page=29">Tabela 1 de volume de vendas</a> · <a href="https://ftp.ibge.gov.br/Comercio_e_Servicos/Pesquisa_Mensal_de_Comercio/Fasciculo_Indicadores_IBGE/2025/pmc_202512caderno.pdf#page=46">Tabela 6 de receita nominal</a>.</p>
+      </figure>
+
+      <figure class="monthly-figure" aria-labelledby="retail-monthly-title">
+        <figcaption><h2 id="retail-monthly-title">Em quais meses a receita subiu e o volume caiu?</h2>
+          <p>Livros, jornais, revistas e papelaria · Brasil · cada mês de 2025 em relação ao mesmo mês de 2024</p></figcaption>
+        <p class="monthly-finding">A receita cresceu e o volume caiu em <strong>6 dos 12 meses</strong> do ano — janeiro, fevereiro, abril, junho, setembro e dezembro.</p>
+        <div class="retail-legend monthly-legend" aria-hidden="true">
+          <span><i class="revenue-line"></i>Receita nominal</span><span><i class="volume-line"></i>Volume de vendas</span>
+          <span><i class="match-key"></i>Alta da receita e queda do volume</span></div>
+        <div class="monthly-chart">
+          <div class="monthly-y" aria-hidden="true"><span style="top:100.00%">−10%</span><span style="top:80.00%">−5%</span><span style="top:60.00%">0%</span><span style="top:40.00%">+5%</span><span style="top:20.00%">+10%</span><span style="top:0.00%">+15%</span></div>
+          <svg viewBox="0 0 120 100" preserveAspectRatio="none" role="img" aria-labelledby="monthly-chart-name monthly-chart-desc">
+            <title id="monthly-chart-name">Variação mensal da receita nominal e do volume de vendas em relação ao ano anterior</title>
+            <desc id="monthly-chart-desc">As faixas sombreadas indicam os meses em que a receita subiu e o volume caiu. A tabela abaixo apresenta os valores dos doze meses.</desc>
+            <rect class="month-band" x="0" y="0" width="10" height="100"/><rect class="month-band" x="10" y="0" width="10" height="100"/><rect class="month-band" x="30" y="0" width="10" height="100"/><rect class="month-band" x="50" y="0" width="10" height="100"/><rect class="month-band" x="80" y="0" width="10" height="100"/><rect class="month-band" x="110" y="0" width="10" height="100"/><line class="grid" x1="0" x2="120" y1="100.00" y2="100.00"/><line class="grid" x1="0" x2="120" y1="80.00" y2="80.00"/><line class="zero" x1="0" x2="120" y1="60.00" y2="60.00"/><line class="grid" x1="0" x2="120" y1="40.00" y2="40.00"/><line class="grid" x1="0" x2="120" y1="20.00" y2="20.00"/><line class="grid" x1="0" x2="120" y1="0.00" y2="0.00"/><polyline class="series-line monthly-revenue" points="5,40.80 15,56.00 25,68.80 35,49.60 45,20.40 55,39.60 65,21.20 75,37.20 85,47.20 95,35.60 105,14.80 115,48.00"/><polyline class="series-line monthly-volume" points="5,64.80 15,79.60 25,91.60 35,75.20 45,47.20 55,64.40 65,44.80 75,56.80 85,67.60 95,56.00 105,36.00 115,66.40"/><path class="month-dot monthly-revenue" d="M5,40.80h0"/><path class="month-dot monthly-volume" d="M5,64.80h0"/><path class="month-dot monthly-revenue" d="M15,56.00h0"/><path class="month-dot monthly-volume" d="M15,79.60h0"/><path class="month-dot monthly-revenue" d="M25,68.80h0"/><path class="month-dot monthly-volume" d="M25,91.60h0"/><path class="month-dot monthly-revenue" d="M35,49.60h0"/><path class="month-dot monthly-volume" d="M35,75.20h0"/><path class="month-dot monthly-revenue" d="M45,20.40h0"/><path class="month-dot monthly-volume" d="M45,47.20h0"/><path class="month-dot monthly-revenue" d="M55,39.60h0"/><path class="month-dot monthly-volume" d="M55,64.40h0"/><path class="month-dot monthly-revenue" d="M65,21.20h0"/><path class="month-dot monthly-volume" d="M65,44.80h0"/><path class="month-dot monthly-revenue" d="M75,37.20h0"/><path class="month-dot monthly-volume" d="M75,56.80h0"/><path class="month-dot monthly-revenue" d="M85,47.20h0"/><path class="month-dot monthly-volume" d="M85,67.60h0"/><path class="month-dot monthly-revenue" d="M95,35.60h0"/><path class="month-dot monthly-volume" d="M95,56.00h0"/><path class="month-dot monthly-revenue" d="M105,14.80h0"/><path class="month-dot monthly-volume" d="M105,36.00h0"/><path class="month-dot monthly-revenue" d="M115,48.00h0"/><path class="month-dot monthly-volume" d="M115,66.40h0"/>
+          </svg>
+          <div class="monthly-x" aria-hidden="true"><span>jan</span><span>fev</span><span>mar</span><span>abr</span><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div>
+        </div>
+        <details class="monthly-values">
+          <summary>Ver os valores dos 12 meses</summary>
+          <table><caption class="sr-retail">Variação mensal do segmento de livros, jornais, revistas e papelaria</caption>
+            <thead><tr><th scope="col">Mês</th><th scope="col">Receita nominal</th><th scope="col">Volume de vendas</th>
+            <th scope="col">Alta da receita e queda do volume</th></tr></thead><tbody><tr class="retail-focus"><th scope="row">janeiro</th><td>+4,8%</td><td>−1,2%</td><td>Sim</td></tr><tr class="retail-focus"><th scope="row">fevereiro</th><td>+1,0%</td><td>−4,9%</td><td>Sim</td></tr><tr><th scope="row">março</th><td>−2,2%</td><td>−7,9%</td><td>Não</td></tr><tr class="retail-focus"><th scope="row">abril</th><td>+2,6%</td><td>−3,8%</td><td>Sim</td></tr><tr><th scope="row">maio</th><td>+9,9%</td><td>+3,2%</td><td>Não</td></tr><tr class="retail-focus"><th scope="row">junho</th><td>+5,1%</td><td>−1,1%</td><td>Sim</td></tr><tr><th scope="row">julho</th><td>+9,7%</td><td>+3,8%</td><td>Não</td></tr><tr><th scope="row">agosto</th><td>+5,7%</td><td>+0,8%</td><td>Não</td></tr><tr class="retail-focus"><th scope="row">setembro</th><td>+3,2%</td><td>−1,9%</td><td>Sim</td></tr><tr><th scope="row">outubro</th><td>+6,1%</td><td>+1,0%</td><td>Não</td></tr><tr><th scope="row">novembro</th><td>+11,3%</td><td>+6,0%</td><td>Não</td></tr><tr class="retail-focus"><th scope="row">dezembro</th><td>+3,0%</td><td>−1,6%</td><td>Sim</td></tr></tbody></table>
+        </details>
+        <p class="retail-source">Dados mensais do <a href="https://sidra.ibge.gov.br/tabela/8882">SIDRA/IBGE, tabela 8882</a>, consultados em 2 de dezembro de 2026. A série mensal incorpora revisões posteriores à edição de dezembro de 2025 usada na comparação anual. · <a href="data/ibge-books-monthly-2025.csv" download>Baixar os dados mensais em CSV</a></p>
+      </figure>
+      <h2>O que eu investigaria antes de ajustar os pedidos</h2>
+      <p>Janeiro e fevereiro foram os únicos meses consecutivos com alta da receita e queda do volume. Em março, os dois indicadores caíram. Em julho e agosto, ambos cresceram. Um corte nos pedidos para o ano inteiro ignoraria essas diferenças.</p>
+      <p>Nos seis meses destacados, eu compararia as quantidades vendidas e os preços efetivamente praticados para os mesmos títulos nas mesmas lojas. Antes de aumentar ou reduzir um pedido, analisaria separadamente os lançamentos e a participação dos artigos de papelaria nas vendas.</p>
+      <h2>Como interpretar a diferença</h2>
+      <p>No segmento de livros e papelaria, a diferença entre as duas taxas anuais foi de <strong>5,7 pontos percentuais</strong>. O IBGE desconta a variação de preços da receita para calcular o índice de volume. Para saber quais títulos venderam menos exemplares ou quanto os preços e a composição das vendas mudaram em uma loja, é preciso consultar os dados dessa loja.</p>
+      <p>Usei as taxas acumuladas de janeiro a dezembro para as oito atividades principais. Excluí as subcategorias para evitar dupla contagem e as atividades que pertencem apenas ao varejo ampliado. Na comparação com o país, usei o agregado nacional publicado pelo IBGE. O CSV conserva os nomes e os valores publicados pelo instituto.</p>
+      <div class="actions"><a class="button" href="data/ibge-retail-2025.csv" download>Baixar os dados das oito atividades em CSV</a>
+      <a href="https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/IBGE_RETAIL_CASE.md">Reproduzir a análise (em inglês)</a></div>
+    </div></main><footer><span>Maurício Taguchi · Análise de dados e BI</span><a href="mailto:mauricioryotoitataguchi@gmail.com">Enviar e-mail</a></footer></body></html>
