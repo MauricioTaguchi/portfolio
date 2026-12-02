@@ -8,7 +8,7 @@ I am a Computer Science graduate based in São Paulo. During my data analysis in
 
 Open the income case study. State the question, grain, source and snapshot date before quoting a number. Show the latest snapshot, filter to one state, then explain why the mean across states is not the official national estimate. Demonstrate a period with no prior-year comparison and export the selected rows. Open queries.sql and explain the explicit prior-year join and NULL behavior.
 
-For DataFlow, state that this is a synthetic frontend demo, not the running backend. Show a transformation preview, apply it, inspect the history and undo. Explain what additional integration testing would be needed to validate durable recovery with PostgreSQL, Redis and worker processes.
+For DataFlow, distinguish the synthetic orders in the sales replay from the published IBGE retail figures. The hosted frontend keeps changes in browser memory. Show a transformation preview, apply it, inspect the history and undo. Explain what additional integration testing would be needed to validate durable recovery with PostgreSQL, Redis and worker processes.
 
 ## Two FIPE stories to prepare from actual events
 

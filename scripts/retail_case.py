@@ -60,6 +60,7 @@ def retail_body(snapshot):
       <h1>Where did retail revenue rise as sales volume fell?</h1>
       <p class="lead">Books, newspapers, magazines and stationery was the only one of Brazil’s eight retail segments with this pattern.
       Nominal revenue rose <strong>4.8%</strong> while sales volume fell <strong>0.9%</strong> compared with 2024.</p>
+      <div class="actions"><a class="button" href="/demos/dataflow/?case=brazil-retail">Explore the eight sectors in DataFlow</a></div>
       <figure aria-labelledby="retail-figure-title">
         <figcaption><h2 id="retail-figure-title">Revenue and volume by retail segment</h2>
           <p>Brazil · January–December 2025 compared with January–December 2024 · change (%)</p></figcaption>

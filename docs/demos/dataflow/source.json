@@ -1,11 +1,12 @@
 {
   "repository": "MauricioTaguchi/data-analytics-platform",
-  "commit": "58211858a8a8e252b58961131df90603c221729c",
-  "mode": "Synthetic sample only; in-memory transformations; account actions, API requests and file upload disabled.",
+  "commit": "8c56e802b01af4364c8fec049eb8f4d5b188520b",
+  "mode": "Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.",
   "adaptations": [
     "About this demo button displays a scope notice",
     "File input disabled and its file-selection handler removed",
     "Five-order sales replay and its undo run in memory",
+    "Eight retail activities from the IBGE release are available for local comparison",
     "Password reset fragments are removed without opening account actions",
     "API interceptor rejects all requests",
     "connect-src and form-action disabled",
@@ -14,5 +15,5 @@
     "Guided tour and status explain the sample-only scope",
     "Supporting labels use readable sizes on small screens"
   ],
-  "source_archive_sha256": "22bda7d842b64a2a293508b331e3020ef112158b4afb854d889915e4260aa29e"
+  "source_archive_sha256": "99a75c5431ce0b6659cec5f103dfbca950409c61f7485611d5ab019b886110cf"
 }
