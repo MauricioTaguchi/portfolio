@@ -31,6 +31,42 @@ def adapt_main(source):
     source = replace_once(source, '<App initialResetToken={passwordResetToken} />', '<App />')
     return 'import "./demo-boundary";\n' + source
 
+def add_portuguese_retail(front):
+    """Reuse the pinned component's comparison, React state and dataset export in both editions."""
+    components = front / 'src/components'
+    resources = ROOT / 'scripts/dataflow-retail'
+    source = (components / 'BrazilRetailCase.tsx').read_text(encoding='utf-8')
+    labels = json.loads((resources / 'pt-BR.json').read_text(encoding='utf-8'))
+    for original, translation in labels.items():
+        source = replace_once(source, original, translation)
+    (components / 'BrazilRetailCasePt.tsx').write_text(source, encoding='utf-8')
+    shutil.copyfile(resources / 'RetailDemoPt.tsx', components / 'RetailDemoPt.tsx')
+
+    path = front / 'src/App.tsx'
+    app = path.read_text(encoding='utf-8')
+    app = 'import { RetailDemoPt } from "./components/RetailDemoPt";\n' + app
+    app = replace_once(app, '  const { theme, toggleTheme } = useTheme();',
+        '''  const portugueseRetail = initialSample === "brazil-retail" &&
+    new URLSearchParams(window.location.search).get("lang") === "pt-BR";
+  const { theme, toggleTheme } = useTheme();''')
+    app = replace_once(app, '      setNotice(workspace.dataset ? "The current dataset version is ready for download."',
+        '      setNotice(portugueseRetail ? "O CSV das oito atividades está pronto para baixar." : workspace.dataset ? "The current dataset version is ready for download."')
+    app = replace_once(app, '''    } catch (error) { setNotice(describeApiError(error)); }
+  }
+
+  const content =''', '''    } catch (error) {
+      setNotice(portugueseRetail ? "Não foi possível baixar o CSV. Tente novamente." : describeApiError(error));
+    }
+  }
+
+  if (portugueseRetail) {
+    return <RetailDemoPt rows={workspace.rows} columns={workspace.columns} onExport={exportDataset}
+      notice={notice === caseNotices["brazil-retail"] ? "" : notice} />;
+  }
+
+  const content =''')
+    path.write_text(app, encoding='utf-8')
+
 def verify_chart_scope(source):
     if ' chart records loaded' not in source or ' from the local preview' not in source:
         raise ValueError('Pinned dashboard no longer identifies its preview scope')
@@ -67,6 +103,7 @@ def main():
                     dest=work/relative;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(archive.read(item))
         front=work/'frontend';app=front/'src/App.tsx'
         app.write_text(adapt_app(app.read_text(encoding='utf-8')),encoding='utf-8')
+        add_portuguese_retail(front)
         sidebar=front/'src/components/WorkspaceSidebar.tsx'
         sidebar_text=sidebar.read_text(encoding='utf-8')
         sidebar.write_text(replace_once(sidebar_text,'"Sign in"','"About this demo"'),encoding='utf-8')
@@ -90,7 +127,7 @@ def main():
             if file.is_file():notices.append(str(file.relative_to(front/'node_modules'))+'\n'+file.read_text(errors='replace'))
         if (work/'LICENSE').exists():notices.insert(0,'DataFlow project\n'+(work/'LICENSE').read_text())
         (output/'THIRD-PARTY-NOTICES.txt').write_text('\n\n'.join(notices))
-        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled and its file-selection handler removed', 'Five-order sales replay and its undo run in memory', 'Eight retail activities from the IBGE release are available for local comparison','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
+        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled and its file-selection handler removed', 'Five-order sales replay and its undo run in memory', 'Eight retail activities from the IBGE release are available for local comparison', 'Portuguese retail view shares the pinned filter, source rows and native CSV export','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
         if any(p.suffix.lower() in {'.ttf','.woff','.woff2','.otf'} for p in output.rglob('*')):raise ValueError('Unexpected font files in output')
         print('Built isolated sample-only DataFlow frontend from '+COMMIT)
 if __name__=='__main__':main()

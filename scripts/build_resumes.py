@@ -58,7 +58,10 @@ def build_resumes(root: Path, page: Callable) -> None:
                 demo = 'Interactive dashboard' if language == 'en' else 'Dashboard interativo'
             else:
                 demo = 'Interactive demo' if language == 'en' else 'Demonstração interativa'
-            return ' · '.join((link(case, project['url']), link(demo, project['demo']), link(code, project['repo'])))
+            links = [link(case, project['url']), link(demo, project['demo']), link(code, project['repo'])]
+            if study := project.get('retail_study'):
+                links.insert(0, link(study['label'], study['url']))
+            return ' · '.join(links)
         for project in r['projects']:
             story.append(KeepTogether([
                 para('<b>' + escape(project['name']) + '</b>'),
@@ -94,7 +97,12 @@ def build_resumes(root: Path, page: Callable) -> None:
             h += ''.join('<li>' + escape(x) + '</li>' for x in ex['bullets']) + '</ul>'
         h += '<h2>Selected personal projects</h2>'
         for project in r['projects']:
-            h += f'<h3><a href="{escape(project["url"], quote=True)}">{escape(project["name"])}</a></h3><p>{escape(project["text"])}</p><p><a href="{escape(project["repo"], quote=True)}">Source repository</a> · <a href="{escape(project["demo"], quote=True)}">Interactive demonstration</a></p>'
+            h += f'<h3><a href="{escape(project["url"], quote=True)}">{escape(project["name"])}</a></h3><p>{escape(project["text"])}</p>'
+            links = [f'<a href="{escape(project["repo"], quote=True)}">Source repository</a>',
+                     f'<a href="{escape(project["demo"], quote=True)}">Interactive demonstration</a>']
+            if study := project.get('retail_study'):
+                links.insert(0, f'<a href="{escape(study["url"], quote=True)}">{escape(study["label"])}</a>')
+            h += '<p>' + ' · '.join(links) + '</p>'
         h += f'<p><strong><a href="{escape(com["url"], quote=True)}">{escape(com["label"])}</a>:</strong> {escape(com["text"])}</p>'
         h += '<h2>Education</h2><p>' + escape(r['education']) + '</p><h2>Selected training</h2><ul>'
         h += ''.join('<li>' + escape(x) + '</li>' for x in r['training']) + '</ul>'
