@@ -79,6 +79,56 @@ def check_monthly_retail(page, language):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
     summary.press('Enter')
 
+def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
+    portuguese = language == 'pt-BR'
+    report = 'varejo-brasil.html' if portuguese else 'brazil-retail.html'
+    demo = '/demos/dataflow/?case=brazil-retail' + ('&lang=pt-BR' if portuguese else '')
+    heading = ('Em qual atividade a receita subiu e o volume de vendas caiu?' if portuguese
+               else 'Where did revenue rise as sales volume fell?')
+    filter_label = ('Mostrar apenas atividades em que a receita subiu e o volume caiu' if portuguese
+                    else 'Show only sectors with rising revenue and falling volume')
+    caption = 'Variação anual por atividade do varejo' if portuguese else 'Annual change by retail activity'
+
+    page.goto(base + ('?lang=pt' if portuguese else '?lang=en'))
+    expect(page.locator('html')).to_have_attribute('lang', language)
+    entry = page.locator(f'article.dataflow a[href$="case-studies/{report}"]')
+    expect(entry).to_have_accessible_name(re.compile(r'\S'))
+    entry.click()
+    expect(page).to_have_url(base + 'case-studies/' + report)
+    expect(page.locator('html')).to_have_attribute('lang', language)
+    case_link = page.locator(f'main a[href="{demo}"]')
+    expect(case_link).to_have_accessible_name(re.compile('DataFlow'))
+    case_link.click()
+    expect(page).to_have_url(base.rstrip('/') + demo)
+    expect(page.locator('html')).to_have_attribute('lang', language)
+    frame = page.frame_locator('iframe')
+    expect(frame.locator('html')).to_have_attribute('lang', language)
+    expect(frame.get_by_role('heading', name=heading, exact=True)).to_be_visible()
+    table = frame.get_by_role('table', name=caption, exact=True)
+    rows = table.locator('tbody tr')
+    expect(rows).to_have_count(8)
+    units = ('%', '%', ' p.p.' if portuguese else ' pp')
+    fields = ('nominal_revenue_change_pct', 'sales_volume_change_pct', 'gap_pp')
+    for sector in sectors:
+        row = rows.filter(has_text=sector['activity_pt'])
+        values = [f"{float(sector[field]):+.1f}".replace('-', '−') for field in fields]
+        if portuguese:
+            values = [value.replace('.', ',') for value in values]
+        expect(row.get_by_role('cell')).to_have_text([value + unit for value, unit in zip(values, units)])
+    activity_filter = frame.get_by_role('checkbox', name=filter_label, exact=True)
+    activity_filter.check()
+    expect(rows).to_have_count(1)
+    expect(rows.first).to_contain_text('Livros, jornais, revistas e papelaria')
+    page.screenshot(path=str(evidence / f'{width}-dataflow-retail-{language}.png'))
+    activity_filter.uncheck()
+    expect(rows).to_have_count(8)
+    if not portuguese:
+        expect(frame.get_by_label('Upload dataset file', exact=True)).to_be_disabled()
+    page.locator('#case-study-link').click()
+    expect(page).to_have_url(base + 'case-studies/' + report)
+    expect(page.locator('html')).to_have_attribute('lang', language)
+
+
 def check(base,evidence):
     evidence.mkdir(parents=True,exist_ok=True);records=[]
     with sync_playwright() as pw:
@@ -176,47 +226,21 @@ def check(base,evidence):
                     expect(pt_table.locator('tbody tr')).to_have_count(8)
                     pt_books = pt_table.get_by_role('row').filter(has_text='Livros, jornais, revistas e papelaria')
                     expect(pt_books.get_by_role('cell')).to_have_text(['+4,8%', '−0,9%'])
-                    pt_cta = page.locator(f'a[href="{demo}"]')
+                    pt_cta = page.locator(f'a[href="{demo}&lang=pt-BR"]')
                     expect(pt_cta).to_have_accessible_name(re.compile('DataFlow'))
                     en_link = page.locator('a[hreflang="en"]')
                     expect(en_link).to_have_accessible_name(re.compile('English', re.I))
                     en_link.click()
                     expect(page).to_have_url(base + 'case-studies/brazil-retail.html')
-                    if width < 600:
-                        pt_link.click()
-                        pt_cta.click()
-                    else:
-                        english_cta.click()
-                    expect(page).to_have_url(base.rstrip('/') + demo)
-                    retail_frame = page.frame_locator('iframe')
-                    retail_case = retail_frame.get_by_role('region', name='Where did revenue rise as sales volume fell?')
-                    activity_table = retail_case.get_by_role('table', name='Annual change by retail activity')
-                    expect(activity_table.locator('tbody tr')).to_have_count(8)
-                    for sector in sectors:
-                        row = activity_table.locator('tbody tr').filter(has_text=sector['activity_pt'])
-                        expected = [
-                            f"{float(sector[field]):+.1f}{unit}".replace('-', '−')
-                            for field, unit in [('nominal_revenue_change_pct', '%'), ('sales_volume_change_pct', '%'), ('gap_pp', ' pp')]
-                        ]
-                        expect(row.get_by_role('cell')).to_have_text(expected)
-                    activity_filter = retail_case.get_by_role('checkbox', name='Show only sectors with rising revenue and falling volume')
-                    activity_filter.check()
-                    expect(activity_table.locator('tbody tr')).to_have_count(1)
-                    match = activity_table.locator('tbody tr').first
-                    expect(match).to_contain_text('Livros, jornais, revistas e papelaria')
-                    expect(match).to_contain_text('+4.8%')
-                    expect(match).to_contain_text('−0.9%')
-                    expect(match).to_contain_text('+5.7 pp')
-                    activity_filter.uncheck()
-                    expect(activity_table.locator('tbody tr')).to_have_count(8)
-                    expect(retail_frame.get_by_label('Upload dataset file', exact=True)).to_be_disabled()
-                    page.screenshot(path=str(evidence/f'{width}-dataflow-retail.png'))
-                    page.get_by_role('navigation', name='Demo navigation').get_by_role('link', name='Case study', exact=True).click()
-                    expect(page.get_by_role('heading', level=1)).to_have_text('Where did retail revenue rise as sales volume fell?')
+                    for language in ('en', 'pt-BR'):
+                        check_home_to_retail_demo(page, base, language, sectors, evidence, width)
                     for path in ['case-studies/','case-studies/brazil-income.html','case-studies/dataflow.html','resume/']:
                         response=page.goto(base+path,wait_until='networkidle');assert response.status==200
                         expect(page.locator('html')).to_have_attribute('lang','en');assert page.locator('h1').count()==1
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                    resume_case = page.locator('main a[href="https://mauriciotaguchi.com.br/case-studies/brazil-retail.html"]')
+                    expect(resume_case).to_be_visible()
+                    expect(resume_case).to_have_accessible_name(re.compile(r'\S'))
                     page.goto(base+'case-studies/brazil-income.html');page.get_by_role('link',name='Open interactive dashboard',exact=True).click()
                     expect(page.locator('#income')).to_have_text('3,437.41')
                     expect(page.locator('#coverage')).to_have_text('27')
@@ -303,7 +327,7 @@ def check(base,evidence):
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
-                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','retail study opens a filterable eight-sector DataFlow workspace','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
+                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','homepage links, study CTAs and the DataFlow filter work in English and Portuguese', 'résumé links directly to retail evidence','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
                     (evidence/f'{width}-failure.json').write_text(json.dumps({'error':str(error),'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests},indent=2))
                     page.screenshot(path=str(evidence/f'{width}-failure.png'),full_page=True);raise
