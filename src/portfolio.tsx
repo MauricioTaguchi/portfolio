@@ -65,6 +65,9 @@ function Projects() {
     <article className="income-project"><div className="income-intro"><span className="project-index">/01</span><span className="small-label">{t('ANALYTICS & BI', 'ANÁLISE DE DADOS E BI')}</span><h3>{t('Income Analysis', 'Análise de Renda')}<br />{t('in Brazil', 'no Brasil')}<span>.</span></h3>
       <p>{t('How does average income change when you select the Southeast? Explore 20 quarters of IBGE/SIDRA data and compare monthly earnings across Brazil’s 27 federal units.', 'Como a renda média muda ao selecionar o Sudeste? Explore 20 trimestres de dados do IBGE/SIDRA e compare os rendimentos mensais nas 27 unidades federativas.')}</p>
       <div className="stack"><span>Power BI</span><span>DAX</span><span>SQL</span><span>Python</span></div><div className="income-actions"><a href={localUrl('demos/income/')} className="text-link">{t('Explore the dashboard', 'Explore o dashboard')} <ArrowUpRight size={17} /></a><a href={localUrl('case-studies/brazil-income.html')} className="text-link">{t('Read income case study', 'Leia o estudo de renda')} <ArrowUpRight size={17} /></a><a href={github + '/analise-renda-brasil'} className="text-link" target="_blank" rel="noreferrer">{t('Source code on GitHub', 'Código-fonte no GitHub')} <ArrowUpRight size={16} /></a></div>
+      <a href={github + '/analise-renda-brasil/blob/main/docs/FORECAST_BACKTEST.md'} className="forecast-study">
+        {t('Read the one-quarter-ahead income forecast study', 'Ler a avaliação da previsão de renda para o trimestre seguinte')}
+      </a>
     </div><div className="income-comparison"><span className="small-label">{t('REAL MONTHLY EARNINGS · Q1 2026', 'RENDIMENTO MENSAL REAL · 1º TRI. 2026')}</span><dl><div><dt>{t('All 27 federal units', 'Todas as 27 unidades federativas')}</dt><dd>{t('R$3,437.41', 'R$ 3.437,41')}</dd></div><div><dt>{t('Southeast · 4 states', 'Sudeste · 4 estados')}</dt><dd>{t('R$3,971.50', 'R$ 3.971,50')}</dd></div></dl><p>{t('Each federal unit carries equal weight. The Southeast mean was R$534.09 higher.', 'Cada unidade federativa tem o mesmo peso. A média do Sudeste foi R$ 534,09 maior.')}</p></div></article>
     {projects.map(project => <article className={'project ' + project.cls} key={project.repo}><a href={project.href} className="project-visual" data-cursor={t('VIEW', 'VER')} aria-label={project.name + ' · ' + project.linkLabel}><div className="project-visual-top"><span>{project.name}</span><ArrowUpRight size={25} /></div><div className="project-screen"><img src={project.image} alt={project.alt} loading="lazy" width={project.cls === 'dataflow' ? 1266 : 1488} height={project.cls === 'dataflow' ? 712 : 1380} /></div><span className="image-caption">{t('PROJECT INTERFACE · DEMONSTRATION DATA', 'INTERFACE DO PROJETO · DADOS DE DEMONSTRAÇÃO')}</span></a><div className="project-info"><div className="project-title"><span className="project-index">/{project.number}</span><h3>{project.name}</h3><span className="project-category">{project.category}</span></div><div className="project-copy"><h4>{project.description}</h4><p>{project.body}</p><div className="project-end"><div className="stack">{project.stack.map(item => <span key={item}>{item}</span>)}</div><a className="text-link" href={project.href}>{project.linkLabel} <ArrowUpRight size={16} /></a>{project.repo === 'data-analytics-platform' && <>
         <a className="text-link" href={localUrl(language === 'pt' ? 'case-studies/varejo-brasil.html' : 'case-studies/brazil-retail.html')}>
@@ -96,13 +99,60 @@ function Expertise() {
 
 function Services() {
   const t = useTranslation();
+  const localUrl = useLocalizedUrl();
   const services = [
-    { name: t('Dashboards & BI', 'Dashboards e BI'), description: t('Clear indicators, structured models and reports designed for decision-makers.', 'Indicadores claros, modelos estruturados e relatórios para apoiar decisões.'), tools: 'Power BI · DAX · SQL' },
-    { name: t('Process automation', 'Automação de processos'), description: t('Scripts and integrations that reduce repetitive work and create more room for analysis.', 'Scripts e integrações que reduzem tarefas repetitivas e abrem espaço para a análise.'), tools: 'Python · APIs · Excel' },
-    { name: t('Pipelines & quality', 'Pipelines e qualidade'), description: t('From collection to validation: consistent data, traceable transformations and reproducible processes.', 'Da coleta à validação: dados consistentes, transformações rastreáveis e processos reproduzíveis.'), tools: 'Python · SQL · ETL' },
-    { name: t('Data applications', 'Aplicações de dados'), description: t('Interfaces and APIs that turn analysis into tools people can use.', 'Interfaces e APIs que transformam análises em ferramentas para as pessoas usarem.'), tools: 'FastAPI · React · PostgreSQL' },
+    {
+      name: t('Dashboards & BI', 'Dashboards e BI'),
+      description: t('From a table of results by region and period, I can build a dashboard with comparable indicators and checks you can rerun against the source.', 'A partir de uma tabela de resultados por região e período, posso montar um painel com indicadores comparáveis e testes que sua equipe pode repetir na base original.'),
+      proof: t('Explore the IBGE income dashboard', 'Explorar o painel de renda do IBGE'),
+      href: localUrl('demos/income/'),
+      subject: t('Project enquiry: a dashboard for regional indicators', 'Projeto de painel de indicadores por região'),
+    },
+    {
+      name: t('Process automation', 'Automação de processos'),
+      description: t('If you download the same figures every month, I can turn the source file or API into a repeatable script that checks incoming records and rebuilds your report.', 'Se você baixa os mesmos indicadores todo mês, posso criar um script que lê o arquivo ou a API, verifica os registros recebidos e gera o relatório a cada atualização.'),
+      proof: t('See how the IBGE report is rebuilt', 'Ver como o relatório do IBGE é gerado'),
+      href: github + '/analise-renda-brasil#run-locally',
+      subject: t('Project enquiry: automating a recurring report', 'Projeto de automação de relatório recorrente'),
+    },
+    {
+      name: t('Pipelines & quality', 'Pipelines e qualidade'),
+      description: t('Given order exports from two systems, I can reconcile the totals by channel and return the order IDs behind each discrepancy for review.', 'Com os pedidos exportados de dois sistemas, posso conciliar os totais por canal e devolver os identificadores dos pedidos que explicam cada divergência.'),
+      proof: t('Trace a duplicate order in DataFlow', 'Rastrear um pedido duplicado no DataFlow'),
+      href: localUrl(salesReplay),
+      subject: t('Project enquiry: reconciling order data', 'Projeto de conciliação de dados de pedidos'),
+    },
+    {
+      name: t('Data applications', 'Aplicações de dados'),
+      description: t('With a feed of timestamped events, I can build a web view that shows the latest values, when they arrived and when the connection stopped updating.', 'A partir de eventos com data e hora, posso criar uma tela que mostra os últimos valores, quando chegaram e quando a conexão deixou de atualizar.'),
+      proof: t('Inspect data freshness in MarketPulse', 'Ver a atualização dos dados no MarketPulse'),
+      href: localUrl('demos/marketpulse/'),
+      subject: t('Project enquiry: a live event dashboard', 'Projeto de painel de eventos em tempo real'),
+    },
   ];
-  return <section id="servicos" className="section services"><div className="section-label">{t('04 / HOW I CAN HELP', '04 / COMO POSSO AJUDAR')}</div><div className="services-heading"><h2>{t('Your next challenge.', 'Seu próximo desafio.')}<br /><em>{t('Let’s solve it.', 'Vamos resolver.')}</em></h2><p>{t('Clear communication.', 'Comunicação clara.')}<br />{t('Attention to quality.', 'Atenção à qualidade.')}<br />{t('Technology with purpose.', 'Tecnologia com propósito.')}</p></div><div className="service-list">{services.map((s, i) => <a href="#contato" key={i} className="service"><span className="service-number">0{i + 1}</span><div><h3>{s.name}</h3><p>{s.description}</p><span>{s.tools}</span></div><ArrowUpRight size={24} /></a>)}</div></section>;
+  return (
+    <section id="servicos" className="section services">
+      <div className="section-label">{t('04 / HOW I CAN HELP', '04 / COMO POSSO AJUDAR')}</div>
+      <div className="services-heading"><h2>{t('Freelance services', 'Serviços freelance')}</h2></div>
+      <div className="service-list">
+        {services.map(service => (
+          <article className="service" key={service.href}>
+            <div>
+              <h3>{service.name}</h3>
+              <p>{service.description}</p>
+              <div className="service-actions">
+                <a href={service.href}>{service.proof}</a>
+                <a href={email + '?subject=' + encodeURIComponent(service.subject)}
+                  aria-label={t('Discuss by email', 'Conversar por e-mail') + ' · ' + service.name}>
+                  {t('Discuss by email', 'Conversar por e-mail')} <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function Contact() {
@@ -137,7 +187,7 @@ function Contact() {
   function prepare(e: FormEvent<HTMLFormElement>) { e.preventDefault(); const data = new FormData(e.currentTarget); setPrepared({ name: String(data.get('name')), email: String(data.get('email')), message: String(data.get('message')), topic }); setCopied(false); setError(''); }
   async function copy() { try { await navigator.clipboard.writeText(message); setCopied(true); setError(''); } catch { setError(t('Select and copy the text below, or open it in your email app.', 'Selecione e copie o texto abaixo ou abra a mensagem no seu aplicativo de e-mail.')); } }
   useEffect(() => { setCopied(false); setError(''); }, [language]);
-  const emailDraft = email + '?subject=' + encodeURIComponent(t('Project enquiry — ', 'Proposta de projeto — ') + (prepared?.name || '')) + '&body=' + encodeURIComponent(message);
+  const emailDraft = email + '?subject=' + encodeURIComponent(t('Project enquiry — ', 'Proposta de projeto — ') + (selected?.label ?? '')) + '&body=' + encodeURIComponent(message);
   return <section id="contato" className="section contact"><div className="section-label">{t('05 / LET’S TALK', '05 / VAMOS CONVERSAR')}</div><div className="contact-grid"><div className="contact-intro"><h2>{t('Good projects', 'Bons projetos')}<br />{t('start with', 'começam com')}<br />{t('a conversation', 'uma conversa')}<span>.</span></h2><p>{t('Have a data challenge, a project idea or an opportunity? I’d like to hear about it.', 'Tem um desafio com dados, uma ideia de projeto ou uma oportunidade? Vamos conversar.')}</p><p>{t('Working languages: Portuguese and English (B2). I’m a beginner in Japanese.', 'Idiomas de trabalho: português e inglês (B2). Meu japonês é iniciante.')}</p><a className="contact-main-link" href={email}>{t('Email me', 'Envie um e-mail')} <ArrowUpRight size={27} /></a><div className="social-links"><a href={localUrl('resume/')}>{t('Resume', 'Currículo')} <ArrowUpRight size={14} /></a><a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a><a href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a></div></div>
     <div className="contact-form-wrap"><h3>{t('Tell me about your idea.', 'Conte sua ideia.')}</h3><p className="form-note">{t('Prepare your message, then open it in your email app or copy it to LinkedIn.', 'Prepare sua mensagem e abra no seu aplicativo de e-mail ou copie para o LinkedIn.')}</p><form onSubmit={prepare}><div className="form-pair"><label>{t('Your name', 'Seu nome')}<input name="name" autoComplete="name" required maxLength={100} placeholder={t('What should I call you?', 'Como posso chamar você?')} /></label><label>{t('E-mail', 'E-mail')}<input name="email" type="email" autoComplete="email" required maxLength={150} placeholder={t('you@company.com', 'voce@empresa.com')} /></label></div><label>{t('What would you like to discuss?', 'Sobre o que gostaria de conversar?')}<Select value={topic} onValueChange={setTopic}><SelectTrigger className="contact-select" aria-label={t('Project type', 'Tipo de projeto')}><SelectValue /></SelectTrigger><SelectContent>{contactTopics.map(({ label, value }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></label><label>{t('Your message', 'Sua mensagem')}<textarea name="message" required minLength={10} maxLength={2500} rows={3} placeholder={t('What challenge would you like to solve?', 'Qual desafio você gostaria de resolver?')} /></label><button type="submit" className="contact-submit">{t('Prepare message', 'Preparar mensagem')} <ArrowUpRight size={20} /></button><p className="privacy-note">{t('This form does not send anything. Review and send the message in your email app or LinkedIn.', 'Este formulário não envia nada. Revise e envie a mensagem pelo seu aplicativo de e-mail ou LinkedIn.')}</p></form>
       {prepared ? <div className="prepared-message" role="status"><h4>{t('Your message is ready to copy', 'Sua mensagem está pronta')}</h4><textarea aria-label={t('Prepared message', 'Mensagem preparada')} value={message} readOnly rows={6} /><div><a className="open-email" href={emailDraft}>{t('Open email draft', 'Abrir rascunho de e-mail')} <ArrowUpRight size={16} /></a><button onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? t('Copied', 'Copiada') : t('Copy message', 'Copiar mensagem')}</button><a href={linkedin} target="_blank" rel="noreferrer">{t('Open LinkedIn', 'Abrir LinkedIn')} <ArrowUpRight size={16} /></a></div>{error ? <p>{error}</p> : null}</div> : null}
