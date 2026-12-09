@@ -11,6 +11,11 @@ def check_project_journeys(page, base):
         ('article.marketpulse', 'marketpulse.html', 'marketpulse'),
     )
     locale_headings = {'en': 'Market replay', 'pt': 'Simulação de mercado', 'ja': '市場データリプレイ'}
+    sales_subjects = {
+        'en': 'DataFlow – checking my sales report for duplicate orders',
+        'pt': 'DataFlow – verificação de pedidos duplicados no meu relatório de vendas',
+        'ja': 'DataFlow – 売上レポートの注文重複チェックについて',
+    }
     descriptions = []
     for language, html_language in [('en', 'en'), ('pt', 'pt-BR'), ('ja', 'ja')]:
         page.goto(base + '?lang=' + language, wait_until='domcontentloaded')
@@ -42,6 +47,11 @@ def check_project_journeys(page, base):
                     expect(order_rows).to_have_count(4)
                     frame.locator('#undo').click()
                     expect(order_rows).to_have_count(5)
+                    contact = page.locator('#sales-contact-link')
+                    expect(contact).to_be_visible()
+                    email = urlsplit(contact.get_attribute('href'))
+                    assert email.scheme == 'mailto' and email.path == 'mauricioryotoitataguchi@gmail.com', email
+                    assert parse_qs(email.query) == {'subject': [sales_subjects[language]]}, email
                 page.go_back(wait_until='domcontentloaded')
                 expect(page.locator('html')).to_have_attribute('lang', html_language)
 

@@ -7,6 +7,8 @@
       advanced: 'Open the full sample workspace (English)', guided: 'Return to the guided sales replay',
       guideTitle: 'Guided sales replay', workspace: 'DataFlow sample workspace in English',
       retailTitle: 'Brazilian retail comparison',
+      contact: 'Get help with duplicate sales by email',
+      contactSubject: 'DataFlow – checking my sales report for duplicate orders',
       scope: 'The demo runs in your browser. Reload to reset your changes. File uploads and API connections are disabled.'
     },
     pt: {
@@ -15,6 +17,8 @@
       advanced: 'Abrir o ambiente completo de demonstração (em inglês)', guided: 'Voltar à análise guiada de vendas',
       guideTitle: 'Análise guiada de vendas', workspace: 'Ambiente completo do DataFlow em inglês',
       retailTitle: 'Comparação das atividades do varejo brasileiro',
+      contact: 'Conversar por e-mail sobre duplicatas no meu relatório',
+      contactSubject: 'DataFlow – verificação de pedidos duplicados no meu relatório de vendas',
       scope: 'A demonstração roda no navegador. Recarregue a página para restaurar os dados. O envio de arquivos e as conexões de API estão desativados.'
     },
     ja: {
@@ -23,6 +27,8 @@
       advanced: 'デモの全機能を試す（英語）', guided: '売上分析のガイドに戻る',
       guideTitle: '売上データの分析ガイド', workspace: 'DataFlow の全機能デモ（英語）',
       retailTitle: 'ブラジルの小売業種別比較',
+      contact: '売上レポートの重複について英語のメールで相談する',
+      contactSubject: 'DataFlow – 売上レポートの注文重複チェックについて',
       scope: 'デモはブラウザー内で動作します。再読み込みすると初期状態に戻ります。ファイルのアップロードと API 接続は無効です。'
     }
   };
@@ -71,6 +77,12 @@
     if (lang === next) a.setAttribute('aria-current', 'true');
   }
   el('scope').textContent = t.scope;
+  if (!retail) {
+    const contact = el('sales-contact-link');
+    contact.href += '?subject=' + encodeURIComponent(t.contactSubject);
+    contact.textContent = t.contact;
+    el('sales-contact').hidden = false;
+  }
   link('sales-link', t.sales, route('sales-replay',lang));
   link('retail-link', t.retail, route('brazil-retail',lang));
   let study = '../../case-studies/dataflow.html?lang=' + lang;
