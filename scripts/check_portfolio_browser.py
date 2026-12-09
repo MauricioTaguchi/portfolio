@@ -68,6 +68,38 @@ def exercise(base: str, evidence: Path) -> dict:
                     page.screenshot(path=str(evidence / f'{width}-home.png'))
                     flows.append('homepage identity, content, stylesheet and overflow')
 
+                    for lang, subjects in {
+                        'en': ['a dashboard for regional indicators', 'automating a recurring report', 'reconciling order data', 'a live event dashboard'],
+                        'pt': ['painel de indicadores por região', 'automação de relatório recorrente', 'conciliação de dados de pedidos', 'painel de eventos em tempo real'],
+                        'ja': ['地域別指標ダッシュボード', '定期レポートの自動化', '注文データ照合', 'リアルタイムイベントダッシュボード'],
+                    }.items():
+                        page.goto(base + '?lang=' + lang + '#servicos')
+                        cards = page.locator('#servicos article')
+                        expect(cards).to_have_count(4)
+                        paths = ['/demos/income/', '/MauricioTaguchi/analise-renda-brasil', '/demos/dataflow/', '/demos/marketpulse/']
+                        for index, (subject, path) in enumerate(zip(subjects, paths)):
+                            card = cards.nth(index)
+                            proof, compose = card.get_by_role('link').all()
+                            proof_url = urlsplit(proof.get_attribute('href'))
+                            require(proof_url.path == path, 'Incorrect service example: ' + path)
+                            if index == 1:
+                                require(proof_url.netloc == 'github.com' and proof_url.fragment == 'run-locally', 'Missing pipeline reproduction instructions')
+                            else:
+                                query = parse_qs(proof_url.query)
+                                require(query.get('lang') == [lang], 'The example lost its language')
+                                if index == 2:
+                                    require(query.get('case') == ['sales-replay'], 'Wrong DataFlow case')
+                            draft = urlsplit(compose.get_attribute('href'))
+                            require(draft.scheme == 'mailto' and draft.path == 'mauricioryotoitataguchi@gmail.com', 'Wrong service email recipient')
+                            require(subject in parse_qs(draft.query)['subject'][0], 'Wrong service email subject')
+                            expect(card.get_by_role('heading')).to_be_visible()
+                        require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Services overflow in ' + lang)
+                        expect(page.locator('a.forecast-study')).to_have_attribute('href', 'https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/docs/FORECAST_BACKTEST.md')
+                        if lang == 'pt':
+                            page.locator('#servicos').screenshot(path=str(evidence / f'{width}-services-pt.png'))
+                    page.goto(base + '?lang=en')
+                    flows.append('all four services: matching examples and topic-specific email subjects in English, Portuguese and Japanese')
+
                     if width < 600:
                         trigger = page.get_by_role('button', name='Open menu', exact=True)
                         trigger.click()
