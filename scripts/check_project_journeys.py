@@ -4,6 +4,56 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from playwright.sync_api import expect
 
 
+def check_demo_contact(page, selector, subject):
+    contact = page.locator(selector)
+    expect(contact).to_be_visible()
+    address = page.locator('.contact-email')
+    expect(address).to_be_visible()
+    expect(address).to_have_text('mauricioryotoitataguchi@gmail.com')
+    email = urlsplit(contact.get_attribute('href'))
+    assert email.scheme == 'mailto' and email.path == address.inner_text(), email
+    assert parse_qs(email.query) == {'subject': [subject]}, email
+
+
+def check_shareable_income_view(page, base):
+    url = base + 'demos/income/?lang=pt&quarter=202501&region=Southeast&state=35&ref=proposal#content'
+    page.goto(url, wait_until='domcontentloaded')
+    expect(page.locator('#quarter')).to_have_value('202501')
+    expect(page.locator('#region')).to_have_value('Southeast')
+    expect(page.locator('#state')).to_have_value('35')
+    expect(page.locator('#coverage')).to_have_text('1')
+    expect(page.locator('#details tr')).to_contain_text('São Paulo')
+
+    history_length = page.evaluate('history.length')
+    page.locator('#quarter').select_option('202502')
+    page.locator('#language').select_option('en')
+    shared_url = urlsplit(page.url)
+    assert parse_qs(shared_url.query) == {
+        'lang': ['en'], 'quarter': ['202502'], 'region': ['Southeast'], 'state': ['35'], 'ref': ['proposal']
+    }, shared_url
+    assert shared_url.fragment == 'content' and page.evaluate('history.length') == history_length
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#quarter')).to_have_value('202502')
+    expect(page.locator('#state')).to_have_value('35')
+    expect(page.locator('#details tr')).to_have_count(1)
+    page.locator('#reset').click()
+    expect(page.locator('#coverage')).to_have_text('27')
+    assert parse_qs(urlsplit(page.url).query) == {'lang': ['en'], 'ref': ['proposal']}
+    assert urlsplit(page.url).fragment == 'content'
+
+    page.goto(base + 'demos/income/?lang=en&quarter=invalid&region=Southeast&state=53')
+    newest_quarter = page.locator('#quarter option').first.get_attribute('value')
+    expect(page.locator('#quarter')).to_have_value(newest_quarter)
+    expect(page.locator('#state')).to_have_value('')
+    expect(page.locator('#coverage')).to_have_text('4')
+
+    page.goto(base + 'demos/income/')
+    page.locator('#state').select_option('35')
+    shared = parse_qs(urlsplit(page.url).query)
+    assert shared['quarter'] == [newest_quarter] and shared['lang'] == [page.locator('#language').input_value()]
+    assert shared['state'] == ['35']
+
+
 def check_project_journeys(page, base):
     projects = (
         ('article.income-project', 'brazil-income.html', 'income'),
@@ -17,6 +67,16 @@ def check_project_journeys(page, base):
         'ja': 'DataFlow – 売上レポートの注文重複チェックについて',
     }
     descriptions = []
+    income_subjects = {
+        'en': "A dashboard for our team's KPIs",
+        'pt': 'Painel para acompanhar os indicadores da nossa equipe',
+        'ja': '自社のKPIを可視化するダッシュボードのご相談',
+    }
+    market_subjects = {
+        'en': 'MarketPulse - Monitoring data delays',
+        'pt': 'MarketPulse - Monitoramento de atrasos nos dados',
+        'ja': 'MarketPulse - データの遅延監視について',
+    }
     for language, html_language in [('en', 'en'), ('pt', 'pt-BR'), ('ja', 'ja')]:
         page.goto(base + '?lang=' + language, wait_until='domcontentloaded')
         expect(page.locator('html')).to_have_attribute('lang', html_language)
@@ -38,6 +98,7 @@ def check_project_journeys(page, base):
                     expect(page.locator('#coverage')).to_have_text('27')
                     page.locator('#state').select_option('53')
                     expect(page.locator('#coverage')).to_have_text('1')
+                    check_demo_contact(page, '#income-contact', income_subjects[language])
                 else:
                     frame = page.frame_locator('#sample-workspace')
                     expect(frame.locator('html')).to_have_attribute('lang', html_language)
@@ -47,11 +108,7 @@ def check_project_journeys(page, base):
                     expect(order_rows).to_have_count(4)
                     frame.locator('#undo').click()
                     expect(order_rows).to_have_count(5)
-                    contact = page.locator('#sales-contact-link')
-                    expect(contact).to_be_visible()
-                    email = urlsplit(contact.get_attribute('href'))
-                    assert email.scheme == 'mailto' and email.path == 'mauricioryotoitataguchi@gmail.com', email
-                    assert parse_qs(email.query) == {'subject': [sales_subjects[language]]}, email
+                    check_demo_contact(page, '#sales-contact-link', sales_subjects[language])
                 page.go_back(wait_until='domcontentloaded')
                 expect(page.locator('html')).to_have_attribute('lang', html_language)
 
@@ -65,6 +122,7 @@ def check_project_journeys(page, base):
         expect(page.locator('html')).to_have_attribute('lang', html_language)
         expect(page.locator(f'button[data-lang="{language}"]')).to_have_attribute('aria-pressed', 'true')
         expect(page.get_by_role('heading', level=1)).to_have_text(locale_headings[language])
+        check_demo_contact(page, '#latency-contact', market_subjects[language])
 
         cursor = page.get_by_role('slider')
         rows = page.locator('#rows tr')
@@ -79,6 +137,7 @@ def check_project_journeys(page, base):
         alternate = 'pt' if language == 'ja' else 'ja'
         page.locator(f'button[data-lang="{alternate}"]').click()
         expect(page.get_by_role('heading', level=1)).to_have_text(locale_headings[alternate])
+        check_demo_contact(page, '#latency-contact', market_subjects[alternate])
         expect(cursor).to_have_value('7')
         page.locator(f'button[data-lang="{language}"]').click()
         expect(page.locator('html')).to_have_attribute('lang', html_language)
@@ -97,3 +156,4 @@ def check_project_journeys(page, base):
         expect(page.locator('html')).to_have_attribute('lang', html_language)
 
     assert len(set(descriptions)) == 3, descriptions
+    check_shareable_income_view(page, base)

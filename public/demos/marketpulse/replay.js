@@ -17,6 +17,7 @@ const labels = {
     log:'Histórico de candles', logLead:'Cada linha representa um minuto concluído, do mais recente ao mais antigo. O atraso é a diferença entre os horários simulados de ocorrência e de ingestão.',
     utc:'Hora (UTC)', open:'Abertura (USDT)', close:'Fechamento (USDT)', delay:'Atraso (ms)',
     sourceNote:'Esta simulação usa uma amostra fictícia fixa no navegador. No projeto completo, o backend se conecta à Binance.',
+    contact:'Conversar por e-mail sobre atrasos nos dados', contactSubject:'MarketPulse - Monitoramento de atrasos nos dados',
   },
   ja: {
     ...sharedCopy.ja,
@@ -32,12 +33,15 @@ const labels = {
     log:'ローソク足の履歴', logLead:'確定した1分足を、新しい順に表示します。遅延はサンプルのイベント発生から取り込みまでの時間です。',
     utc:'時刻（UTC）', open:'始値（USDT）', close:'終値（USDT）', delay:'遅延（ミリ秒）',
     sourceNote:'このリプレイは固定の架空データをブラウザーで再生します。プロジェクト本体ではバックエンドがBinanceに接続します。',
+    contact:'データの遅延監視について英語のメールで相談する', contactSubject:'MarketPulse - データの遅延監視について',
   },
 };
 
 const byId = id => document.getElementById(id);
 const cursor = byId('cursor');
 const plot = byId('plot');
+const contact = byId('latency-contact');
+const defaultContactQuery = contact.search;
 let count = Number(cursor.value);
 let timer = null;
 let strings, priceFormat, volumeFormat, percentFormat;
@@ -134,6 +138,7 @@ byId('play').addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && timer !== null) seek(count); });
 setUpLanguage(labels, (t, locale) => {
   strings = t;
+  contact.search = t.contactSubject ? '?subject=' + encodeURIComponent(t.contactSubject) : defaultContactQuery;
   priceFormat = new Intl.NumberFormat(locale);
   volumeFormat = new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:3});
   percentFormat = new Intl.NumberFormat(locale,{style:'percent',signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2});

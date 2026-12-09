@@ -33,9 +33,8 @@
     element.textContent = text;
     return element;
   }
-  function rebuildStates() {
+  function rebuildStates(previous = $('state').value) {
     const state = $('state');
-    const previous = state.value;
     const displayed = states.filter(row => !$('region').value || row.region === $('region').value);
     displayed.sort((a, b) => unitName(a).localeCompare(unitName(b), strings.locale));
     state.replaceChildren(option('', strings.allUnits), ...displayed.map(row => option(row.state_code, unitName(row))));
@@ -115,7 +114,29 @@
     }
     trend();
   }
-  function setLanguage(lang) {
+  function updateFilterUrl() {
+    const url = new URL(window.location.href);
+    const hasGeography = Boolean($('region').value || $('state').value);
+    const hasFilters = hasGeography || $('quarter').value !== quarters.at(-1);
+    if (hasFilters && url.searchParams.get('lang') !== $('language').value) {
+      url.searchParams.set('lang', $('language').value);
+    }
+    for (const name of ['quarter', 'region', 'state']) {
+      const value = $(name).value;
+      const defaultValue = name === 'quarter' && !hasGeography ? quarters.at(-1) : '';
+      if (value === defaultValue) {
+        if (url.searchParams.has(name)) url.searchParams.delete(name);
+      } else if (url.searchParams.get(name) !== value || url.searchParams.getAll(name).length > 1) {
+        url.searchParams.set(name, value);
+      }
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  function renderFilters() {
+    render();
+    updateFilterUrl();
+  }
+  function setLanguage(lang, initialFilters) {
     strings = languages[lang];
     number = new Intl.NumberFormat(strings.locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
     integer = new Intl.NumberFormat(strings.locale);
@@ -125,6 +146,7 @@
     labelElements.forEach(node => node.setAttribute('aria-label', strings[node.dataset.label] || english[node.dataset.label]));
     document.title = `${strings.title || english.title} - Maurício Taguchi`;
     document.querySelector('meta[name="description"]').content = strings.description;
+    $('income-contact').search = '?subject=' + encodeURIComponent(strings.contactSubject);
     document.querySelectorAll('[data-page]').forEach(link => {
       const url = new URL(link.href);
       url.searchParams.set('lang', lang);
@@ -133,15 +155,16 @@
     document.querySelectorAll('[data-uf]').forEach(node => { node.textContent = unitName(states.find(row => row.state_code === Number(node.dataset.uf))); });
     document.querySelectorAll('[data-value]').forEach(node => { node.textContent = integer.format(Number(node.dataset.value)); });
     document.querySelectorAll('[data-period]').forEach(node => { node.textContent = period(node.dataset.period); });
-    const currentQuarter = $('quarter').value || quarters.at(-1);
-    const currentRegion = $('region').value;
+    const currentQuarter = initialFilters?.get('quarter') ?? $('quarter').value;
+    const currentRegion = initialFilters?.get('region') ?? $('region').value;
+    const currentState = initialFilters?.get('state') ?? $('state').value;
     $('quarter').replaceChildren(...quarters.slice().reverse().map(code => option(code, period(code))));
-    $('quarter').value = currentQuarter;
+    $('quarter').value = quarters.includes(currentQuarter) ? currentQuarter : quarters.at(-1);
     const sortedRegions = [...regionCodes].sort((a, b) => regionName(a).localeCompare(regionName(b), strings.locale));
     $('region').replaceChildren(option('', strings.allRegions), ...sortedRegions.map(code => option(code, regionName(code))));
-    $('region').value = currentRegion;
-    rebuildStates();
-    render();
+    $('region').value = regionCodes.includes(currentRegion) ? currentRegion : '';
+    rebuildStates(currentState);
+    renderFilters();
     try { localStorage.setItem(preferenceKey, lang); } catch { /* Language changes also work without storage. */ }
   }
   $('language').addEventListener('change', () => {
@@ -151,14 +174,14 @@
     history.replaceState(history.state, '', url);
     setLanguage(lang);
   });
-  $('region').addEventListener('change', () => { rebuildStates(); render(); });
-  ['quarter', 'state'].forEach(id => $(id).addEventListener('change', render));
+  $('region').addEventListener('change', () => { rebuildStates(); renderFilters(); });
+  ['quarter', 'state'].forEach(id => $(id).addEventListener('change', renderFilters));
   $('reset').addEventListener('click', () => {
     $('quarter').value = quarters.at(-1);
     $('region').value = '';
     $('state').value = '';
     rebuildStates();
-    render();
+    renderFilters();
   });
   $('export').addEventListener('click', () => {
     const columns = ['quarter_code', 'quarter', 'state_code', 'state', 'region', 'income_real_brl'];
@@ -174,6 +197,7 @@
   });
   let saved;
   try { saved = localStorage.getItem(preferenceKey); } catch { /* Use the default when storage is unavailable. */ }
-  const requested = new URLSearchParams(window.location.search).get('lang');
-  setLanguage([requested, saved, 'en'].find(lang => Object.hasOwn(languages, lang)));
+  const initialFilters = new URLSearchParams(window.location.search);
+  const requested = initialFilters.get('lang');
+  setLanguage([requested, saved, 'en'].find(lang => Object.hasOwn(languages, lang)), initialFilters);
 })();

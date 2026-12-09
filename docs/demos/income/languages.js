@@ -2,6 +2,7 @@
 window.INCOME_LANGUAGES = {
   en: {
     locale: 'en-US',
+    contactSubject: "A dashboard for our team's KPIs",
     description: 'Explore a fixed IBGE income snapshot by quarter, region and federal unit.',
     regionNames: {},
     unitNames: {},
@@ -19,6 +20,8 @@ window.INCOME_LANGUAGES = {
   },
   pt: {
     locale: 'pt-BR',
+    contact: 'Conversar por e-mail sobre um painel para minha equipe',
+    contactSubject: 'Painel para acompanhar os indicadores da nossa equipe',
     description: 'Explore os dados de rendimento do IBGE por trimestre, região e unidade da federação.',
     skip: 'Pular para o conteúdo',
     home: 'Início do portfólio',
@@ -73,6 +76,8 @@ window.INCOME_LANGUAGES = {
   },
   ja: {
     locale: 'ja-JP',
+    contact: '自社のKPIダッシュボードについて英語のメールで相談する',
+    contactSubject: '自社のKPIを可視化するダッシュボードのご相談',
     description: 'ブラジル地理統計院（IBGE）の所得データを四半期・地域・州別に比較できます。',
     skip: '本文へ移動',
     home: 'ポートフォリオのトップへ',
