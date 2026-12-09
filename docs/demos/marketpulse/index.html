@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5f3">
+  <title>MarketPulse market replay · Maurício Taguchi</title>
+  <meta name="description" content="Replay a synthetic market session and compare one-minute prices, volume and pipeline latency.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../case-studies/styles.css">
+  <link rel="stylesheet" href="./marketpulse.css">
+  <link rel="stylesheet" href="../../theme.css">
+  <script src="../../theme.js"></script>
+  <script type="module" src="./replay.js"></script>
+</head>
+<body class="mp-page">
+  <a class="skip" href="#main" data-copy="skip">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="../../?lang=en#projetos" data-link="home" aria-label="Maurício Taguchi">TM<span>.</span></a>
+    <nav aria-label="Navigation">
+      <a href="../../case-studies/marketpulse.html?lang=en" data-link="study" data-copy="study">Case study</a>
+      <div class="mp-languages" role="group" aria-label="Language">
+        <button lang="en" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button lang="pt-BR" type="button" data-lang="pt" aria-label="Português do Brasil" aria-pressed="false">PT</button>
+        <button lang="ja" type="button" data-lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <header class="mp-intro">
+      <p class="eyebrow" data-copy="demoKicker">MARKETPULSE / INTERACTIVE DEMO</p>
+      <h1 data-copy="demoHeading">Market replay</h1>
+      <p class="lead" data-copy="demoLead">Follow twelve synthetic minutes of BTC/USDT trading. Step through the session to see how the price, traded volume and processing delay change together.</p>
+    </header>
+    <section class="mp-desk" aria-labelledby="session-title">
+      <div class="mp-session">
+        <h2 id="session-title">BTC <span>/ USDT</span></h2>
+        <span class="mp-badge" data-copy="synthetic">Synthetic data</span>
+      </div>
+      <dl class="mp-metrics">
+        <div><dt data-copy="last">Closing price</dt><dd id="price">—</dd><small>USDT</small></div>
+        <div><dt data-copy="change">Change since open</dt><dd id="change">—</dd><small data-copy="sessionOpen">Session open</small></div>
+        <div><dt data-copy="volume">Traded volume</dt><dd id="volume">—</dd><small data-copy="cumulative">BTC · cumulative</small></div>
+        <div><dt data-copy="latency">Ingestion latency</dt><dd id="latency">—</dd><small data-copy="latencyUnit">ms · session p95</small></div>
+      </dl>
+      <div class="mp-chart-header"><h3 data-copy="chart">Closing price and volume</h3><span data-copy="oneMin">1-minute candles · UTC</span></div>
+      <div id="plot" class="mp-plot" aria-hidden="true"></div>
+      <div class="mp-legend"><span><i></i><b data-copy="legendPrice">Price (USDT)</b></span><span><i></i><b data-copy="legendVol">Volume (BTC)</b></span></div>
+      <div class="mp-controls">
+        <div class="mp-progress"><label for="cursor" data-copy="position">Replay position</label><output id="position" for="cursor"></output></div>
+        <input id="cursor" type="range" min="1" max="12" step="1" value="6">
+        <div class="mp-buttons">
+          <button type="button" id="play" class="button">Play</button>
+          <button type="button" id="step" class="button secondary" data-copy="next">Next minute</button>
+          <button type="button" id="reset" class="mp-reset" data-copy="reset">Restart</button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to use the replay. At 09:00 UTC the first synthetic candle closes at 64,852 USDT.</noscript>
+    </section>
+    <section class="mp-log">
+      <h2 data-copy="log">Candle history</h2>
+      <p data-copy="logLead">One row per completed minute, newest first. The delay is measured from sample event time to sample ingestion time.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption">
+        <table><caption id="table-caption" class="mp-sr" data-copy="log">Candle history</caption>
+          <thead><tr><th scope="col" data-copy="utc">Time (UTC)</th><th scope="col" data-copy="open">Open (USDT)</th><th scope="col" data-copy="close">Close (USDT)</th><th scope="col" data-copy="legendVol">Volume (BTC)</th><th scope="col" data-copy="delay">Delay (ms)</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="mp-source" data-copy="sourceNote">This standalone replay uses a fixed, fictional dataset stored in your browser. The full project connects to Binance through its backend.</p>
+    <div class="actions"><a class="button secondary" data-link="study" href="../../case-studies/marketpulse.html?lang=en" data-copy="study">Case study</a><a href="https://github.com/MauricioTaguchi/marketpulse-live-dashboard" data-copy="repository">View source on GitHub</a></div>
+  </main>
+  <footer><span>Maurício Taguchi</span><a href="../../?lang=en#projetos" data-link="home" data-copy="home">Back to projects</a></footer>
+</body>
+</html>

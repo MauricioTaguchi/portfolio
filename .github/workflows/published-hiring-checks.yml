@@ -2,7 +2,7 @@ name: Published hiring resource checks
 on:
   push:
     branches: [main]
-    paths: ['docs/index.html', 'docs/resume/**', 'docs/case-studies/**', 'docs/demos/**', 'scripts/check_hiring_browser.py', 'scripts/check_hiring_publication.py', '.github/workflows/published-hiring-checks.yml']
+    paths: ['docs/index.html', 'docs/resume/**', 'docs/case-studies/**', 'docs/demos/**', 'scripts/check_hiring_browser.py', 'scripts/check_project_journeys.py', 'scripts/check_hiring_publication.py', '.github/workflows/published-hiring-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,63 @@
+{
+  "headline": "データアナリスト ／ SQL・Python・Power BI",
+  "location": "ブラジル・サンパウロ在住 ／ リモート・ハイブリッド勤務を希望",
+  "summary": "コンピューターサイエンスを専攻し、FIPEのデータ分析インターンとして、経済・労使交渉のデータ整備、SQL、PythonとRを使った自動化、Power BIによるレポート作成に携わりました。データ分析・BIの分野で、意思決定に役立つ信頼できる指標を開発する仕事を希望しています。",
+  "skills": [
+    [
+      "データ分析・BI",
+      "SQL、Power BI、DAX、Excel（上級）、データモデリング、ETL・ELT、データ品質管理"
+    ],
+    [
+      "プログラミング",
+      "Python（Pandas、NumPy）、R、VBA、FastAPI、REST API"
+    ],
+    [
+      "データベース・開発ツール",
+      "PostgreSQL、SQL Server、MySQL、Azure SQL Database、Git、Docker、自動テスト、GitHub Actions"
+    ]
+  ],
+  "experience": [
+    {
+      "organization": "個人事業",
+      "role": "フリーランスのデータアナリスト",
+      "dates": "2026年8月～現在",
+      "bullets": [
+        "SQL、Python、Power BI、Excelを使用して、データの整備・検証、ダッシュボード作成、定型業務の自動化を手がけています。"
+      ]
+    },
+    {
+      "organization": "FIPE（Fundação Instituto de Pesquisas Econômicas）",
+      "role": "データ分析インターン",
+      "dates": "2024年6月～2025年12月",
+      "bullets": [
+        "労使交渉の記録に含まれる不整合を調査し、データを統合して検証手順を文書化しました。研究者や管理職がこのデータを動向分析やレポートの作成に使用しました。",
+        "Python、R、Excel、VBAで定期的なデータ収集・処理を自動化し、手作業を削減しました。",
+        "Power BI、DAX、Excelを使い、分析・報告用のダッシュボードと指標を作成し、保守しました。",
+        "SQL、リレーショナルデータベース、REST API、表計算ソフトを使用して、研究者や管理職向けにデータを整備しました。",
+        "処理手順、自動化の内容、結果を記録し、成果物の標準化と追跡可能性を確保しました。"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "ブラジルの所得分析 ／ IBGE・SIDRA",
+      "text": "PythonとSQLでデータパイプラインを、Power BIでレポートを構築しました。ブラジルの26州と連邦区を対象に20四半期分の所得を比較し、DAXによる15項目のチェックで計算結果を検証しました。"
+    },
+    {
+      "name": "DataFlow ／ データ分析と品質管理",
+      "text": "データの取り込み、検証、変換を行う個人プロジェクトです。版管理、変更の取り消し、非同期処理、自動テストを実装しました。使用技術はPython、FastAPI、React、PostgreSQL、Celery、Redisです。",
+      "retail_label": "ブラジルの小売統計の分析事例（IBGE）"
+    }
+  ],
+  "education": "コンピューターサイエンス学士 ／ Universidade Paulista（UNIP）、サンパウロ ／ 2026年8月卒業",
+  "languages": "ポルトガル語：母語 ／ 英語：B2 ／ 日本語：初学者 ／ スペイン語：基礎",
+  "communication": {
+    "label": "技術記事（英語）",
+    "text": "CSVの検証、データの更新履歴、SDKの評価について、手元で再現できる例を使って解説しています。"
+  },
+  "training": [
+    "SQL Server、Azure SQL Database、Power BIの研修を計97時間受講しました。",
+    "Microsoft LearnのPower BIコースを8モジュール修了しました。内容はセマンティックモデル、DAX、レポート要件、ワークスペース、モデル管理、コンテンツ配信、ダッシュボード、レポート設計です。",
+    "Fundação BradescoのEscola Virtualで、Power BIのデータ分析、分析入門、データ準備に関する研修を受けました（2025年）。"
+  ]
+}

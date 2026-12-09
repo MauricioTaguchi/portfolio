@@ -1,11 +1,92 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brazil income explorer — Maurício Taguchi</title><meta name="description" content="Explore a fixed IBGE income snapshot by quarter, region and federal unit."><link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="canonical" href="https://mauriciotaguchi.com.br/demos/income/"><link rel="stylesheet" href="../../case-studies/styles.css"><script src="data.js" defer></script><script src="dashboard.js" defer></script><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head><body class="dashboard"><a class="skip" href="#content">Skip to content</a><header class="top"><a class="brand" href="../../">TM<span>.</span></a><nav aria-label="Main navigation"><a href="../../case-studies/brazil-income.html">Case study</a><a href="../../case-studies/downloads/income-analysis-lab.zip" download>SQL lab</a><a href="../../resume/">Resume</a></nav></header><main id="content"><h1>Brazil income explorer</h1><p class="status">Fixed snapshot · Q2 2021–Q1 2026 · source extract: 15 August 2026. Not a live feed.</p><section aria-labelledby="df-ma-gap-title">
-<h2 id="df-ma-gap-title">The earnings gap between Distrito Federal and Maranhão widened by BRL 863</h2>
-<p>Average real monthly earnings rose in both places between Q1 2025 and Q1 2026. The difference grew from BRL 3,617 to BRL 4,480. Distrito Federal earnings went from 2.68 to 3.00 times those in Maranhão.</p>
-<details><summary>Compare both quarters and check the calculation</summary>
-<div class="table-wrap"><table aria-label="Average real monthly earnings and the difference between the two federal units, in BRL"><thead><tr><th scope="col">Quarter</th><th scope="col">Distrito Federal</th><th scope="col">Maranhão</th><th scope="col">Difference</th></tr></thead><tbody>
-<tr><th scope="row">Q1 2025</th><td>5,767</td><td>2,150</td><td>3,617</td></tr>
-<tr><th scope="row">Q1 2026</th><td>6,720</td><td>2,240</td><td>4,480</td></tr>
-</tbody></table></div>
-<p>The difference subtracts the Maranhão estimate from the Distrito Federal estimate in each quarter. <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/dashboard/power-bi/df_ma_income_gap.sql">Reproduce the comparison in SQL</a>.</p>
-</details></section>
-<div class="controls"><label>Quarter<select id="quarter"></select></label><label>Region<select id="region"><option value="">All regions</option></select></label><label>Federal unit<select id="state"><option value="">All federal units</option></select></label><button class="button secondary" id="reset">Reset filters</button><button class="button" id="export">Export displayed rows</button></div><p id="scope" class="status" role="status" aria-live="polite"></p><div class="metrics"><div class="metric"><span id="income-label">Unweighted state mean</span><strong id="income"></strong><span>BRL per month · real income</span></div><div class="metric"><span>Change from the same quarter a year earlier</span><strong id="change"></strong><span id="comparison"></span></div><div class="metric"><span>Federal units in this view</span><strong id="coverage"></strong><span id="period"></span></div></div><div class="charts"><section class="chart"><h2>Quarterly trajectory</h2><svg id="trend" viewBox="0 0 500 280" role="img" aria-labelledby="trend-title"></svg><p class="small">Same selected geography across the entire snapshot. Zero-based vertical scale.</p></section><section class="chart"><h2>Federal-unit comparison</h2><ol id="ranking"></ol></section></div><section><h2>Displayed observations</h2><div class="table-wrap"><table><thead><tr><th>Quarter</th><th>Federal unit</th><th>Region</th><th>Real income (BRL)</th><th>YoY</th></tr></thead><tbody id="details"></tbody></table></div></section><section class="note"><strong>Interpret the aggregation carefully.</strong><p>For several federal units, the displayed income is their unweighted mean. It is not the official population-weighted national or regional estimate. State means must not be summed. The prior-year comparison uses the exact same federal units and quarter; unavailable observations are shown as unavailable, not zero.</p><p>Source: IBGE SIDRA table 6472, variable 5933, as preserved in <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/tree/5810d34116d0e8da9ab10005c561359e73a8560a">the pinned repository snapshot</a>. Methodological updates may revise historical values. <a href="../../case-studies/data/income.csv" download>Inspect the original CSV</a>.</p></section></main><footer><span>Maurício Taguchi · Public-data portfolio demonstration</span><a href="../../case-studies/brazil-income.html">Read the case study</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brazil income explorer - Maurício Taguchi</title>
+  <meta name="description" content="Explore a fixed IBGE income snapshot by quarter, region and federal unit.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://mauriciotaguchi.com.br/demos/income/">
+  <link rel="stylesheet" href="../../case-studies/styles.css">
+  <script src="data.js" defer></script>
+  <script src="languages.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    .top nav { align-items: center; }
+    .top select { border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--ink); font-size: 14px; padding: 5px 8px; }
+  </style>
+</head>
+<body class="dashboard">
+  <a class="skip" data-copy="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="../../" data-page data-label="home" aria-label="Portfolio home">TM<span>.</span></a>
+    <nav data-label="nav" aria-label="Main navigation">
+      <a href="../../case-studies/brazil-income.html" data-page data-copy="caseStudy">Case study</a>
+      <a href="../../case-studies/downloads/income-analysis-lab.zip" download data-copy="lab">SQL lab</a>
+      <a href="../../resume/" data-page data-copy="resume">Resume</a>
+      <select id="language" data-label="language" aria-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="pt" lang="pt-BR">Português</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </nav>
+  </header>
+  <main id="content">
+    <h1 data-copy="title">Brazil income explorer</h1>
+    <p class="status" data-copy="snapshot">Fixed snapshot · Q2 2021–Q1 2026 · source extract: 15 August 2026. Not a live feed.</p>
+    <section aria-labelledby="df-ma-gap-title">
+      <h2 id="df-ma-gap-title" data-copy="gap">The earnings gap between Distrito Federal and Maranhão widened by BRL 863</h2>
+      <p data-copy="finding">Average real monthly earnings rose in both places between Q1 2025 and Q1 2026. The difference grew from BRL 3,617 to BRL 4,480. Distrito Federal earnings went from 2.68 to 3.00 times those in Maranhão.</p>
+      <details>
+        <summary data-copy="compare">Compare both quarters and check the calculation</summary>
+        <div class="table-wrap">
+          <table data-label="gapTable" aria-label="Average real monthly earnings and the difference between the two federal units, in BRL">
+            <thead><tr><th scope="col" data-copy="quarter">Quarter</th><th scope="col" data-uf="53">Distrito Federal</th><th scope="col" data-uf="21">Maranhão</th><th scope="col" data-copy="difference">Difference</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-period="202501">Q1 2025</th><td data-value="5767">5,767</td><td data-value="2150">2,150</td><td data-value="3617">3,617</td></tr>
+              <tr><th scope="row" data-period="202601">Q1 2026</th><td data-value="6720">6,720</td><td data-value="2240">2,240</td><td data-value="4480">4,480</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><span data-copy="method">Each quarter’s difference is the Distrito Federal estimate minus the Maranhão estimate.</span> <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/dashboard/power-bi/df_ma_income_gap.sql" data-copy="sql">Reproduce the comparison in SQL</a></p>
+      </details>
+    </section>
+    <div class="controls">
+      <label><span data-copy="quarter">Quarter</span><select id="quarter"></select></label>
+      <label><span data-copy="region">Region</span><select id="region"></select></label>
+      <label><span data-copy="unit">Federal unit</span><select id="state"></select></label>
+      <button class="button secondary" id="reset" data-copy="reset">Reset filters</button>
+      <button class="button" id="export" data-copy="export">Export displayed rows</button>
+    </div>
+    <p id="scope" class="status" role="status" aria-live="polite"></p>
+    <div class="metrics">
+      <div class="metric"><span id="income-label">Unweighted state mean</span><strong id="income"></strong><span data-copy="incomeUnit">BRL per month · real income</span></div>
+      <div class="metric"><span data-copy="change">Change from the same quarter a year earlier</span><strong id="change"></strong><span id="comparison"></span></div>
+      <div class="metric"><span data-copy="coverage">Federal units in this view</span><strong id="coverage"></strong><span id="period"></span></div>
+    </div>
+    <div class="charts">
+      <section class="chart">
+        <h2 data-copy="trajectory">Quarterly trajectory</h2>
+        <svg id="trend" viewBox="0 0 500 280" role="img" aria-labelledby="trend-title"></svg>
+        <p class="small" data-copy="chartNote">Same selected geography across the entire snapshot. The vertical scale starts at zero.</p>
+      </section>
+      <section class="chart"><h2 data-copy="ranking">Federal-unit comparison</h2><ol id="ranking"></ol></section>
+    </div>
+    <section>
+      <h2 data-copy="observations">Displayed observations</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th data-copy="quarter">Quarter</th><th data-copy="unit">Federal unit</th><th data-copy="region">Region</th><th data-copy="incomeCol">Real income (BRL)</th><th data-copy="yoy">YoY</th></tr></thead>
+        <tbody id="details"></tbody>
+      </table></div>
+    </section>
+    <section class="note">
+      <strong data-copy="read">How to read the average</strong>
+      <p data-copy="aggregation">When several federal units are selected, each receives equal weight in the mean. Official national and regional figures use population weights. Adding state means would misrepresent earnings. The year-over-year comparison uses the same federal units and quarter. Missing observations are marked as unavailable.</p>
+      <p><span data-copy="source">Source: IBGE SIDRA, table 6472, variable 5933. Methodological updates may revise historical values.</span> <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/tree/5810d34116d0e8da9ab10005c561359e73a8560a" data-copy="repository">View the pinned repository snapshot</a> · <a href="../../case-studies/data/income.csv" download data-copy="csv">Inspect the original CSV</a></p>
+    </section>
+  </main>
+  <footer><span data-copy="footer">Maurício Taguchi · Public-data portfolio demonstration</span><a href="../../case-studies/brazil-income.html" data-page data-copy="readCase">Read the case study</a></footer>
+</body>
+</html>

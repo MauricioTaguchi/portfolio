@@ -4,6 +4,11 @@
   const key = 'portfolio-theme-v1';
   const root = document.documentElement;
   const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const labels = {
+    en: { mode: 'Dark mode', light: 'Light', dark: 'Dark', toLight: 'Switch to light mode', toDark: 'Switch to dark mode', reset: 'Use device theme' },
+    pt: { mode: 'Modo escuro', light: 'Claro', dark: 'Escuro', toLight: 'Ativar modo claro', toDark: 'Ativar modo escuro', reset: 'Usar o tema do dispositivo' },
+    ja: { mode: 'ダークモード', light: 'ライト', dark: 'ダーク', toLight: 'ライトモードに切り替える', toDark: 'ダークモードに切り替える', reset: '端末のテーマ設定を使用' },
+  };
   let preference = null;
   let toggle;
   let reset;
@@ -18,15 +23,15 @@
     root.style.colorScheme = dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#11151d' : '#f5f5f3');
     if (!toggle) return;
-    const pt = root.lang.toLowerCase().startsWith('pt');
+    const label = labels[root.lang.toLowerCase().split('-')[0]] || labels.en;
     toggle.setAttribute('aria-pressed', String(dark));
-    toggle.setAttribute('aria-label', pt ? 'Modo escuro' : 'Dark mode');
-    toggle.title = pt ? (dark ? 'Ativar modo claro' : 'Ativar modo escuro') : (dark ? 'Switch to light mode' : 'Switch to dark mode');
-    toggle.querySelector('.theme-control-label').textContent = pt ? (dark ? 'Escuro' : 'Claro') : (dark ? 'Dark' : 'Light');
+    toggle.setAttribute('aria-label', label.mode);
+    toggle.title = dark ? label.toLight : label.toDark;
+    toggle.querySelector('.theme-control-label').textContent = dark ? label.dark : label.light;
     toggle.querySelector('.theme-control-icon').textContent = dark ? '☾' : '☀';
     reset.hidden = preference === null;
-    reset.setAttribute('aria-label', pt ? 'Usar o tema do dispositivo' : 'Use device theme');
-    reset.title = pt ? 'Usar o tema do dispositivo' : 'Use device theme';
+    reset.setAttribute('aria-label', label.reset);
+    reset.title = label.reset;
   }
   function choose(next) {
     preference = next;

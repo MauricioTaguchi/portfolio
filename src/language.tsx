@@ -1,14 +1,37 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { japanese } from './japanese';
+import { assetUrl } from './lib/assets';
 
-export type Language = 'en' | 'pt';
+export type Language = 'en' | 'pt' | 'ja';
 type LanguageState = { language: Language; changeLanguage: (language: Language) => void };
 const LanguageContext = createContext<LanguageState | null>(null);
 const preferenceKey = 'portfolio-language-v1';
+const pageInfo = {
+  en: {
+    lang: 'en', locale: 'en_US', title: 'Maurício Taguchi — Data Analyst',
+    description: 'Projects and paid freelance services in data analytics, SQL, Python, Power BI, data quality and automation.',
+  },
+  pt: {
+    lang: 'pt-BR', locale: 'pt_BR', title: 'Maurício Taguchi — Analista de Dados',
+    description: 'Projetos e serviços freelance em análise de dados, SQL, Python, Power BI, qualidade de dados e automação.',
+  },
+  ja: {
+    lang: 'ja', locale: 'ja_JP', title: 'Maurício Taguchi — データアナリスト',
+    description: 'Maurício Taguchiのデータ分析・BIポートフォリオ。SQL、Python、Power BIによる分析、データ品質の検証、自動化の事例とサービスを紹介します。',
+  },
+};
+
+function supported(value: string | null): value is Language {
+  return value === 'en' || value === 'pt' || value === 'ja';
+}
 
 function initialLanguage(): Language {
   const requested = new URLSearchParams(window.location.search).get('lang');
-  if (requested === 'en' || requested === 'pt') return requested;
-  try { return localStorage.getItem(preferenceKey) === 'pt' ? 'pt' : 'en'; }
+  if (supported(requested)) return requested;
+  try {
+    const saved = localStorage.getItem(preferenceKey);
+    return supported(saved) ? saved : 'en';
+  }
   catch { return 'en'; }
 }
 
@@ -24,15 +47,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href);
     url.searchParams.set('lang', next);
     window.history.replaceState(null, '', url);
-    try { localStorage.setItem(preferenceKey, next); } catch { /* The URL still preserves the choice. */ }
   }
   useEffect(() => {
-    document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en';
-    document.title = language === 'pt' ? 'Maurício Taguchi — Analista de Dados' : 'Maurício Taguchi — Data Analyst';
-    const description = language === 'pt'
-      ? 'Projetos e serviços freelance em análise de dados, SQL, Python, Power BI, qualidade de dados e automação.'
-      : 'Projects and paid freelance services in data analytics, SQL, Python, Power BI, data quality and automation.';
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    const page = pageInfo[language];
+    document.documentElement.lang = page.lang;
+    document.title = page.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', page.locale);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', page.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', page.description);
+    try { localStorage.setItem(preferenceKey, language); } catch { /* The URL still preserves the choice. */ }
   }, [language]);
   return <LanguageContext.Provider value={{ language, changeLanguage }}>{children}</LanguageContext.Provider>;
 }
@@ -45,13 +69,27 @@ export function useLanguage() {
 
 export function useTranslation() {
   const { language } = useLanguage();
-  return (english: string, portuguese: string) => language === 'pt' ? portuguese : english;
+  return (english: keyof typeof japanese, portuguese: string) => {
+    if (language === 'ja') return japanese[english];
+    return language === 'pt' ? portuguese : english;
+  };
+}
+
+export function useLocalizedUrl() {
+  const { language } = useLanguage();
+  return (path: string) => {
+    const url = new URL(assetUrl(path), document.baseURI);
+    url.searchParams.set('lang', language);
+    return url.pathname + url.search + url.hash;
+  };
 }
 
 export function LanguageSwitch() {
   const { language, changeLanguage } = useLanguage();
-  return <div className="language-switch" role="group" aria-label={language === 'pt' ? 'Idioma do site' : 'Website language'}>
+  const t = useTranslation();
+  return <div className="language-switch" role="group" aria-label={t('Website language', 'Idioma do site')}>
     <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button>
     <button type="button" lang="pt-BR" aria-label="Português do Brasil" aria-pressed={language === 'pt'} onClick={() => changeLanguage('pt')}>PT-BR</button>
+    <button type="button" lang="ja" aria-label="日本語" aria-pressed={language === 'ja'} onClick={() => changeLanguage('ja')}>日本語</button>
   </div>;
 }

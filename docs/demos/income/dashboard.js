@@ -1,62 +1,179 @@
 'use strict';
 (() => {
   const rows = window.INCOME_DATA;
-  const $ = (id) => document.getElementById(id);
-  const money = new Intl.NumberFormat('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
-  const pct = (v) => v === null ? 'Unavailable' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
-  const mean = (values) => values.length ? values.reduce((s,r)=>s+r.income_real_brl,0)/values.length : null;
-  const quarters = [...new Set(rows.map(r=>r.quarter_code))].sort();
-  const states = [...new Map(rows.map(r=>[r.state_code,r])).values()].sort((a,b)=>a.state.localeCompare(b.state,'en'));
-  const lookup = new Map(rows.map(r=>[`${r.quarter_code}:${r.state_code}`,r]));
-  const option = (value,text) => { const o=document.createElement('option');o.value=value;o.textContent=text;return o; };
-  quarters.slice().reverse().forEach(q=>$('quarter').append(option(q,rows.find(r=>r.quarter_code===q).quarter)));
-  [...new Set(rows.map(r=>r.region))].sort().forEach(r=>$('region').append(option(r,r)));
-  function rebuildStates(){
-    const previous=$('state').value; $('state').replaceChildren(option('','All federal units'));
-    states.filter(r=>!$('region').value||r.region===$('region').value).forEach(r=>$('state').append(option(String(r.state_code),r.state)));
-    if([...$('state').options].some(o=>o.value===previous))$('state').value=previous;
+  const languages = window.INCOME_LANGUAGES;
+  const preferenceKey = 'portfolio-language-v1';
+  const $ = id => document.getElementById(id);
+  const quarters = [...new Set(rows.map(row => row.quarter_code))].sort();
+  const states = [...new Map(rows.map(row => [row.state_code, row])).values()];
+  const regionCodes = [...new Set(rows.map(row => row.region))];
+  const lookup = new Map(rows.map(row => [`${row.quarter_code}:${row.state_code}`, row]));
+  const copyElements = document.querySelectorAll('[data-copy]');
+  const labelElements = document.querySelectorAll('[data-label]');
+  const english = Object.fromEntries([
+    ...Array.from(copyElements, node => [node.dataset.copy, node.textContent]),
+    ...Array.from(labelElements, node => [node.dataset.label, node.getAttribute('aria-label')]),
+  ]);
+  let strings;
+  let number;
+  let integer;
+  const unitName = row => strings.unitNames[row.state_code] || row.state;
+  const regionName = code => strings.regionNames[code] || code;
+  const period = code => strings.period(code.slice(0, 4), Number(code.slice(4)));
+  const percent = value => value === null ? strings.unavailable : `${value >= 0 ? '+' : ''}${number.format(value)}%`;
+  const mean = values => values.length ? values.reduce((sum, row) => sum + row.income_real_brl, 0) / values.length : null;
+  const prior = row => lookup.get(`${(row.year - 1) * 100 + row.quarter_number}:${row.state_code}`);
+  function yearChange(row) {
+    const previous = prior(row);
+    return previous?.income_real_brl ? (row.income_real_brl / previous.income_real_brl - 1) * 100 : null;
   }
-  function selected(r){return (!$('region').value||r.region===$('region').value)&&(!$('state').value||String(r.state_code)===$('state').value);}
-  function prior(r){const code=String((r.year-1)*100+r.quarter_number);return lookup.get(`${code}:${r.state_code}`);}
-  function yoy(r){const p=prior(r);return p&&p.income_real_brl!==0?(r.income_real_brl/p.income_real_brl-1)*100:null;}
-  const svgNS='http://www.w3.org/2000/svg';
-  function el(tag,attrs,text){const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;}
-  function trend(){
-    const s=$('trend');s.replaceChildren(el('title',{id:'trend-title'},'Real monthly income in BRL across 20 quarters for the selected geography.'));
-    const data=quarters.map(q=>mean(rows.filter(r=>r.quarter_code===q&&selected(r))));
-    const max=Math.ceil(Math.max(...data.filter(v=>v!==null))/1000)*1000;
-    for(let j=0;j<=4;j++){
-      const y=230-j*50;s.append(el('line',{x1:62,x2:480,y1:y,y2:y,stroke:'#dce1e9'}));
-      s.append(el('text',{x:54,y:y+4,'text-anchor':'end',fill:'#5c6578','font-size':12},String(Math.round(max*j/4))));
+  function option(value, text) {
+    const element = document.createElement('option');
+    element.value = value;
+    element.textContent = text;
+    return element;
+  }
+  function rebuildStates() {
+    const state = $('state');
+    const previous = state.value;
+    const displayed = states.filter(row => !$('region').value || row.region === $('region').value);
+    displayed.sort((a, b) => unitName(a).localeCompare(unitName(b), strings.locale));
+    state.replaceChildren(option('', strings.allUnits), ...displayed.map(row => option(row.state_code, unitName(row))));
+    if (displayed.some(row => String(row.state_code) === previous)) state.value = previous;
+  }
+  function selected(row) {
+    return (!$('region').value || row.region === $('region').value) &&
+      (!$('state').value || String(row.state_code) === $('state').value);
+  }
+  function svgElement(tag, attrs, text) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function trend() {
+    const svg = $('trend');
+    svg.replaceChildren(svgElement('title', {id: 'trend-title'}, strings.chartTitle(quarters.length)));
+    const series = quarters.map(q => mean(rows.filter(row => row.quarter_code === q && selected(row))));
+    const max = Math.ceil(Math.max(...series) / 1000) * 1000;
+    const ink = 'var(--muted)';
+    for (let j = 0; j <= 4; j++) {
+      const y = 230 - j * 50;
+      svg.append(svgElement('line', {x1: 62, x2: 480, y1: y, y2: y, stroke: 'var(--line)'}));
+      svg.append(svgElement('text', {x: 54, y: y + 4, 'text-anchor': 'end', fill: ink, 'font-size': 12}, integer.format(Math.round(max * j / 4))));
     }
-    const points=data.map((v,i)=>`${62+i*418/(data.length-1)},${230-v/max*200}`).join(' ');
-    s.append(el('polyline',{points,fill:'none',stroke:'#233de5','stroke-width':3}));
-    data.forEach((v,i)=>{const c=el('circle',{cx:62+i*418/(data.length-1),cy:230-v/max*200,r:3,fill:'#233de5'});c.append(el('title',{},`${rows.find(r=>r.quarter_code===quarters[i]).quarter}: BRL ${money.format(v)}`));s.append(c);});
-    s.append(el('text',{x:62,y:260,fill:'#5c6578','font-size':12},'Q2 2021'));
-    s.append(el('text',{x:480,y:260,'text-anchor':'end',fill:'#5c6578','font-size':12},'Q1 2026'));
+    const x = i => 62 + i * 418 / (series.length - 1);
+    const y = v => 230 - v / max * 200;
+    const points = series.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    svg.append(svgElement('polyline', {points, fill: 'none', stroke: 'var(--blue)', 'stroke-width': 3}));
+    series.forEach((v, i) => {
+      const dot = svgElement('circle', {cx: x(i), cy: y(v), r: 3, fill: 'var(--blue)'});
+      dot.append(svgElement('title', {}, `${period(quarters[i])} · BRL ${number.format(v)}`));
+      svg.append(dot);
+    });
+    svg.append(svgElement('text', {x: 62, y: 260, fill: ink, 'font-size': 12}, period(quarters[0])));
+    svg.append(svgElement('text', {x: 480, y: 260, 'text-anchor': 'end', fill: ink, 'font-size': 12}, period(quarters.at(-1))));
   }
-  function render(){
-    const view=rows.filter(r=>r.quarter_code===$('quarter').value&&selected(r)).sort((a,b)=>b.income_real_brl-a.income_real_brl);
-    const current=mean(view);const previous=view.map(prior).filter(Boolean);const full=previous.length===view.length;
-    $('income').textContent=money.format(current);$('income-label').textContent=view.length===1?'Selected federal-unit income':'Unweighted mean of displayed federal units';
-    $('change').textContent=full?pct((current/mean(previous)-1)*100):'Unavailable';
-    $('comparison').textContent=view.length===1?(full?'Prior-year match available.':'No prior-year match available.'):(full?`${previous.length} of ${view.length} exact prior-year matches`:`${previous.length} of ${view.length} prior-year matches; no full comparison`);
-    $('coverage').textContent=String(view.length);$('period').textContent=view[0].quarter;
-    $('scope').textContent=`${view[0].quarter} · ${$('region').value||'All regions'} · ${$('state').selectedOptions[0].textContent}`;
-    $('ranking').replaceChildren();$('details').replaceChildren();
-    for(const r of view){
-      const li=document.createElement('li');li.className='bar-row';const line=document.createElement('span');const label=document.createElement('span');label.textContent=r.state;const value=document.createElement('span');value.textContent=money.format(r.income_real_brl);line.append(label,value);const bar=document.createElement('div');bar.className='bar';bar.style.width=`${r.income_real_brl/view[0].income_real_brl*100}%`;li.append(line,bar);$('ranking').append(li);
-      const tr=document.createElement('tr');[r.quarter,r.state,r.region,money.format(r.income_real_brl),pct(yoy(r))].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td);});$('details').append(tr);
+  function render() {
+    const view = rows.filter(row => row.quarter_code === $('quarter').value && selected(row))
+      .sort((a, b) => b.income_real_brl - a.income_real_brl);
+    const current = mean(view);
+    const previous = view.map(prior).filter(Boolean);
+    const full = previous.length === view.length;
+    $('income').textContent = number.format(current);
+    $('income-label').textContent = view.length === 1 ? strings.single : strings.multiple;
+    $('change').textContent = percent(full ? (current / mean(previous) - 1) * 100 : null);
+    $('comparison').textContent = view.length === 1
+      ? (full ? strings.priorYes : strings.priorNo)
+      : (full ? strings.matches : strings.incomplete)(previous.length, view.length);
+    $('coverage').textContent = integer.format(view.length);
+    $('period').textContent = period($('quarter').value);
+    $('scope').textContent = ['quarter', 'region', 'state'].map(id => $(id).selectedOptions[0].textContent).join(' · ');
+    $('ranking').replaceChildren();
+    $('details').replaceChildren();
+    for (const row of view) {
+      const li = document.createElement('li');
+      li.className = 'bar-row';
+      const line = document.createElement('span');
+      const label = document.createElement('span');
+      label.textContent = unitName(row);
+      const value = document.createElement('span');
+      value.textContent = number.format(row.income_real_brl);
+      line.append(label, value);
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.width = `${row.income_real_brl / view[0].income_real_brl * 100}%`;
+      li.append(line, bar);
+      $('ranking').append(li);
+      const tr = document.createElement('tr');
+      for (const value of [period(row.quarter_code), unitName(row), regionName(row.region), number.format(row.income_real_brl), percent(yearChange(row))]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        tr.append(cell);
+      }
+      $('details').append(tr);
     }
     trend();
   }
-  $('region').addEventListener('change',()=>{rebuildStates();render();});['quarter','state'].forEach(id=>$(id).addEventListener('change',render));
-  $('reset').addEventListener('click',()=>{$('quarter').value=quarters.at(-1);$('region').value='';$('state').value='';rebuildStates();render();});
-  $('export').addEventListener('click',()=>{
-    const cols=['quarter_code','quarter','state_code','state','region','income_real_brl'];const chosen=rows.filter(r=>r.quarter_code===$('quarter').value&&selected(r));
-    const quote=(v)=>'"'+String(v).replaceAll('"','""')+'"';
-    const text=cols.join(',')+'\r\n'+chosen.map(r=>cols.map(k=>quote(r[k])).join(',')).join('\r\n')+'\r\n';
-    const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`income-view-${$('quarter').value}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  function setLanguage(lang) {
+    strings = languages[lang];
+    number = new Intl.NumberFormat(strings.locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    integer = new Intl.NumberFormat(strings.locale);
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+    $('language').value = lang;
+    copyElements.forEach(node => { node.textContent = strings[node.dataset.copy] || english[node.dataset.copy]; });
+    labelElements.forEach(node => node.setAttribute('aria-label', strings[node.dataset.label] || english[node.dataset.label]));
+    document.title = `${strings.title || english.title} - Maurício Taguchi`;
+    document.querySelector('meta[name="description"]').content = strings.description;
+    document.querySelectorAll('[data-page]').forEach(link => {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', lang);
+      link.href = url.href;
+    });
+    document.querySelectorAll('[data-uf]').forEach(node => { node.textContent = unitName(states.find(row => row.state_code === Number(node.dataset.uf))); });
+    document.querySelectorAll('[data-value]').forEach(node => { node.textContent = integer.format(Number(node.dataset.value)); });
+    document.querySelectorAll('[data-period]').forEach(node => { node.textContent = period(node.dataset.period); });
+    const currentQuarter = $('quarter').value || quarters.at(-1);
+    const currentRegion = $('region').value;
+    $('quarter').replaceChildren(...quarters.slice().reverse().map(code => option(code, period(code))));
+    $('quarter').value = currentQuarter;
+    const sortedRegions = [...regionCodes].sort((a, b) => regionName(a).localeCompare(regionName(b), strings.locale));
+    $('region').replaceChildren(option('', strings.allRegions), ...sortedRegions.map(code => option(code, regionName(code))));
+    $('region').value = currentRegion;
+    rebuildStates();
+    render();
+    try { localStorage.setItem(preferenceKey, lang); } catch { /* Language changes also work without storage. */ }
+  }
+  $('language').addEventListener('change', () => {
+    const lang = $('language').value;
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+    setLanguage(lang);
   });
-  rebuildStates();render();
+  $('region').addEventListener('change', () => { rebuildStates(); render(); });
+  ['quarter', 'state'].forEach(id => $(id).addEventListener('change', render));
+  $('reset').addEventListener('click', () => {
+    $('quarter').value = quarters.at(-1);
+    $('region').value = '';
+    $('state').value = '';
+    rebuildStates();
+    render();
+  });
+  $('export').addEventListener('click', () => {
+    const columns = ['quarter_code', 'quarter', 'state_code', 'state', 'region', 'income_real_brl'];
+    const chosen = rows.filter(row => row.quarter_code === $('quarter').value && selected(row));
+    const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
+    const text = [columns.join(','), ...chosen.map(row => columns.map(key => quote(row[key])).join(',')), ''].join('\r\n');
+    const url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `income-view-${$('quarter').value}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  let saved;
+  try { saved = localStorage.getItem(preferenceKey); } catch { /* Use the default when storage is unavailable. */ }
+  const requested = new URLSearchParams(window.location.search).get('lang');
+  setLanguage([requested, saved, 'en'].find(lang => Object.hasOwn(languages, lang)));
 })();

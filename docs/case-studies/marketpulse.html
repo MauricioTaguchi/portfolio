@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5f3">
+  <title>MarketPulse case study · Maurício Taguchi</title>
+  <meta name="description" content="How MarketPulse turns Binance market events into reliable one-minute candles and tracks pipeline health.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../demos/marketpulse/marketpulse.css">
+  <link rel="stylesheet" href="../theme.css">
+  <script src="../theme.js"></script>
+  <script type="module" src="../demos/marketpulse/study.js"></script>
+</head>
+<body class="mp-page mp-study">
+  <a class="skip" href="#main" data-copy="skip">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="../?lang=en#projetos" data-link="home" aria-label="Maurício Taguchi">TM<span>.</span></a>
+    <nav aria-label="Navigation">
+      <a href="../?lang=en#projetos" data-link="home" data-copy="home">Back to projects</a>
+      <div class="mp-languages" role="group" aria-label="Language">
+        <button lang="en" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button lang="pt-BR" type="button" data-lang="pt" aria-label="Português do Brasil" aria-pressed="false">PT</button>
+        <button lang="ja" type="button" data-lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <header class="mp-intro">
+      <p class="eyebrow" data-copy="caseKicker">CASE STUDY / DATA ENGINEERING</p>
+      <h1>MarketPulse<span>.</span></h1>
+      <p class="lead" data-copy="caseLead">A market chart is only as current as its pipeline. MarketPulse presents Binance prices alongside the measurements that show when and how those prices reached the screen.</p>
+      <div class="actions"><a class="button" href="../demos/marketpulse/?lang=en" data-link="demo" data-copy="launch">Open the replay</a><a href="https://github.com/MauricioTaguchi/marketpulse-live-dashboard" data-copy="repository">View source on GitHub</a></div>
+    </header>
+    <figure class="mp-figure">
+      <a href="../images/marketpulse.webp"><img src="../images/marketpulse.webp" width="1487" height="1379" alt="Open the full MarketPulse dashboard showing one-minute candles, trading volume and pipeline health" id="screen"></a>
+      <figcaption data-copy="caption">MarketPulse in demo mode. Select the image to see the full dashboard. The browser replay uses a separate, fixed sample.</figcaption>
+    </figure>
+    <div class="mp-story">
+      <section><h2 data-copy="problem">The problem</h2><p data-copy="problemText">A reconnect can leave gaps in a price chart. A duplicate update can make volume misleading. The dashboard needs to distinguish a moving market from a slow or interrupted data feed.</p></section>
+      <section><h2 data-copy="implementation">From event to screen</h2><ol>
+        <li data-copy="ingest">A Java service consumes Binance Spot trades, tickers and candles. It normalizes timestamps to UTC, deduplicates events and versions updates for each topic.</li>
+        <li data-copy="persist">Redis holds recent snapshots and the current candle. PostgreSQL stores closed candles with idempotent writes. The backend publishes a final candle after its database transaction commits.</li>
+        <li data-copy="stream">React loads the initial snapshot over REST and receives further updates via WebSocket/STOMP. After an interruption, the backend reconciles recent candles with Binance REST history.</li>
+      </ol></section>
+      <section><h2 data-copy="measure">Reading pipeline health</h2><p data-copy="measureText">Freshness asks how long a stream has been quiet. Ingestion latency asks how long an event took to arrive. MarketPulse tracks both, alongside throughput, coverage and reconnections.</p></section>
+      <section><h2 data-copy="stack">Technology stack</h2><dl class="mp-stack">
+        <div><dt data-copy="backend">Processing</dt><dd>Java 17 · Spring Boot · WebSocket/STOMP</dd></div>
+        <div><dt data-copy="storage">Storage</dt><dd>PostgreSQL · Redis · Flyway</dd></div>
+        <div><dt data-copy="ui">Interface</dt><dd>React · TypeScript · ApexCharts</dd></div>
+        <div><dt data-copy="ops">Observability</dt><dd>Spring Boot Actuator · Micrometer · Prometheus</dd></div>
+      </dl></section>
+      <section class="mp-try"><h2 data-copy="try">Try it in the replay</h2><p data-copy="tryText">Compare 09:05 with 09:06 UTC. The closing price dips while the sample delay spikes. Step forward to see how cumulative volume and the session’s 95th-percentile delay respond.</p><a href="../demos/marketpulse/?lang=en" data-link="demo" data-copy="launch">Open the replay</a></section>
+    </div>
+  </main>
+  <footer><span>Maurício Taguchi</span><a href="../?lang=en#projetos" data-link="home" data-copy="home">Back to projects</a></footer>
+</body>
+</html>

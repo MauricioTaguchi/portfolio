@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DataFlow</title>
+  <link rel="stylesheet" href="../../case-studies/styles.css">
+  <link rel="stylesheet" href="../../theme.css">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="guide.js"></script>
+</head>
+<body class="guide">
+  <main>
+    <section id="sales" aria-labelledby="sales-heading" hidden>
+      <h1 id="sales-heading"></h1>
+      <p class="intro" id="sales-intro"></p>
+      <div class="decision" role="status" aria-live="polite" aria-atomic="true">
+        <h2 id="ranking"></h2>
+        <p id="basis"></p>
+      </div>
+      <dl class="totals" id="totals"></dl>
+      <div class="actions">
+        <button id="apply" type="button" class="button"></button>
+        <button id="undo" type="button" class="button secondary" disabled></button>
+      </div>
+      <p id="sales-note"></p>
+      <div class="table-wrap">
+        <table>
+          <caption id="orders-caption"></caption>
+          <thead><tr id="order-columns"></tr></thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="retail" aria-labelledby="retail-heading" lang="ja" hidden>
+      <h1 id="retail-heading">売上高が増えたのに、販売数量が減ったのはどの業種？</h1>
+      <p class="intro">ブラジル地理統計院（IBGE）の月次商業調査を使い、2025年の名目売上高と販売数量の前年比を8業種で比較します。</p>
+      <label class="retail-filter"><input id="sector-filter" type="checkbox"> 売上高が増加し、販売数量が減少した業種のみを表示</label>
+      <p role="status" id="sector-status"></p>
+      <div class="table-wrap">
+        <table>
+          <caption>小売業種別の年間変化率（2025年対2024年）</caption>
+          <thead><tr><th scope="col">業種</th><th scope="col">名目売上高</th><th scope="col">販売数量</th><th scope="col">差（ポイント）</th></tr></thead>
+          <tbody id="sector-rows"></tbody>
+        </table>
+      </div>
+      <p><a href="../../case-studies/data/ibge-retail-2025.csv" download>8業種のデータをCSVでダウンロード（業種名はポルトガル語）</a></p>
+    </section>
+  </main>
+</body>
+</html>

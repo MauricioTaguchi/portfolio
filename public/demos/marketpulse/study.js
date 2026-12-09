@@ -1,0 +1,38 @@
+import { setUpLanguage, sharedCopy } from './language.js';
+
+const translations = {
+  en: { alt:'Open the full MarketPulse dashboard showing one-minute candles, trading volume and pipeline health' },
+  pt: {
+    ...sharedCopy.pt,
+    title:'MarketPulse · Estudo de caso · Maurício Taguchi',
+    description:'Como o MarketPulse transforma eventos da Binance em candles de um minuto e mede a saúde do pipeline.',
+    caseKicker:'ESTUDO DE CASO / ENGENHARIA DE DADOS',
+    caseLead:'Um gráfico de preços só acompanha o mercado se o fluxo de dados estiver em dia. O MarketPulse exibe as cotações da Binance junto das métricas que mostram como e quando os dados chegaram à tela.',
+    caption:'MarketPulse em modo de demonstração. Selecione a imagem para ver o painel completo. A simulação no navegador usa outra amostra fixa.', alt:'Abrir o painel completo do MarketPulse com candles de um minuto, volume e saúde do pipeline',
+    problem:'O problema', problemText:'Uma reconexão pode deixar lacunas no gráfico. Uma atualização duplicada pode distorcer o volume. Para interpretar o preço, é preciso distinguir o movimento do mercado de um atraso ou de uma interrupção na origem.',
+    implementation:'Do evento à tela',
+    ingest:'Um serviço em Java recebe negócios, cotações e candles da Binance Spot. Ele normaliza os horários em UTC, remove eventos duplicados e atribui versões às atualizações de cada tópico.',
+    persist:'O Redis mantém os snapshots recentes e o candle em formação. O PostgreSQL grava os candles fechados de forma idempotente. O backend só publica o candle final após confirmar a transação no banco.',
+    stream:'O React carrega o estado inicial via REST e recebe as atualizações por WebSocket/STOMP. Após uma interrupção, o backend compara os candles recentes com o histórico da API REST da Binance para recuperar lacunas.',
+    measure:'Como ler a saúde do pipeline', measureText:'O tempo desde a última atualização indica há quanto tempo o fluxo está sem novidades. A latência de ingestão indica quanto tempo um evento levou para chegar. O MarketPulse acompanha esses dois sinais, além da taxa de eventos, cobertura e reconexões.',
+    stack:'Tecnologias', backend:'Processamento', storage:'Armazenamento', ui:'Interface', ops:'Observabilidade',
+    try:'Experimente na simulação', tryText:'Compare 09:05 com 09:06 UTC. O preço de fechamento cai enquanto o atraso da amostra aumenta. Avance um minuto para observar o volume acumulado e o percentil 95 da latência da sessão.',
+  },
+  ja: {
+    ...sharedCopy.ja,
+    title:'MarketPulse ケーススタディ · Maurício Taguchi',
+    description:'MarketPulseでBinanceの市場データから1分足を作成し、配信の遅延や欠損を監視する仕組みを紹介します。',
+    caseKicker:'ケーススタディ / データエンジニアリング',
+    caseLead:'相場を正しく読むには、画面に表示された価格がいつ届いたかを知る必要があります。MarketPulseでは、Binanceの価格とデータが届くまでの遅延を同じダッシュボードで確認できます。',
+    caption:'MarketPulseのデモモード。画像を選択するとダッシュボード全体を表示できます。ブラウザー版リプレイは別の固定サンプルを使用しています。', alt:'1分足、出来高、パイプラインの状態を示すMarketPulseのダッシュボード全体を開く',
+    problem:'課題', problemText:'再接続時には価格チャートに欠損が生じることがあり、重複した更新は出来高を歪めます。相場の値動きを読み取るには、配信の遅れや中断も把握する必要があります。',
+    implementation:'イベントを画面に届ける仕組み',
+    ingest:'JavaサービスがBinance Spotの約定、ティッカー、ローソク足を受信します。時刻をUTCに統一し、重複を取り除き、トピックごとに更新へバージョン番号を付けます。',
+    persist:'Redisは直近のスナップショットと形成中の足を保持します。PostgreSQLは確定足を冪等に保存し、バックエンドはトランザクションのコミット後に確定足を配信します。',
+    stream:'ReactはRESTで初期状態を読み込み、その後はWebSocket/STOMPで更新を受け取ります。切断後、バックエンドは直近の足をBinanceのREST履歴と照合して欠損を補います。',
+    measure:'データ配信の状態を読む', measureText:'最終更新からの経過時間は、配信がどれだけ途絶えているかを示します。取り込み遅延は、イベントの発生から受信までの時間です。MarketPulseはこれらとともに、処理件数、データの網羅率、再接続回数を追跡します。',
+    stack:'使用技術', backend:'処理', storage:'ストレージ', ui:'画面', ops:'監視',
+    try:'リプレイで確認する', tryText:'09:05と09:06（UTC）を比較してください。終値が下がる一方、サンプルの取り込み遅延は急増します。さらに1分進めると、累積出来高とセッション内の遅延の95パーセンタイル値を確認できます。',
+  },
+};
+setUpLanguage(translations, t => { document.getElementById('screen').alt = t.alt; });

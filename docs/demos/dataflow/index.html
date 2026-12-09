@@ -1,45 +1,41 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DataFlow isolated demo — Maurício Taguchi</title><meta name="description" content="Explore Brazilian retail figures from IBGE or replay a synthetic sales case in DataFlow."><link rel="canonical" href="https://mauriciotaguchi.com.br/demos/dataflow/"><link rel="stylesheet" href="../../case-studies/styles.css"><style>body{background:#f5f6f8}.top{max-width:none;padding:14px 24px;background:white}.demo-note{margin:0;padding:12px 24px;font-size:13px;border-bottom:1px solid #dce1e9;max-width:none}.demo-frame{display:block;width:100%;height:calc(100svh - 150px);min-height:650px;border:0}main{max-width:none;padding:0}h1{font-size:18px;margin:0;letter-spacing:-.02em}@media(max-width:600px){.top{display:block;padding:12px 16px}.top nav{font-size:12px;gap:5px 14px;margin-top:8px}.top nav a{font-size:13px}.demo-note{padding:12px 16px}.demo-frame{min-height:730px}}</style><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head><body>
-<header class="top">
-  <h1>DataFlow · Isolated demo</h1>
-  <nav aria-label="Demo navigation">
-    <a id="sales-link" href="?case=sales-replay">Sales replay</a>
-    <a id="retail-link" href="?case=brazil-retail">IBGE retail</a>
-    <a id="case-study-link" href="../../case-studies/dataflow.html">Case study</a>
-    <a id="licenses-link" href="THIRD-PARTY-NOTICES.txt">Licenses</a>
-    <a id="portfolio-link" href="../../">Portfolio</a>
-  </nav>
-</header>
-<p class="demo-note">Explore synthetic sales or published IBGE figures. Edits reset on reload. File uploads and API connections are disabled.</p>
-<main>
-  <iframe id="sample-workspace" class="demo-frame" title="DataFlow sample workspace" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
-  <script>
-    const query = new URLSearchParams(window.location.search);
-    const requestedCase = query.get("case");
-    const availableCases = new Set(["sales-replay", "brazil-retail"]);
-    const portuguese = requestedCase === "brazil-retail" && query.get("lang") === "pt-BR";
-    const caseStudy = document.getElementById("case-study-link");
-    const workspace = document.getElementById("sample-workspace");
-    const appQuery = new URLSearchParams();
-    if (availableCases.has(requestedCase)) appQuery.set("case", requestedCase);
-    if (portuguese) {
-      appQuery.set("lang", "pt-BR");
-      document.documentElement.lang = "pt-BR";
-      document.title = "DataFlow · Varejo brasileiro";
-      document.querySelector('meta[name="description"]').content = "Compare receita nominal e volume de vendas nas oito atividades do varejo brasileiro com os dados do IBGE.";
-      document.querySelector("h1").textContent = document.title;
-      document.querySelector("nav").setAttribute("aria-label", "Navegação da demonstração");
-      document.getElementById("sales-link").textContent = "Exemplo de vendas (em inglês)";
-      document.getElementById("retail-link").textContent = "Espaço de trabalho completo (em inglês)";
-      document.getElementById("licenses-link").textContent = "Licenças";
-      document.getElementById("portfolio-link").textContent = "Portfólio";
-      caseStudy.href = "../../case-studies/varejo-brasil.html";
-      caseStudy.textContent = "Voltar ao estudo";
-      document.querySelector(".demo-note").textContent = "Dados da Pesquisa Mensal de Comércio do IBGE. Use o filtro para comparar as atividades ou baixe os dados em CSV.";
-      workspace.title = "Comparação das atividades do varejo no DataFlow";
-    } else if (requestedCase === "brazil-retail") {
-      caseStudy.href = "../../case-studies/brazil-retail.html";
-    }
-    workspace.src = appQuery.size ? "app/?" + appQuery.toString() : "app/";
-  </script>
-</main>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DataFlow demo · Maurício Taguchi</title>
+  <meta name="description" content="Explore published Brazilian retail figures or replay a five-order sales case in DataFlow.">
+  <link rel="canonical" href="https://mauriciotaguchi.com.br/demos/dataflow/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../case-studies/styles.css">
+  <link rel="stylesheet" href="../../theme.css">
+  <link rel="stylesheet" href="guide.css">
+  <script src="../../theme.js"></script>
+  <script defer src="launcher.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1 class="demo-brand">DataFlow</h1>
+    <nav id="demo-nav" aria-label="Demo navigation">
+      <a id="sales-link" href="?case=sales-replay">Sales replay</a>
+      <a id="retail-link" href="?case=brazil-retail">IBGE retail</a>
+      <a id="case-study-link" href="../../case-studies/dataflow.html">Case study</a>
+      <a id="portfolio-link" href="../../">Portfolio</a>
+    </nav>
+    <nav class="languages" id="language-nav" aria-label="Language">
+      <a href="?lang=en" lang="en" hreflang="en">English</a>
+      <a href="?lang=pt" lang="pt-BR" hreflang="pt-BR">Português</a>
+      <a href="?lang=ja" lang="ja" hreflang="ja">日本語</a>
+    </nav>
+  </header>
+  <main class="launcher">
+    <iframe id="sample-workspace" class="demo-frame" title="DataFlow demo" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
+    <noscript><p lang="en">Enable JavaScript to explore this demo.</p><p lang="pt-BR">Ative o JavaScript para explorar a demonstração.</p><p lang="ja">デモを操作するには JavaScript を有効にしてください。</p></noscript>
+    <div class="demo-foot">
+      <p class="demo-note" id="scope"></p>
+      <a id="advanced-link" href="?view=workspace">Open the full sample workspace</a>
+      <a id="licenses-link" href="THIRD-PARTY-NOTICES.txt">Licenses</a>
+    </div>
+  </main>
+</body>
+</html>

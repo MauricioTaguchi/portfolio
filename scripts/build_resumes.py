@@ -84,29 +84,120 @@ def build_resumes(root: Path, page: Callable) -> None:
             canvas.setFillColor(colors.HexColor('#555b65')); canvas.setFont('Helvetica', 8)
             canvas.drawRightString(A4[0] - 42, 18, 'mauriciotaguchi.com.br')
         doc.build(story, onFirstPage=footer, onLaterPages=footer)
-        if language != 'en':
-            continue
-        h = '<div class="eyebrow">DATA ANALYTICS &amp; BUSINESS INTELLIGENCE</div>'
-        h += f'<h1>{escape(r["name"])}</h1><p class="lead">{escape(r["headline"])}</p><p>{escape(r["location"])}</p>'
-        h += '<div class="actions"><a class="button" href="mauricio-taguchi-resume.pdf" download>Download resume (PDF)</a><a class="button secondary" href="mauricio-taguchi-curriculo-pt.pdf" download>Portuguese resume (PDF)</a>'
-        h += f'<a class="button secondary" href="mailto:{escape(r["email"])}">Email me</a></div><p>{escape(r["summary"])}</p>'
-        h += '<h2>Technical skills</h2>' + ''.join(f'<p><strong>{escape(k)}:</strong> {escape(v)}</p>' for k, v in r['skills'])
-        h += '<h2>Professional experience</h2>'
-        for ex in r['experience']:
-            h += f'<h3>{escape(ex["role"])} | {escape(ex["organization"])}</h3><p>{escape(ex["dates"])}</p><ul>'
-            h += ''.join('<li>' + escape(x) + '</li>' for x in ex['bullets']) + '</ul>'
-        h += '<h2>Selected personal projects</h2>'
-        for project in r['projects']:
-            h += f'<h3><a href="{escape(project["url"], quote=True)}">{escape(project["name"])}</a></h3><p>{escape(project["text"])}</p>'
-            links = [f'<a href="{escape(project["repo"], quote=True)}">Source repository</a>',
-                     f'<a href="{escape(project["demo"], quote=True)}">Interactive demonstration</a>']
-            if study := project.get('retail_study'):
-                links.insert(0, f'<a href="{escape(study["url"], quote=True)}">{escape(study["label"])}</a>')
-            h += '<p>' + ' · '.join(links) + '</p>'
-        h += f'<p><strong><a href="{escape(com["url"], quote=True)}">{escape(com["label"])}</a>:</strong> {escape(com["text"])}</p>'
-        h += '<h2>Education</h2><p>' + escape(r['education']) + '</p><h2>Selected training</h2><ul>'
-        h += ''.join('<li>' + escape(x) + '</li>' for x in r['training']) + '</ul>'
-        h += '<p class="small">Listed as completed courses and modules, not as a Microsoft professional certification.</p>'
-        h += '<h2>Languages</h2><p>' + escape(r['languages']) + '</p>'
-        (out / 'index.html').write_text(page('Resume', 'Data analysis experience, selected training, personal projects and English or Portuguese resume downloads.', h, 'resume/'), encoding='utf-8')
+    build_resume_html(root, page)
     print('Built English and Portuguese résumés, with selected courses and consistent career facts.')
+
+
+HTML_LABELS = {
+    'en': {
+        'title': 'Resume', 'description': 'Data analysis experience, selected training, personal projects and English or Portuguese resume downloads.',
+        'eyebrow': 'DATA ANALYTICS & BUSINESS INTELLIGENCE', 'switch': 'Resume language',
+        'downloads': 'English and Portuguese PDF downloads', 'pdf_en': 'Download resume (PDF)',
+        'pdf_pt': 'Portuguese resume (PDF)', 'email': 'Email me',
+        'skills': 'Technical skills', 'experience': 'Professional experience',
+        'projects': 'Selected personal projects', 'code': 'Source repository', 'demo': 'Interactive demonstration',
+        'education': 'Education', 'training': 'Selected training', 'languages': 'Languages',
+        'note': 'Listed as completed courses and modules, not as a Microsoft professional certification.',
+    },
+    'pt': {
+        'title': 'Currículo', 'description': 'Experiência em análise de dados, formação, projetos e currículo para baixar em inglês ou português.',
+        'eyebrow': 'ANÁLISE DE DADOS E BUSINESS INTELLIGENCE', 'switch': 'Idioma do currículo',
+        'downloads': 'Currículo em PDF', 'pdf_en': 'Baixar currículo em inglês (PDF)',
+        'pdf_pt': 'Baixar currículo em português (PDF)', 'email': 'Enviar e-mail',
+        'skills': 'Competências técnicas', 'experience': 'Experiência profissional',
+        'projects': 'Projetos pessoais selecionados', 'code': 'Repositório no GitHub', 'demo': 'Demonstração interativa',
+        'education': 'Formação', 'training': 'Formação complementar', 'languages': 'Idiomas',
+        'note': 'Os cursos e módulos listados foram concluídos. A certificação profissional da Microsoft é uma qualificação distinta.',
+    },
+    'ja': {
+        'title': '履歴書', 'description': 'データ分析の職歴、スキル、学歴、個人プロジェクトを紹介します。英語版とポルトガル語版の履歴書をPDFでダウンロードできます。',
+        'eyebrow': 'データ分析とビジネスインテリジェンス', 'switch': '履歴書の表示言語',
+        'downloads': '履歴書PDFのダウンロード', 'pdf_en': '英語版をダウンロード（PDF）',
+        'pdf_pt': 'ポルトガル語版をダウンロード（PDF）', 'email': 'メールで連絡する',
+        'skills': '技術スキル', 'experience': '職歴', 'projects': '主な個人プロジェクト',
+        'code': 'GitHubでソースコードを見る', 'demo': 'デモを操作する',
+        'education': '学歴', 'training': '主な研修', 'languages': '言語',
+        'note': '上記は修了した講座とモジュールです。Microsoftのプロフェッショナル認定資格とは区別しています。',
+    },
+}
+
+
+def japanese_resume(english: dict, translation: dict) -> dict:
+    """Reuse the contact details and project links from the canonical résumé."""
+    result = {**english, **translation}
+    result['communication'] = {**english['communication'], **translation['communication']}
+    projects = []
+    for source, translated in zip(english['projects'], translation['projects'], strict=True):
+        project = {**source, **translated}
+        if study := source.get('retail_study'):
+            project['retail_study'] = {**study, 'label': translated['retail_label']}
+        projects.append(project)
+    result['projects'] = projects
+    return result
+
+
+def resume_body(resume: dict, language: str) -> str:
+    labels = HTML_LABELS[language]
+    escape = html.escape
+    def heading(key):
+        return '<h2>' + labels[key] + '</h2>'
+    def internal(url):
+        return url if language == 'en' else url + '?lang=' + language
+    def link(url, text):
+        return f'<a href="{escape(url, quote=True)}">{escape(text)}</a>'
+    def items(values):
+        return '<ul>' + ''.join('<li>' + escape(value) + '</li>' for value in values) + '</ul>'
+
+    choices = []
+    for lang, tag, name in [('en', 'en', 'English'), ('pt', 'pt-BR', 'Português'), ('ja', 'ja', '日本語')]:
+        current = ' aria-current="page"' if lang == language else ''
+        choices.append(f'<a lang="{tag}" hreflang="{tag}" href="?lang={lang}"{current}>{name}</a>')
+    parts = [
+        f'<nav class="resume-languages" aria-label="{labels["switch"]}">' + ' · '.join(choices) + '</nav>',
+        f'<div class="eyebrow">{escape(labels["eyebrow"])}</div>',
+        f'<h1>{escape(resume["name"])}</h1><p class="lead">{escape(resume["headline"])}</p>',
+        f'<p>{escape(resume["location"])}</p><p class="small">{labels["downloads"]}</p>',
+        '<div class="actions">',
+        f'<a class="button" href="mauricio-taguchi-resume.pdf" hreflang="en" download>{labels["pdf_en"]}</a>',
+        f'<a class="button secondary" href="mauricio-taguchi-curriculo-pt.pdf" hreflang="pt-BR" download>{labels["pdf_pt"]}</a>',
+        f'<a class="button secondary" href="mailto:{escape(resume["email"])}">{labels["email"]}</a></div>',
+        f'<p>{escape(resume["summary"])}</p>', heading('skills'),
+    ]
+    for label, value in resume['skills']:
+        parts.append(f'<p><strong>{escape(label)}:</strong> {escape(value)}</p>')
+    parts.append(heading('experience'))
+    for job in resume['experience']:
+        parts.extend([f'<h3>{escape(job["role"])} | {escape(job["organization"])}</h3>',
+                      f'<p>{escape(job["dates"])}</p>', items(job['bullets'])])
+    parts.append(heading('projects'))
+    for project in resume['projects']:
+        parts.extend(['<h3>' + link(internal(project['url']), project['name']) + '</h3>',
+                      f'<p>{escape(project["text"])}</p>'])
+        links = [link(project['repo'], labels['code']), link(internal(project['demo']), labels['demo'])]
+        if study := project.get('retail_study'):
+            links.insert(0, link(internal(study['url']), study['label']))
+        parts.append('<p>' + ' · '.join(links) + '</p>')
+    writing = resume['communication']
+    parts.extend(['<p><strong>' + link(writing['url'], writing['label']) + ':</strong> ' + escape(writing['text']) + '</p>',
+                  heading('education'), '<p>' + escape(resume['education']) + '</p>',
+                  heading('training'), items(resume['training']), '<p class="small">' + labels['note'] + '</p>',
+                  heading('languages'), '<p>' + escape(resume['languages']) + '</p>'])
+    return ''.join(parts)
+
+
+def build_resume_html(root: Path, page: Callable) -> None:
+    source_dir = root / 'content/hiring'
+    def load(filename):
+        return json.loads((source_dir / filename).read_text(encoding='utf-8'))
+    english = load('resume.json')
+    body = resume_body(english, 'en')
+    for lang, resume in [('pt', load('resume-pt.json')), ('ja', japanese_resume(english, load('resume-ja.json')))]:
+        labels = HTML_LABELS[lang]
+        body += (f'<template id="resume-{lang}" data-title="{html.escape(labels["title"])}" '
+                 f'data-description="{html.escape(labels["description"], quote=True)}">'
+                 f'{resume_body(resume, lang)}</template>')
+    body += '<script src="/resume/language.js" defer></script>'
+    labels = HTML_LABELS['en']
+    document = page(labels['title'], labels['description'], body, 'resume/',
+                    alternate_pages={'en': 'resume/?lang=en', 'pt-BR': 'resume/?lang=pt', 'ja': 'resume/?lang=ja'})
+    (root / 'public/resume/index.html').write_text(document, encoding='utf-8')

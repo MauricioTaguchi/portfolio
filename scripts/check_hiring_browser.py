@@ -9,6 +9,7 @@ from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
+from check_project_journeys import check_project_journeys
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -82,19 +83,20 @@ def check_monthly_retail(page, language):
 def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
     portuguese = language == 'pt-BR'
     report = 'varejo-brasil.html' if portuguese else 'brazil-retail.html'
-    demo = '/demos/dataflow/?case=brazil-retail' + ('&lang=pt-BR' if portuguese else '')
+    home_language = 'pt' if portuguese else 'en'
+    demo = '/demos/dataflow/?case=brazil-retail&lang=' + home_language
     heading = ('Em qual atividade a receita subiu e o volume de vendas caiu?' if portuguese
                else 'Where did revenue rise as sales volume fell?')
     filter_label = ('Mostrar apenas atividades em que a receita subiu e o volume caiu' if portuguese
                     else 'Show only sectors with rising revenue and falling volume')
     caption = 'Variação anual por atividade do varejo' if portuguese else 'Annual change by retail activity'
 
-    page.goto(base + ('?lang=pt' if portuguese else '?lang=en'))
+    page.goto(base + '?lang=' + home_language)
     expect(page.locator('html')).to_have_attribute('lang', language)
-    entry = page.locator(f'article.dataflow a[href$="case-studies/{report}"]')
+    entry = page.locator(f'article.dataflow a[href$="case-studies/{report}?lang={home_language}"]')
     expect(entry).to_have_accessible_name(re.compile(r'\S'))
     entry.click()
-    expect(page).to_have_url(base + 'case-studies/' + report)
+    expect(page).to_have_url(base + 'case-studies/' + report + '?lang=' + home_language)
     expect(page.locator('html')).to_have_attribute('lang', language)
     case_link = page.locator(f'main a[href="{demo}"]')
     expect(case_link).to_have_accessible_name(re.compile('DataFlow'))
@@ -226,7 +228,7 @@ def check(base,evidence):
                     assert matches == ['6']
                     demo = '/demos/dataflow/?case=brazil-retail'
                     english_cta = page.get_by_role('link', name='Explore the eight sectors in DataFlow', exact=True)
-                    expect(english_cta).to_have_attribute('href', demo)
+                    expect(english_cta).to_have_attribute('href', demo + '&lang=en')
                     pt_link = page.locator('a[hreflang="pt-BR"]')
                     expect(pt_link).to_have_accessible_name(re.compile('Português', re.I))
                     pt_link.click()
@@ -246,6 +248,8 @@ def check(base,evidence):
                     expect(page).to_have_url(base + 'case-studies/brazil-retail.html')
                     for language in ('en', 'pt-BR'):
                         check_home_to_retail_demo(page, base, language, sectors, evidence, width)
+                    # Start the default-language checks as a visitor with no saved language.
+                    page.evaluate("localStorage.removeItem('portfolio-language-v1')")
                     for path in ['case-studies/','case-studies/brazil-income.html','case-studies/dataflow.html','resume/']:
                         response=page.goto(base+path,wait_until='networkidle');assert response.status==200
                         expect(page.locator('html')).to_have_attribute('lang','en');assert page.locator('h1').count()==1
@@ -350,6 +354,7 @@ def check(base,evidence):
                     expect(page.get_by_role('button',name='Skip tour',exact=True)).to_be_visible()
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
+                    check_project_journeys(page, base)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
                     records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','homepage links, study CTAs and the DataFlow filter work in English and Portuguese', 'résumé links directly to retail evidence','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
