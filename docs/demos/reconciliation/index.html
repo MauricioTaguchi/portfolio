@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DataFlow · Payment reconciliation</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/case-studies/styles.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="review.css">
+  <script src="/theme.js"></script>
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/" id="home">TM<span>.</span></a>
+    <nav><a id="sales" href="../dataflow/?case=sales-replay">DataFlow</a>
+      <a href="?lang=en" hreflang="en">English</a><a href="?lang=pt" hreflang="pt-BR">Português</a><a href="?lang=ja" hreflang="ja">日本語</a>
+    </nav>
+  </header>
+  <main>
+    <div class="eyebrow" data-text="label"></div>
+    <h1 data-text="title"></h1>
+    <p class="lead" data-text="intro"></p>
+    <div class="totals">
+      <div><span data-text="amount"></span><strong id="sum"></strong></div>
+      <div><span data-text="matched"></span><strong id="count"></strong></div>
+      <div><span data-text="review"></span><strong id="pending"></strong></div>
+    </div>
+    <div class="filters"><button data-filter="review" data-text="review" type="button"></button><button data-filter="matched" data-text="matched" type="button"></button><button data-filter="all" data-text="all" type="button"></button></div>
+    <div id="cases" aria-live="polite"></div>
+    <section><h2 data-text="reports"></h2><p data-text="details"></p>
+      <div class="actions"><a class="button" download href="evidence.xlsx">Excel</a><a class="button secondary" download href="summary.pdf">PDF</a>
+        <a id="source" data-text="source" href="https://github.com/MauricioTaguchi/data-analytics-platform/tree/main/examples/reconciliation"></a>
+      </div>
+      <p><a data-text="contact" href="mailto:mauricioryotoitataguchi@gmail.com?subject=DataFlow%20-%20Reconciliation"></a></p>
+    </section>
+  </main>
+</body>
+</html>

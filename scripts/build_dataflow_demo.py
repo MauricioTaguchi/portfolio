@@ -77,6 +77,22 @@ def verify_chart_scope(source):
     if 'View chart values' not in source or 'ChartValuesTable' not in source or '<caption' not in source:
         raise ValueError('Pinned dashboard no longer exposes semantic chart values')
 
+def sandbox_entry(app):
+    """Load the single Vite bundle in an opaque iframe without requiring CORS headers."""
+    scripts = list((app / 'assets').glob('*.js'))
+    if len(scripts) != 1:
+        raise ValueError('The isolated demo requires a single self-contained JavaScript bundle')
+    # Parse as a classic script, without executing it. Fail the build if a new version
+    # depends on ESM imports, exports, top-level await or import.meta.
+    subprocess.run(['node', '-e', 'new (require("node:vm").Script)(require("node:fs").readFileSync(0,"utf8"))'],
+                   input=scripts[0].read_bytes(), check=True)
+    html = (app / 'index.html').read_text(encoding='utf-8')
+    html = replace_once(html, '<script type="module" crossorigin src=', '<script defer src=')
+    html = replace_once(html, '<link rel="stylesheet" crossorigin href=', '<link rel="stylesheet" href=')
+    # Omit the server health check from the offline sidebar. Keep the About action.
+    return replace_once(html, '</head>', '  <style>.sidebar-actions > .sidebar-action:not(.sidebar-action-primary){display:none}</style>\n  </head>')
+
+
 def source_archive(checkout=None):
     if checkout is not None:
         # Archive the pinned commit, never uncommitted files from a working tree.
@@ -121,7 +137,7 @@ def main():
         if (output/'app').exists():shutil.rmtree(output/'app')
         shutil.copytree(front/'dist',output/'app')
         # No upload/account endpoint is reachable; the CSP is additional defense.
-        p=output/'app/index.html';html=p.read_text();html=html.replace('<head>','<head>\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'self\'">',1);p.write_text(html)
+        p=output/'app/index.html';html=sandbox_entry(output/'app');html=html.replace('<head>','<head>\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'self\'">',1);p.write_text(html)
         notices=[]
         for file in sorted((front/'node_modules/.pnpm').glob('*/node_modules/*/LICENSE*')):
             if file.is_file():notices.append(str(file.relative_to(front/'node_modules'))+'\n'+file.read_text(errors='replace'))

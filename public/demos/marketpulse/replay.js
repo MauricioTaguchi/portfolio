@@ -5,6 +5,7 @@ const labels = {
   en: {play:'Play', pause:'Pause', replay:'Play again', positionText:(n,total,time) => `Minute ${n} of ${total} · ${time} UTC`},
   pt: {
     ...sharedCopy.pt,
+    provider:'Como usar cotações públicas ou dados simulados no aplicativo completo',
     title:'MarketPulse · Simulação de mercado · Maurício Taguchi',
     description:'Explore uma sessão de mercado fictícia e compare preços de fechamento, volume e latência de ingestão a cada minuto.',
     demoKicker:'MARKETPULSE / DEMONSTRAÇÃO INTERATIVA', demoHeading:'Simulação de mercado',
@@ -21,6 +22,7 @@ const labels = {
   },
   ja: {
     ...sharedCopy.ja,
+    provider:'アプリで公開相場データと模擬データを切り替える方法',
     title:'MarketPulse 市場データリプレイ · Maurício Taguchi',
     description:'架空の取引データを再生し、1分ごとの終値、出来高、データの取り込み遅延を比較できます。',
     demoKicker:'MARKETPULSE / インタラクティブデモ', demoHeading:'市場データリプレイ',

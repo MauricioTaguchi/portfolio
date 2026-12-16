@@ -2,6 +2,11 @@
 window.INCOME_LANGUAGES = {
   en: {
     locale: 'en-US',
+    openLatest: 'Open the revised series through Q3 2026',
+    openArchive: 'See the original Q1 2026 figures used in the Power BI report and SQL lab',
+    latestSnapshot: 'Q4 2021 to Q3 2026 · IBGE series retrieved on 15 December 2026. Earlier estimates have been revised.',
+    latestGap: amount => `The earnings gap between Distrito Federal and Maranhão narrowed by BRL ${amount}`,
+    latestFinding: (a, b) => `The gap in average real monthly earnings fell from BRL ${a} in Q3 2025 to BRL ${b} in Q3 2026. Average earnings fell in both places, with a larger decline in Distrito Federal.`,
     contactSubject: "A dashboard for our team's KPIs",
     description: 'Explore a fixed IBGE income snapshot by quarter, region and federal unit.',
     regionNames: {},
@@ -20,6 +25,11 @@ window.INCOME_LANGUAGES = {
   },
   pt: {
     locale: 'pt-BR',
+    openLatest: 'Abrir a série revisada até o 3º trimestre de 2026',
+    openArchive: 'Ver a base do 1º trimestre de 2026 usada no Power BI e no laboratório SQL',
+    latestSnapshot: '4º trimestre de 2021 ao 3º de 2026 · Série do IBGE consultada em 15/12/2026. Os valores de trimestres anteriores foram revisados.',
+    latestGap: amount => `A diferença de rendimento entre o Distrito Federal e o Maranhão caiu R$ ${amount}`,
+    latestFinding: (a, b) => `A diferença entre os rendimentos médios mensais reais passou de R$ ${a} no 3º trimestre de 2025 para R$ ${b} no 3º trimestre de 2026. O rendimento caiu nos dois locais, com queda maior no Distrito Federal.`,
     contact: 'Conversar por e-mail sobre um painel para minha equipe',
     contactSubject: 'Painel para acompanhar os indicadores da nossa equipe',
     description: 'Explore os dados de rendimento do IBGE por trimestre, região e unidade da federação.',
@@ -76,6 +86,11 @@ window.INCOME_LANGUAGES = {
   },
   ja: {
     locale: 'ja-JP',
+    openLatest: '2026年第3四半期までの改定値を見る',
+    openArchive: 'Power BI と SQL 演習で使用した2026年第1四半期までのデータを見る',
+    latestSnapshot: '2021年第4四半期から2026年第3四半期まで。2026年12月15日にIBGEから取得したデータには過去の改定値も含まれます。',
+    latestGap: amount => `連邦直轄区とマラニョン州の所得格差は${amount}レアル縮小`,
+    latestFinding: (a, b) => `実質平均月収の差は2025年第3四半期の${a}レアルから2026年第3四半期の${b}レアルに縮まりました。両地域で所得が減少し、特に連邦直轄区の減少幅が大きくなりました。`,
     contact: '自社のKPIダッシュボードについて英語のメールで相談する',
     contactSubject: '自社のKPIを可視化するダッシュボードのご相談',
     description: 'ブラジル地理統計院（IBGE）の所得データを四半期・地域・州別に比較できます。',

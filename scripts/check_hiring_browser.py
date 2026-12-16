@@ -143,6 +143,35 @@ def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
     expect(page.locator('html')).to_have_attribute('lang', language)
 
 
+def check_payment_review(page, base, evidence, width):
+    for lang, locale in [('en', 'en'), ('pt', 'pt-BR'), ('ja', 'ja')]:
+        page.goto(base + '?lang=' + lang)
+        page.locator('article.dataflow a[href*="demos/reconciliation/"]').click()
+        expect(page).to_have_url(base + 'demos/reconciliation/?lang=' + lang)
+        expect(page.locator('html')).to_have_attribute('lang', locale)
+        expect(page.locator('#count')).to_have_text('2')
+        expect(page.locator('#pending')).to_have_text('7')
+        expect(page.locator('#sum')).to_contain_text(re.compile(r'480[.,]00'))
+        cases = page.locator('#cases details')
+        expect(cases).to_have_count(7)
+        cases.first.locator('summary').click()
+        expect(cases.first.locator('p')).to_contain_text('365')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        page.screenshot(path=str(evidence / f'{width}-payments-{lang}.png'), full_page=True)
+        page.locator('[data-filter="matched"]').click()
+        expect(cases.locator('summary b:first-child')).to_have_text(['INV-A', 'INV-B'])
+        page.locator('[data-filter="all"]').click()
+        expect(cases).to_have_count(9)
+        for name in ('summary.pdf', 'evidence.xlsx'):
+            with page.expect_download() as download:
+                page.locator(f'a[download][href="{name}"]').click()
+            assert download.value.suggested_filename == name
+            original = ROOT / 'docs' / 'demos' / 'reconciliation' / name
+            assert download.value.path().read_bytes() == original.read_bytes()
+        page.locator('#home').click()
+        expect(page.locator('html')).to_have_attribute('lang', locale)
+
+
 def check(base,evidence):
     evidence.mkdir(parents=True,exist_ok=True);records=[]
     with sync_playwright() as pw:
@@ -259,7 +288,7 @@ def check(base,evidence):
                     expect(resume_case).to_have_accessible_name(re.compile(r'\S'))
                     page.goto(base+'case-studies/brazil-income.html')
                     expect(page.locator('#df-ma-gap')).to_be_visible()
-                    gap_sql = 'https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/dashboard/power-bi/df_ma_income_gap.sql'
+                    gap_sql = 'https://github.com/MauricioTaguchi/analise-renda-brasil/blob/5972e4d5f993527148253b3caa05b8088b765134/dashboard/power-bi/df_ma_income_gap.sql'
                     expect(page.get_by_role('link', name='Reproduce the difference and ratio in SQL')).to_have_attribute('href', gap_sql)
                     page.get_by_role('link',name='Open interactive dashboard',exact=True).click()
                     gap = page.get_by_role('region', name=re.compile('gap.*widened by BRL 863'))
@@ -281,6 +310,17 @@ def check(base,evidence):
                     page.locator('#region').select_option('North');expect(page.locator('#coverage')).to_have_text('7')
                     page.get_by_role('button',name='Reset filters').click()
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');page.screenshot(path=str(evidence/f'{width}-income.png'),full_page=True)
+                    page.locator('#edition-link').click()
+                    expect(page.locator('#quarter')).to_have_value('202603')
+                    expect(page.locator('#income')).to_have_text('3,481.52')
+                    expect(page.locator('#df-ma-gap-title')).to_contain_text('narrowed by BRL 105')
+                    expect(page.locator('#gap-values tr').last.locator('td')).to_have_text(['6,306', '2,280', '4,026'])
+                    page.locator('#region').select_option('Southeast')
+                    expect(page.locator('#income')).to_have_text('3,966.00')
+                    expect(page.locator('#release-csv')).to_have_attribute('href', '../../case-studies/data/income-2026q3.csv')
+                    page.locator('#language').select_option('pt')
+                    expect(page.locator('#df-ma-gap-title')).to_contain_text('caiu R$ 105')
+                    page.locator('#language').select_option('en')
                     page.goto(base+'case-studies/brazil-income.html')
                     with page.expect_download() as d:page.get_by_role('link',name='Download SQL lab',exact=True).click()
                     with tempfile.TemporaryDirectory() as temp:
@@ -290,6 +330,7 @@ def check(base,evidence):
                     expect(frame.get_by_label('Upload dataset file',exact=True)).to_be_disabled()
                     menu=frame.get_by_role('button',name='Open menu',exact=True)
                     if menu.is_visible():menu.click()
+                    expect(frame.get_by_role('button',name='Check service',exact=True)).to_have_count(0)
                     frame.get_by_role('button',name='About this demo',exact=True).click()
                     expect(frame.get_by_role('status')).to_contain_text('Accounts and API connections are unavailable here.')
                     expect(frame.get_by_role('dialog',name='Sign in to DataFlow',exact=True)).to_have_count(0)
@@ -355,8 +396,9 @@ def check(base,evidence):
                     expect(page.get_by_role('dialog',name='Choose a new password',exact=True)).to_have_count(0)
                     expect(page.locator('input[type="password"]')).to_have_count(0)
                     check_project_journeys(page, base)
+                    check_payment_review(page, base, evidence, width)
                     assert not errors,errors;assert not mutations,mutations;assert not api_requests,api_requests
-                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','homepage links, study CTAs and the DataFlow filter work in English and Portuguese', 'résumé links directly to retail evidence','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
+                    records.append({'viewport':f'{width}x{height}','passed':['resume download bytes','email target','case study navigation','English pages','payment matches, exceptions and both reports in three locales','income scope and reset','exact prior-year absence','filtered CSV export','SQL archive bytes','DataFlow preview, apply and undo','homepage sales case ranking reversal and restoration','eight-sector retail evidence and reproducible CSV download','English and Portuguese retail reports with reciprocal navigation, monthly chart and 12 source observations','homepage links, study CTAs and the DataFlow filter work in English and Portuguese', 'résumé links directly to retail evidence','sample CSV export','numeric scatter pairs and omitted row notice','additive pie restriction and complete total','visible metric definition','keyboard-accessible exact chart tables','disabled real-file input','account actions unavailable','reset fragment removed without account form'],'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests})
                 except Exception as error:
                     (evidence/f'{width}-failure.json').write_text(json.dumps({'error':str(error),'runtime_errors':errors,'outbound_mutations':mutations,'api_requests':api_requests},indent=2))
                     page.screenshot(path=str(evidence/f'{width}-failure.png'),full_page=True);raise

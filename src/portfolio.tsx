@@ -38,7 +38,7 @@ function Hero() {
   return <section className="hero-track" aria-label={t('Introduction', 'Apresentação')}><div className="hero">
     <div className="hero-heading"><span className="eyebrow">{t('DATA ANALYTICS & BUSINESS INTELLIGENCE', 'ANÁLISE DE DADOS E BUSINESS INTELLIGENCE')}</span>
       <h1>{t('Data', 'Análise')}<br />{t('Analysis', 'de dados')}<br /><em>&amp; BI.</em></h1>
-      <div className="freelance-intro"><strong>{t('Available for paid freelance projects', 'Disponível para projetos freelance remunerados')}</strong><span>{t('Data & BI · Python · SQL · Power BI', 'Dados e BI · Python · SQL · Power BI')}</span></div>
+      <div className="freelance-intro"><strong>{t('Available for paid freelance projects', 'Disponível para projetos freelance remunerados')}</strong><span>{t('I reconcile payments and automate monthly reports.', 'Concilio pagamentos e automatizo relatórios mensais.')}</span></div>
       <div className="hero-project-links">
         <a href={email} className="button-primary">{t('Discuss your project', 'Converse sobre seu projeto')} <ArrowUpRight size={19} /></a>
         <a href={localUrl(salesReplay)} className="text-link">{t('Which sales channel leads?', 'Qual canal vendeu mais?')} <ArrowUpRight size={17} /></a>
@@ -68,11 +68,12 @@ function Projects() {
       <a href={github + '/analise-renda-brasil/blob/main/docs/FORECAST_BACKTEST.md'} className="forecast-study">
         {t('Read the one-quarter-ahead income forecast study', 'Ler a avaliação da previsão de renda para o trimestre seguinte')}
       </a>
-    </div><div className="income-comparison"><span className="small-label">{t('REAL MONTHLY EARNINGS · Q1 2026', 'RENDIMENTO MENSAL REAL · 1º TRI. 2026')}</span><dl><div><dt>{t('All 27 federal units', 'Todas as 27 unidades federativas')}</dt><dd>{t('R$3,437.41', 'R$ 3.437,41')}</dd></div><div><dt>{t('Southeast · 4 states', 'Sudeste · 4 estados')}</dt><dd>{t('R$3,971.50', 'R$ 3.971,50')}</dd></div></dl><p>{t('Each federal unit carries equal weight. The Southeast mean was R$534.09 higher.', 'Cada unidade federativa tem o mesmo peso. A média do Sudeste foi R$ 534,09 maior.')}</p></div></article>
+    </div><div className="income-comparison"><span className="small-label">{t('REAL MONTHLY EARNINGS · Q3 2026', 'RENDIMENTO MENSAL REAL · 3º TRI. 2026')}</span><dl><div><dt>{t('All 27 federal units', 'Todas as 27 unidades federativas')}</dt><dd>{t('R$3,481.52', 'R$ 3.481,52')}</dd></div><div><dt>{t('Southeast · 4 states', 'Sudeste · 4 estados')}</dt><dd>{t('R$3,966.00', 'R$ 3.966,00')}</dd></div></dl><p>{t('Each federal unit carries equal weight. The Southeast mean was R$484.48 higher.', 'Cada unidade federativa tem o mesmo peso. A média do Sudeste foi R$ 484,48 maior.')}</p></div></article>
     {projects.map(project => <article className={'project ' + project.cls} key={project.repo}><a href={project.href} className="project-visual" data-cursor={t('VIEW', 'VER')} aria-label={project.name + ' · ' + project.linkLabel}><div className="project-visual-top"><span>{project.name}</span><ArrowUpRight size={25} /></div><div className="project-screen"><img src={project.image} alt={project.alt} loading="lazy" width={project.cls === 'dataflow' ? 1266 : 1488} height={project.cls === 'dataflow' ? 712 : 1380} /></div><span className="image-caption">{t('PROJECT INTERFACE · DEMONSTRATION DATA', 'INTERFACE DO PROJETO · DADOS DE DEMONSTRAÇÃO')}</span></a><div className="project-info"><div className="project-title"><span className="project-index">/{project.number}</span><h3>{project.name}</h3><span className="project-category">{project.category}</span></div><div className="project-copy"><h4>{project.description}</h4><p>{project.body}</p><div className="project-end"><div className="stack">{project.stack.map(item => <span key={item}>{item}</span>)}</div><a className="text-link" href={project.href}>{project.linkLabel} <ArrowUpRight size={16} /></a>{project.repo === 'data-analytics-platform' && <>
         <a className="text-link" href={localUrl(language === 'pt' ? 'case-studies/varejo-brasil.html' : 'case-studies/brazil-retail.html')}>
           {t('Where did retail revenue rise as volume fell?', 'Em qual atividade do varejo a receita subiu e o volume caiu?')} <ArrowUpRight size={16} />
         </a>
+        <a className="text-link" href={localUrl('demos/reconciliation/')}>{t('Match payments to invoices', 'Conferir pagamentos e faturas')} <ArrowUpRight size={16} /></a>
         <a className="text-link" href={localUrl('case-studies/dataflow.html')}>{t('Read case study', 'Ler estudo de caso')} <ArrowUpRight size={16} /></a>
       </>}
         {project.cls === 'marketpulse' && <a className="text-link" href={localUrl('case-studies/marketpulse.html')}>{t('Read the MarketPulse case study', 'Ler o estudo de caso do MarketPulse')} <ArrowUpRight size={16} /></a>}
@@ -142,7 +143,10 @@ function Services() {
               <p>{service.description}</p>
               <div className="service-actions">
                 <a href={service.href}>{service.proof}</a>
-                <a href={email + '?subject=' + encodeURIComponent(service.subject)}
+                <a href={email + '?subject=' + encodeURIComponent(service.subject) + '&body=' + encodeURIComponent(t(
+                    'What needs checking? Which files do you use and how often? Please leave out personal and financial details.',
+                    'O que precisa ser conferido? Quais arquivos você usa e com que frequência? Evite incluir dados pessoais e financeiros.'
+                  ))}
                   aria-label={t('Discuss by email', 'Conversar por e-mail') + ' · ' + service.name}>
                   {t('Discuss by email', 'Conversar por e-mail')} <ArrowUpRight size={15} aria-hidden="true" />
                 </a>

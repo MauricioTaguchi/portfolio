@@ -100,7 +100,7 @@ def check(source: Path, published: Path) -> dict:
             parsed = urlsplit(href)
             if parsed.scheme or parsed.netloc or href == '../':
                 continue
-            if parsed.path in {'/theme.js', '/theme.css'}:
+            if parsed.path in {'/theme.js', '/theme.css', '/favicon.svg'}:
                 shared = Path(parsed.path.lstrip('/'))
                 resource = source.parent / shared
                 mirror = published.parent / shared

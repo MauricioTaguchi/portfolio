@@ -5,13 +5,20 @@
   const locale = {en:'en-US', pt:'pt-BR', ja:'ja-JP'}[lang];
   const el = id => document.getElementById(id);
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
-  const themeRoot = window.parent.document.documentElement;
-  function syncTheme() {
-    document.documentElement.dataset.theme = themeRoot.dataset.theme || 'light';
-  }
-  syncTheme();
-  if (themeRoot !== document.documentElement) {
-    new MutationObserver(syncTheme).observe(themeRoot, {attributes:true, attributeFilter:['data-theme']});
+  const embedded = window.parent !== window;
+  // location.origin identifies the URL of this static document, even inside an opaque sandbox.
+  const fromLauncher = event => embedded && event.source === window.parent && event.origin === location.origin;
+  if (embedded) {
+    window.addEventListener('message', event => {
+      if (fromLauncher(event) && event.data?.type === 'dataflow:theme' &&
+          ['light', 'dark'].includes(event.data.theme)) {
+        document.documentElement.dataset.theme = event.data.theme;
+      }
+    });
+    new ResizeObserver(() => {
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({type:'dataflow:height', height}, location.origin);
+    }).observe(document.body);
   }
 
   const copy = {
@@ -124,6 +131,21 @@
     render(sample);
   }
 
+  async function retailCsv() {
+    if (!embedded) {
+      const response = await fetch('../../case-studies/data/ibge-retail-2025.csv');
+      return response.ok ? response.text() : null;
+    }
+    return new Promise(resolve => {
+      function receive(event) {
+        if (!fromLauncher(event) || event.data?.type !== 'dataflow:retail') return;
+        window.removeEventListener('message', receive);
+        resolve(event.data.csv);
+      }
+      window.addEventListener('message', receive);
+    });
+  }
+
   async function showRetail() {
     el('retail').hidden = false;
     document.title = el('retail-heading').textContent;
@@ -132,9 +154,15 @@
     const status = el('sector-status');
     filter.disabled = true;
     try {
-      const response = await fetch('../../case-studies/data/ibge-retail-2025.csv');
-      if (!response.ok) throw new Error('CSV unavailable');
-      const lines = (await response.text()).trim().split(/\r?\n/).slice(1);
+      const csv = await retailCsv();
+      if (typeof csv !== 'string' || !csv.startsWith('country,year,comparison_year,activity_id,')) {
+        throw new Error('CSV unavailable');
+      }
+      // A sandboxed document cannot download a cross-origin HTTP link by filename.
+      const link = el('retail').querySelector('a[download]');
+      link.download = 'ibge-retail-2025.csv';
+      link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+      const lines = csv.trim().split(/\r?\n/).slice(1);
       const sectors = lines.map(line => {
         // The quoted Portuguese label can contain commas. Only read the fixed numeric columns on either side.
         const parts = line.split(',');
