@@ -54,6 +54,27 @@ def check_shareable_income_view(page, base):
     assert shared['state'] == ['35']
 
 
+def check_early_market_links(page, base):
+    # Links must preserve the requested language even before the modules are available.
+    modules = ['**/marketpulse/study.js', '**/marketpulse/replay.js']
+
+    def empty_module(route):
+        route.fulfill(status=200, content_type='text/javascript', body='')
+
+    try:
+        for path in modules:
+            page.route(path, empty_module)
+        for language in ('pt', 'ja'):
+            for path in ('case-studies/marketpulse.html', 'demos/marketpulse/'):
+                page.goto(base + path + '?lang=' + language, wait_until='domcontentloaded')
+                links = page.locator('a[data-link]').evaluate_all('items => items.map(link => link.href)')
+                assert links and all(parse_qs(urlsplit(link).query).get('lang') == [language]
+                                     for link in links), links
+    finally:
+        for path in modules:
+            page.unroute(path, empty_module)
+
+
 def check_project_journeys(page, base):
     projects = (
         ('article.income-project', 'brazil-income.html', 'income'),
@@ -157,3 +178,4 @@ def check_project_journeys(page, base):
 
     assert len(set(descriptions)) == 3, descriptions
     check_shareable_income_view(page, base)
+    check_early_market_links(page, base)
