@@ -83,6 +83,7 @@
     contact.textContent = t.contact;
     el('sales-contact').hidden = false;
   }
+  link('match-link', {en:'Reconciliation', pt:'Conciliação', ja:'入金照合'}[lang], '../reconciliation/?lang=' + lang);
   link('sales-link', t.sales, route('sales-replay',lang));
   link('retail-link', t.retail, route('brazil-retail',lang));
   let study = '../../case-studies/dataflow.html?lang=' + lang;
@@ -98,12 +99,33 @@
   frame.title = guided ? (retail ? t.retailTitle : t.guideTitle) : (retail && !full ? t.retailTitle : t.workspace);
   if (guided) {
     frame.classList.add('guided-frame');
-    frame.addEventListener('load', () => {
-      const body = frame.contentDocument.body;
-      const fit = () => { frame.style.height = Math.ceil(body.getBoundingClientRect().height) + 'px'; };
-      const observer = new ResizeObserver(fit);
-      observer.observe(body);
-      fit();
+    // The frame is an opaque origin. Its only input to the launcher is its bounded height.
+    window.addEventListener('message', event => {
+      if (event.source !== frame.contentWindow || event.origin !== 'null' ||
+          event.data?.type !== 'dataflow:height') return;
+      const height = event.data.height;
+      if (Number.isSafeInteger(height) && height > 0 && height <= 10000) {
+        frame.style.height = height + 'px';
+      }
+    });
+    // Opaque receivers require "*". Send only the theme and the fixed, public retail CSV.
+    const sendTheme = () => frame.contentWindow.postMessage({
+      type:'dataflow:theme', theme:document.documentElement.dataset.theme || 'light'
+    }, '*');
+    new MutationObserver(sendTheme).observe(document.documentElement, {
+      attributes:true, attributeFilter:['data-theme']
+    });
+    frame.addEventListener('load', async () => {
+      sendTheme();
+      if (!retail) return;
+      let csv = null;
+      try {
+        const response = await fetch('../../case-studies/data/ibge-retail-2025.csv', {
+          mode:'same-origin', credentials:'omit', redirect:'error'
+        });
+        if (response.ok) csv = await response.text();
+      } catch { /* The guide displays a localized error. */ }
+      frame.contentWindow.postMessage({type:'dataflow:retail', csv}, '*');
     });
     frame.src = 'guide.html' + route(retail ? 'brazil-retail' : 'sales-replay',lang);
   } else {

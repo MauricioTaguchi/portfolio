@@ -9,6 +9,7 @@
   <link rel="canonical" href="https://mauriciotaguchi.com.br/demos/income/">
   <link rel="stylesheet" href="../../case-studies/styles.css">
   <script src="data.js" defer></script>
+  <script src="revised.js" defer></script>
   <script src="languages.js" defer></script>
   <script src="dashboard.js" defer></script>
   <script src="/theme.js"></script>
@@ -36,6 +37,7 @@
   <main id="content">
     <h1 data-copy="title">Brazil income explorer</h1>
     <p class="status" data-copy="snapshot">Fixed snapshot · Q2 2021–Q1 2026 · source extract: 15 August 2026. Not a live feed.</p>
+    <a id="edition-link" href="?edition=2026q1"></a>
     <section aria-labelledby="df-ma-gap-title">
       <h2 id="df-ma-gap-title" data-copy="gap">The earnings gap between Distrito Federal and Maranhão widened by BRL 863</h2>
       <p data-copy="finding">Average real monthly earnings rose in both places between Q1 2025 and Q1 2026. The difference grew from BRL 3,617 to BRL 4,480. Distrito Federal earnings went from 2.68 to 3.00 times those in Maranhão.</p>
@@ -44,13 +46,13 @@
         <div class="table-wrap">
           <table data-label="gapTable" aria-label="Average real monthly earnings and the difference between the two federal units, in BRL">
             <thead><tr><th scope="col" data-copy="quarter">Quarter</th><th scope="col" data-uf="53">Distrito Federal</th><th scope="col" data-uf="21">Maranhão</th><th scope="col" data-copy="difference">Difference</th></tr></thead>
-            <tbody>
+            <tbody id="gap-values">
               <tr><th scope="row" data-period="202501">Q1 2025</th><td data-value="5767">5,767</td><td data-value="2150">2,150</td><td data-value="3617">3,617</td></tr>
               <tr><th scope="row" data-period="202601">Q1 2026</th><td data-value="6720">6,720</td><td data-value="2240">2,240</td><td data-value="4480">4,480</td></tr>
             </tbody>
           </table>
         </div>
-        <p><span data-copy="method">Each quarter’s difference is the Distrito Federal estimate minus the Maranhão estimate.</span> <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/dashboard/power-bi/df_ma_income_gap.sql" data-copy="sql">Reproduce the comparison in SQL</a></p>
+        <p><span data-copy="method">Each quarter’s difference is the Distrito Federal estimate minus the Maranhão estimate.</span> <a id="gap-sql" href="https://github.com/MauricioTaguchi/analise-renda-brasil/blob/5972e4d5f993527148253b3caa05b8088b765134/dashboard/power-bi/df_ma_income_gap.sql" data-copy="sql">Reproduce the comparison in SQL</a></p>
       </details>
     </section>
     <div class="controls">
@@ -84,7 +86,7 @@
     <section class="note">
       <strong data-copy="read">How to read the average</strong>
       <p data-copy="aggregation">When several federal units are selected, each receives equal weight in the mean. Official national and regional figures use population weights. Adding state means would misrepresent earnings. The year-over-year comparison uses the same federal units and quarter. Missing observations are marked as unavailable.</p>
-      <p><span data-copy="source">Source: IBGE SIDRA, table 6472, variable 5933. Methodological updates may revise historical values.</span> <a href="https://github.com/MauricioTaguchi/analise-renda-brasil/tree/5810d34116d0e8da9ab10005c561359e73a8560a" data-copy="repository">View the pinned repository snapshot</a> · <a href="../../case-studies/data/income.csv" download data-copy="csv">Inspect the original CSV</a></p>
+      <p><span data-copy="source">Source: IBGE SIDRA, table 6472, variable 5933. Methodological updates may revise historical values.</span> <a id="release-repo" href="https://github.com/MauricioTaguchi/analise-renda-brasil/tree/5810d34116d0e8da9ab10005c561359e73a8560a" data-copy="repository">View the pinned repository snapshot</a> · <a id="release-csv" href="../../case-studies/data/income.csv" download data-copy="csv">Inspect the original CSV</a></p>
     </section>
     <div class="actions">
       <a class="button" id="income-contact" data-copy="contact" href="mailto:mauricioryotoitataguchi@gmail.com?subject=A%20dashboard%20for%20our%20team%27s%20KPIs">Discuss a dashboard for my team by email</a>

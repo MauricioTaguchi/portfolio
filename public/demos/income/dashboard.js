@@ -1,6 +1,7 @@
 'use strict';
 (() => {
-  const rows = window.INCOME_DATA;
+  const archive = new URLSearchParams(location.search).get('edition') === '2026q1';
+  const rows = archive ? window.INCOME_DATA : window.INCOME_REVISED;
   const languages = window.INCOME_LANGUAGES;
   const preferenceKey = 'portfolio-language-v1';
   const $ = id => document.getElementById(id);
@@ -136,6 +137,45 @@
     render();
     updateFilterUrl();
   }
+  function renderRelease(lang) {
+    const link = $('edition-link');
+    const target = new URL(location.href);
+    target.search = new URLSearchParams({lang});
+    target.hash = '';
+    if (!archive) target.searchParams.set('edition', '2026q1');
+    link.href = target.href;
+    link.textContent = archive ? strings.openLatest : strings.openArchive;
+    if (archive) return;
+
+    const repo = 'https://github.com/MauricioTaguchi/analise-renda-brasil';
+    const release = 'a6675d095ad39f69c763a28c11025039f254e8b5';
+    $('gap-sql').href = repo + '/blob/' + release + '/dashboard/power-bi/df_ma_income_gap.sql';
+    $('release-repo').href = repo + '/tree/' + release;
+    $('release-csv').href = '../../case-studies/data/income-2026q3.csv';
+
+    const latest = quarters.at(-1);
+    const comparison = [String(Number(latest) - 100), latest].map(code => {
+      const df = lookup.get(code + ':53').income_real_brl;
+      const ma = lookup.get(code + ':21').income_real_brl;
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = period(code);
+      tr.append(th);
+      for (const value of [df, ma, df - ma]) {
+        const td = document.createElement('td');
+        td.textContent = integer.format(value);
+        tr.append(td);
+      }
+      return {tr, gap: df - ma};
+    });
+    $('gap-values').replaceChildren(...comparison.map(row => row.tr));
+    const [before, after] = comparison.map(row => row.gap);
+    document.querySelector('[data-copy="snapshot"]').textContent = strings.latestSnapshot;
+    $('df-ma-gap-title').textContent = strings.latestGap(integer.format(before - after));
+    document.querySelector('[data-copy="finding"]').textContent =
+      strings.latestFinding(integer.format(before), integer.format(after));
+  }
   function setLanguage(lang, initialFilters) {
     strings = languages[lang];
     number = new Intl.NumberFormat(strings.locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -155,6 +195,7 @@
     document.querySelectorAll('[data-uf]').forEach(node => { node.textContent = unitName(states.find(row => row.state_code === Number(node.dataset.uf))); });
     document.querySelectorAll('[data-value]').forEach(node => { node.textContent = integer.format(Number(node.dataset.value)); });
     document.querySelectorAll('[data-period]').forEach(node => { node.textContent = period(node.dataset.period); });
+    renderRelease(lang);
     const currentQuarter = initialFilters?.get('quarter') ?? $('quarter').value;
     const currentRegion = initialFilters?.get('region') ?? $('region').value;
     const currentState = initialFilters?.get('state') ?? $('state').value;
@@ -191,7 +232,7 @@
     const url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `income-view-${$('quarter').value}.csv`;
+    a.download = `income-${archive ? '2026q1' : '2026q3'}-${$('quarter').value}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
