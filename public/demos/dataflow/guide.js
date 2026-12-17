@@ -31,19 +31,19 @@
       ranking: (leader, other, margin) => leader + ' leads ' + other + ' by ' + margin + ' in recorded sales.',
       basis: (rows, priced, missing) => rows + ' rows · ' + priced + ' with a recorded amount · ' + missing + ' missing amount.',
       totals: ['Recorded total', 'Mean priced order'], apply: 'Remove duplicate sale', undo: 'Undo last change',
-      note: 'Chair order 100002 appears twice with identical fields. The two monitor orders have different IDs, so both count. The keyboard stays in the data with its amount missing.',
+      note: 'Chair order 100002 appears twice with identical fields. The two monitor orders have different IDs, so both count. I left the keyboard order in the table and excluded it from the totals because its price was missing.',
       orders: 'Orders included in the comparison', missing: 'Missing'
     },
     pt: {
       title: 'Qual canal lidera as vendas?',
-      intro: 'Estas cinco linhas de dados simulados incluem uma venda de cadeira registrada duas vezes. Remova a duplicata para ver como muda a classificação dos canais.',
+      intro: 'Neste exemplo simulado, a venda de uma cadeira entrou duas vezes na soma. Qual canal vendeu mais depois de corrigir o erro?',
       headers: ['Pedido', 'Produto', 'Canal', 'Valor'],
       products: ['Cadeira de escritório', 'Monitor de 24 polegadas', 'Teclado mecânico'],
       channels: {Retail:'Loja física', Online:'Online'},
       ranking: (leader, other, margin) => leader + ' supera ' + other + ' em ' + margin + ' nas vendas com valor informado.',
       basis: (rows, priced, missing) => rows + ' linhas · ' + priced + ' com valor informado · ' + missing + ' sem valor.',
       totals: ['Total com valor informado', 'Média dos pedidos com valor'], apply: 'Remover venda duplicada', undo: 'Desfazer alteração',
-      note: 'O pedido de cadeira 100002 aparece duas vezes com os mesmos dados. Os dois monitores têm números de pedido diferentes, por isso ambos entram na soma. O teclado continua na base, com o valor em branco.',
+      note: 'O pedido de cadeira 100002 aparece duas vezes com os mesmos dados. Os dois monitores têm números de pedido diferentes, por isso ambos entram na soma. Deixei o pedido do teclado na tabela e fora da soma porque faltava o preço.',
       orders: 'Pedidos incluídos na comparação', missing: 'Sem valor'
     },
     ja: {
@@ -122,11 +122,11 @@
         return true;
       });
       render(distinct);
-      el('undo').focus();
+      el('undo').focus({preventScroll: true});
     });
     el('undo').addEventListener('click', () => {
       render(sample);
-      el('apply').focus();
+      el('apply').focus({preventScroll: true});
     });
     render(sample);
   }

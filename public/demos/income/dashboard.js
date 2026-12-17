@@ -1,11 +1,14 @@
 'use strict';
 (() => {
-  const archive = new URLSearchParams(location.search).get('edition') === '2026q1';
+  const initialFilters = new URLSearchParams(location.search);
+  const archive = initialFilters.get('edition') === '2026q1';
   const rows = archive ? window.INCOME_DATA : window.INCOME_REVISED;
   const languages = window.INCOME_LANGUAGES;
   const preferenceKey = 'portfolio-language-v1';
   const $ = id => document.getElementById(id);
   const quarters = [...new Set(rows.map(row => row.quarter_code))].sort();
+  const otherQuarters = new Set((archive ? window.INCOME_REVISED : window.INCOME_DATA).map(row => row.quarter_code));
+  let quarterPinned = quarters.includes(initialFilters.get('quarter'));
   const states = [...new Map(rows.map(row => [row.state_code, row])).values()];
   const regionCodes = [...new Set(rows.map(row => row.region))];
   const lookup = new Map(rows.map(row => [`${row.quarter_code}:${row.state_code}`, row]));
@@ -118,13 +121,13 @@
   function updateFilterUrl() {
     const url = new URL(window.location.href);
     const hasGeography = Boolean($('region').value || $('state').value);
-    const hasFilters = hasGeography || $('quarter').value !== quarters.at(-1);
+    const hasFilters = hasGeography || quarterPinned;
     if (hasFilters && url.searchParams.get('lang') !== $('language').value) {
       url.searchParams.set('lang', $('language').value);
     }
     for (const name of ['quarter', 'region', 'state']) {
       const value = $(name).value;
-      const defaultValue = name === 'quarter' && !hasGeography ? quarters.at(-1) : '';
+      const defaultValue = name === 'quarter' && !hasGeography && !quarterPinned ? quarters.at(-1) : '';
       if (value === defaultValue) {
         if (url.searchParams.has(name)) url.searchParams.delete(name);
       } else if (url.searchParams.get(name) !== value || url.searchParams.getAll(name).length > 1) {
@@ -134,47 +137,85 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
   function renderFilters() {
+    const code = $('quarter').value;
+    renderGap(code);
+    updateEditionLink(code);
     render();
     updateFilterUrl();
   }
-  function renderRelease(lang) {
+  function updateEditionLink(code) {
     const link = $('edition-link');
     const target = new URL(location.href);
-    target.search = new URLSearchParams({lang});
-    target.hash = '';
+    target.search = new URLSearchParams({lang: $('language').value});
     if (!archive) target.searchParams.set('edition', '2026q1');
+    // An explicit selection compares the same quarter. Reset opens each edition at its latest quarter.
+    const sameQuarter = (quarterPinned || $('region').value || $('state').value) && otherQuarters.has(code);
+    if (sameQuarter) target.searchParams.set('quarter', code);
+    for (const name of ['region', 'state']) {
+      if ($(name).value) target.searchParams.set(name, $(name).value);
+    }
     link.href = target.href;
-    link.textContent = archive ? strings.openLatest : strings.openArchive;
+    link.textContent = sameQuarter ? strings.compareEdition(period(code), archive)
+      : archive ? strings.openLatest : strings.openArchive;
+  }
+  function renderRelease() {
     if (archive) return;
-
     const repo = 'https://github.com/MauricioTaguchi/analise-renda-brasil';
     const release = 'a6675d095ad39f69c763a28c11025039f254e8b5';
     $('gap-sql').href = repo + '/blob/' + release + '/dashboard/power-bi/df_ma_income_gap.sql';
     $('release-repo').href = repo + '/tree/' + release;
     $('release-csv').href = '../../case-studies/data/income-2026q3.csv';
-
-    const latest = quarters.at(-1);
-    const comparison = [String(Number(latest) - 100), latest].map(code => {
-      const df = lookup.get(code + ':53').income_real_brl;
-      const ma = lookup.get(code + ':21').income_real_brl;
-      const tr = document.createElement('tr');
-      const th = document.createElement('th');
-      th.scope = 'row';
-      th.textContent = period(code);
-      tr.append(th);
-      for (const value of [df, ma, df - ma]) {
-        const td = document.createElement('td');
-        td.textContent = integer.format(value);
-        tr.append(td);
-      }
-      return {tr, gap: df - ma};
-    });
-    $('gap-values').replaceChildren(...comparison.map(row => row.tr));
-    const [before, after] = comparison.map(row => row.gap);
     document.querySelector('[data-copy="snapshot"]').textContent = strings.latestSnapshot;
-    $('df-ma-gap-title').textContent = strings.latestGap(integer.format(before - after));
-    document.querySelector('[data-copy="finding"]').textContent =
-      strings.latestFinding(integer.format(before), integer.format(after));
+  }
+  function gapFor(code) {
+    const df = lookup.get(code + ':53')?.income_real_brl;
+    const ma = lookup.get(code + ':21')?.income_real_brl;
+    if (df == null || ma == null) return null;
+    return {period: period(code), df, ma, difference: df - ma, gap: integer.format(df - ma), ratio: number.format(df / ma)};
+  }
+  function gapRow(row) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = row.period;
+    tr.append(th);
+    for (const value of [integer.format(row.df), integer.format(row.ma), row.gap]) {
+      const td = document.createElement('td');
+      td.textContent = value;
+      tr.append(td);
+    }
+    return tr;
+  }
+  function renderGap(code) {
+    const current = gapFor(code);
+    const previous = gapFor(String(Number(code) - 100));
+    const title = $('df-ma-gap-title');
+    const finding = $('gap-finding');
+    const details = title.closest('section').querySelector('details');
+    details.hidden = !current;
+    if (!current) {
+      title.textContent = strings.gapUnavailable;
+      finding.textContent = period(code);
+      $('gap-values').replaceChildren();
+      return;
+    }
+    const rows = previous ? [previous, current] : [current];
+    $('gap-values').replaceChildren(...rows.map(gapRow));
+    if (previous) {
+      const delta = current.difference - previous.difference;
+      title.textContent = strings.gapTitle(delta, integer.format(Math.abs(delta)));
+      const change = amount => strings.earningsChange(amount, integer.format(Math.abs(amount)));
+      finding.textContent = strings.gapFinding(previous, current,
+        change(current.df - previous.df), change(current.ma - previous.ma), archive);
+    } else {
+      title.textContent = strings.singleGap(current);
+      finding.textContent = strings.noComparison;
+    }
+    const summary = details.querySelector('summary');
+    summary.textContent = previous ? (strings.compare || english.compare) : strings.singleComparison;
+    // The published SQL query always selects the newest quarter of its extract.
+    $('gap-sql').textContent = code === quarters.at(-1) ? (strings.sql || english.sql)
+      : strings.sqlExample(period(quarters.at(-1)));
   }
   function setLanguage(lang, initialFilters) {
     strings = languages[lang];
@@ -193,9 +234,7 @@
       link.href = url.href;
     });
     document.querySelectorAll('[data-uf]').forEach(node => { node.textContent = unitName(states.find(row => row.state_code === Number(node.dataset.uf))); });
-    document.querySelectorAll('[data-value]').forEach(node => { node.textContent = integer.format(Number(node.dataset.value)); });
-    document.querySelectorAll('[data-period]').forEach(node => { node.textContent = period(node.dataset.period); });
-    renderRelease(lang);
+    renderRelease();
     const currentQuarter = initialFilters?.get('quarter') ?? $('quarter').value;
     const currentRegion = initialFilters?.get('region') ?? $('region').value;
     const currentState = initialFilters?.get('state') ?? $('state').value;
@@ -216,8 +255,13 @@
     setLanguage(lang);
   });
   $('region').addEventListener('change', () => { rebuildStates(); renderFilters(); });
-  ['quarter', 'state'].forEach(id => $(id).addEventListener('change', renderFilters));
+  $('state').addEventListener('change', renderFilters);
+  $('quarter').addEventListener('change', () => {
+    quarterPinned = true;
+    renderFilters();
+  });
   $('reset').addEventListener('click', () => {
+    quarterPinned = false;
     $('quarter').value = quarters.at(-1);
     $('region').value = '';
     $('state').value = '';
@@ -238,7 +282,6 @@
   });
   let saved;
   try { saved = localStorage.getItem(preferenceKey); } catch { /* Use the default when storage is unavailable. */ }
-  const initialFilters = new URLSearchParams(window.location.search);
   const requested = initialFilters.get('lang');
   setLanguage([requested, saved, 'en'].find(lang => Object.hasOwn(languages, lang)), initialFilters);
 })();

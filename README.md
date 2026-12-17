@@ -1,9 +1,9 @@
 # Maurício Taguchi — Portfolio
 
-Personal portfolio and technical blog covering data analytics, automation, engineering and development. The portfolio, résumé and case studies support English, Brazilian Portuguese and Japanese. The technical articles are available in English and Brazilian Portuguese.
+I use this site to show how I check the numbers behind a report. You can follow each example from the source records to the decision I made.
 
-- [Reconcile nine sample payments](https://mauriciotaguchi.com.br/demos/reconciliation/?lang=en) and inspect the rows that need review.
-- [Compare the two income releases](content/hiring/demonstration-script.md) for the same quarter.
+- [Review nine reconciliation cases](https://mauriciotaguchi.com.br/demos/reconciliation/?lang=en). Two deposits match their invoices. The other seven cases need a closer look.
+- [Compare two releases of the same earnings data](content/hiring/demonstration-script.md). The first-quarter gap changed by R$84 after IBGE revised the estimates.
 - [Check a duplicate sale](https://mauriciotaguchi.com.br/blog/csv-validation.html) in Python. The [download page](https://mauriciotaguchi.com.br/blog/reproduce.html#downloads) includes the files, exercises and slides.
 - Read the articles in [English](https://mauriciotaguchi.com.br/blog/) or [Portuguese](https://mauriciotaguchi.com.br/blog/index-pt.html).
 

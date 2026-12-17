@@ -168,7 +168,14 @@ def check_payment_review(page, base, evidence, width):
         expect(page.locator('#pending')).to_have_text('7')
         expect(page.locator('#sum')).to_contain_text(re.compile(r'480[.,]00'))
         cases = page.locator('#cases details')
+        expect(cases).to_have_count(9)
+        expect(page.locator('[data-filter="all"]')).to_have_attribute('aria-pressed', 'true')
+        page.locator('[data-filter="review"]').click()
+        page.reload()
         expect(cases).to_have_count(7)
+        expect(page.locator('[data-filter="review"]')).to_have_attribute('aria-pressed', 'true')
+        for link in page.locator('a[hreflang]').all():
+            assert 'filter=review' in link.get_attribute('href')
         cases.first.locator('summary').click()
         expect(cases.first.locator('p')).to_contain_text('365')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
@@ -177,6 +184,7 @@ def check_payment_review(page, base, evidence, width):
         expect(cases.locator('summary b:first-child')).to_have_text(['INV-A', 'INV-B'])
         page.locator('[data-filter="all"]').click()
         expect(cases).to_have_count(9)
+        assert 'filter=' not in page.url
         for name in ('summary.pdf', 'evidence.xlsx'):
             with page.expect_download() as download:
                 page.locator(f'a[download][href="{name}"]').click()

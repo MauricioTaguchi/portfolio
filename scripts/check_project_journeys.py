@@ -54,6 +54,39 @@ def check_shareable_income_view(page, base):
     assert shared['state'] == ['35']
 
 
+def check_income_gap(page, base):
+    # The résumé and the case study link to the revised Q1 figures.
+    page.goto(base + 'demos/income/?lang=pt&quarter=202601#df-ma-gap-title')
+    heading = page.locator('#df-ma-gap-title')
+    rows = page.locator('#gap-values tr')
+    expect(heading).to_contain_text('aumentou R$ 882')
+    expect(rows.first.locator('td')).to_have_text(['5.906', '2.224', '3.682'])
+    expect(rows.last.locator('td')).to_have_text(['6.881', '2.317', '4.564'])
+    expect(page.locator('#gap-sql')).to_contain_text('3º tri. 2026')
+
+    page.locator('#edition-link').click()
+    expect(page.locator('#quarter')).to_have_value('202601')
+    expect(heading).to_contain_text('aumentou R$ 863')
+    expect(rows.last.locator('td')).to_have_text(['6.720', '2.240', '4.480'])
+    page.locator('#language').select_option('ja')
+    expect(heading).to_contain_text('863レアル拡大')
+    page.locator('#edition-link').click()
+    expect(page.locator('#quarter')).to_have_value('202601')
+    expect(heading).to_contain_text('882レアル拡大')
+
+    page.locator('#quarter').select_option('202104')
+    expect(rows).to_have_count(1)
+    expect(page.locator('#gap-finding')).to_contain_text('前年同期')
+    expect(rows.first.locator('td')).to_have_text(['5,283', '1,832', '3,451'])
+    page.locator('#language').select_option('en')
+    expect(heading).to_contain_text('BRL 3,451 in Q4 2021')
+    page.locator('#reset').click()
+    expect(heading).to_contain_text('narrowed by BRL 105')
+    expect(page.locator('#gap-finding')).to_contain_text('fell by BRL 124 in Distrito Federal and fell by BRL 19 in Maranhão')
+    expect(rows).to_have_count(2)
+    expect(rows.last.locator('td')).to_have_text(['6,306', '2,280', '4,026'])
+
+
 def check_early_market_links(page, base):
     # Links must preserve the requested language even before the modules are available.
     modules = ['**/marketpulse/study.js', '**/marketpulse/replay.js']
@@ -178,4 +211,5 @@ def check_project_journeys(page, base):
 
     assert len(set(descriptions)) == 3, descriptions
     check_shareable_income_view(page, base)
+    check_income_gap(page, base)
     check_early_market_links(page, base)
