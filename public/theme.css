@@ -26,7 +26,7 @@ html[data-theme=dark] .prepared-message textarea{background:#141d30;color:#e8edf
 html[data-theme=dark] .contact input::placeholder,html[data-theme=dark] .contact textarea::placeholder{color:#c4cdec}
 html[data-theme=dark] .contact input,html[data-theme=dark] .contact textarea,html[data-theme=dark] .contact-select{border-color:#a8b5da}
 html[data-theme=dark] .portrait-stage{mix-blend-mode:normal}
-html[data-theme=dark] :is(.portrait-fallback,.portrait-canvas){filter:brightness(.83);mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
+html[data-theme=dark] .portrait-stage img{filter:brightness(.83);mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
 html[data-theme=dark] .theme-control{background:#202735ed;color:#eef1f8;border-color:#56627a;box-shadow:0 6px 28px #0005}
 html[data-theme=dark] .theme-control-reset{border-left-color:#56627a!important}
 html[data-theme=dark] .theme-control button:hover{background:#34415a}

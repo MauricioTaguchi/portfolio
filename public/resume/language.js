@@ -30,6 +30,10 @@
   document.querySelector('header .brand').setAttribute('href', '/?lang=' + language);
   document.querySelector('footer span').textContent = 'Maurício Taguchi · ' + labels.role;
   document.querySelector('footer a').textContent = labels.email;
+  document.addEventListener('DOMContentLoaded', () => {
+    const theme = document.querySelector('.theme-control');
+    if (theme) document.querySelector('header.top').append(theme);
+  }, { once: true });
   if (requested === language) {
     try { localStorage.setItem('portfolio-language-v1', language); } catch { /* Query links preserve the preference. */ }
   }

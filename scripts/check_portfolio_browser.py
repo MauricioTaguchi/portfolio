@@ -7,10 +7,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Page, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,68 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_homepage(page: Page, lang: str) -> None:
+    locale = 'pt-BR' if lang == 'pt' else lang
+    expect(page.locator('html')).to_have_attribute('lang', locale)
+    expect(page.locator('.site-header .wordmark')).to_have_text('TM.')
+    expect(page.locator('h1')).to_have_count(1)
+    heading = page.locator('.hero h1')
+    expect(heading).to_be_visible()
+    expect(heading).to_have_text('Maurício Taguchi', use_inner_text=True)
+    expect(heading).to_have_accessible_name('Maurício Taguchi')
+    expect(heading).to_be_in_viewport(ratio=0.99)
+    require(heading.evaluate('(el) => el.scrollWidth <= el.clientWidth + 1'), 'Clipped name in ' + lang)
+    require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Homepage overflow in ' + lang)
+
+    remote, quote_label, sample_label = {
+        'en': ('Fully remote freelance work', 'Request a quote by email', 'See a reconciliation example'),
+        'pt': ('Projetos 100% remotos', 'Pedir orçamento por e-mail', 'Ver um exemplo de conciliação'),
+        'ja': ('フルリモートで案件を承ります', 'メールで見積もりを依頼', '入金照合の例を見る'),
+    }[lang]
+    expect(page.locator('.hero').get_by_text(remote, exact=True)).to_be_in_viewport(ratio=0.99)
+    actions = page.locator('.hero-project-links')
+    quote = actions.get_by_role('link', name=quote_label, exact=True)
+    expect(quote).to_have_attribute('href', 'mailto:mauricioryotoitataguchi@gmail.com')
+    expect(quote).to_be_in_viewport(ratio=0.99)
+    sample = actions.locator('a.text-link')
+    expect(sample).to_have_accessible_name(sample_label)
+    expect(sample).to_have_attribute('href', f'/demos/reconciliation/?lang={lang}')
+    expect(sample).to_be_in_viewport(ratio=0.99)
+    fipe = page.locator('.hero-bio a[href="https://downloads.fipe.org.br/publicacoes/boletim-salariometro-202407.pdf#page=20"]')
+    expect(fipe).to_be_visible()
+    expect(fipe).to_have_accessible_name(re.compile(r'FIPE.*PDF.*20'))
+    expect(fipe).to_have_attribute('hreflang', 'pt-BR')
+    if page.viewport_size['width'] <= 600:
+        theme = page.locator('.theme-control')
+        toggle = theme.locator('.theme-control-toggle')
+        toggle.click()
+        reset = theme.locator('.theme-control-reset')
+        expect(reset).to_be_visible()
+        box = theme.bounding_box()
+        logo = page.locator('.site-header .wordmark').bounding_box()
+        languages = page.locator('.site-header .language-switch').bounding_box()
+        require(logo['x'] + logo['width'] <= box['x'] and box['x'] + box['width'] <= languages['x'],
+                'Theme controls overlap the header in ' + lang)
+        require(box['y'] + box['height'] <= page.locator('.site-header').bounding_box()['height'],
+                'Theme controls cover page content in ' + lang)
+        reset.click()
+        expect(reset).to_be_hidden()
+    expect(page.locator('.hero .scroll-hint')).to_have_attribute('href', '#projetos')
+
+    expect(page.locator('#sobre .availability')).to_be_visible()
+    resumes = page.locator('#sobre .hiring-links a[download]')
+    expect(resumes).to_have_count(2)
+    for index, language in enumerate(('pt-BR', 'en') if lang == 'pt' else ('en', 'pt-BR')):
+        expect(resumes.nth(index)).to_have_attribute('hreflang', language)
+        expect(resumes.nth(index)).to_have_attribute('type', 'application/pdf')
+        expect(resumes.nth(index)).to_be_visible()
+    validation = page.locator('#projetos .income-intro a[href$="#power-bi-validation"]')
+    expect(validation).to_have_attribute('href', f'/case-studies/brazil-income.html?lang={lang}#power-bi-validation')
+    for term in ('Power BI', 'DAX', '15'):
+        expect(validation).to_contain_text(term)
+    expect(validation).to_be_visible()
+
+
 def exercise(base: str, evidence: Path) -> dict:
     evidence.mkdir(parents=True, exist_ok=True)
     checks = []
@@ -34,7 +97,7 @@ def exercise(base: str, evidence: Path) -> dict:
             options['executable_path'] = os.environ['BROWSER_EXECUTABLE']
         browser = runtime.chromium.launch(**options)
         try:
-            for width, height in [(1440, 1000), (390, 844)]:
+            for width, height in [(1440, 1000), (390, 844), (320, 844)]:
                 context = browser.new_context(
                     viewport={'width': width, 'height': height},
                     reduced_motion='reduce', locale='en-US',
@@ -59,11 +122,8 @@ def exercise(base: str, evidence: Path) -> dict:
                     response = page.goto(base, wait_until='networkidle', timeout=30000)
                     require(response is not None and response.status == 200, 'Homepage HTTP failure')
                     require('Taguchi' in page.title(), 'Unexpected page title')
-                    expect(page.locator('.hero h1')).to_be_visible()
-                    expect(page.locator('html')).to_have_attribute('lang', 'en')
-                    require(page.locator('h1').count() == 1, 'Missing or duplicate main heading')
+                    check_homepage(page, 'en')
                     require(page.locator('vite-error-overlay').count() == 0, 'Framework error overlay')
-                    require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Homepage horizontal overflow')
                     require('Arial' in page.locator('body').evaluate('(el) => getComputedStyle(el).fontFamily'), 'Missing stylesheet')
                     page.screenshot(path=str(evidence / f'{width}-home.png'))
                     flows.append('homepage identity, content, stylesheet and overflow')
@@ -186,15 +246,11 @@ def exercise(base: str, evidence: Path) -> dict:
                     draft = urlsplit(page.get_by_role('link', name='Abrir rascunho de e-mail', exact=True).get_attribute('href'))
                     require(parse_qs(draft.query)['body'] == [translated.input_value()], 'Portuguese email draft lost text')
                     page.goto(base, wait_until='networkidle')
-                    expect(page.locator('html')).to_have_attribute('lang', 'pt-BR')
-                    expect(page.locator('.hero h1')).to_have_text('Análisede dados& BI.')
-                    expect(page.get_by_text('Projetos freelance 100% remotos', exact=True)).to_be_in_viewport()
-                    expect(page.get_by_role('link', name='Pedir orçamento por e-mail', exact=True)).to_be_in_viewport()
+                    check_homepage(page, 'pt')
                     expect(page.locator('.technical-writing a')).to_have_attribute('hreflang', 'pt-BR')
                     for selector in ('.technical-writing', '.site-header'):
                         href = page.locator(f'{selector} a[href$="blog/index-pt.html"]').first.get_attribute('href')
                         require(href and href.endswith('blog/index-pt.html'), 'Portuguese blog link missing')
-                    require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Portuguese horizontal overflow')
                     page.screenshot(path=str(evidence / f'{width}-home-pt.png'))
                     page.reload(wait_until='networkidle')
                     expect(page.locator('html')).to_have_attribute('lang', 'pt-BR')
@@ -203,6 +259,19 @@ def exercise(base: str, evidence: Path) -> dict:
                         page.get_by_role('navigation', name='Menu móvel', exact=True).get_by_role('link', name='Projetos').click()
                         expect(page.get_by_role('dialog')).to_have_count(0)
                         require(urlsplit(page.url).fragment == 'projetos', 'Portuguese mobile menu missed the section')
+                        page.locator('.site-header .wordmark').click()
+                    page.get_by_role('button', name='日本語', exact=True).click()
+                    check_homepage(page, 'ja')
+                    page.screenshot(path=str(evidence / f'{width}-home-ja.png'))
+                    if width < 600:
+                        page.get_by_role('button', name='メニューを開く', exact=True).click()
+                    navigation = page.get_by_role('navigation', name='モバイルメニュー' if width < 600 else 'メインナビゲーション', exact=True)
+                    navigation.get_by_role('link', name='プロフィール', exact=True).click()
+                    expect(page.get_by_role('dialog')).to_have_count(0)
+                    expect(page.locator('#sobre h2')).to_be_in_viewport()
+                    require(urlsplit(page.url).fragment == 'sobre' and parse_qs(urlsplit(page.url).query).get('lang') == ['ja'],
+                            'Japanese navigation lost its section or language')
+                    flows.append('hero, FIPE, localized links, résumé order and navigation in English, Portuguese and Japanese')
                     page.goto(base + '?lang=en', wait_until='networkidle')
                     if width < 600:
                         page.get_by_role('button', name='Open menu', exact=True).click()
@@ -217,7 +286,7 @@ def exercise(base: str, evidence: Path) -> dict:
                     expect(page.locator('html')).to_have_attribute('lang', 'pt-BR')
                     page.get_by_role('button', name='English', exact=True).click()
                     expect(page.locator('html')).to_have_attribute('lang', 'en')
-                    flows.append('bilingual homepage, persistent language, preserved form/anchors, Portuguese mobile menu and exact mailto draft')
+                    flows.append('persistent language, preserved form/anchors, Portuguese mobile menu and exact mailto draft')
 
                     page.get_by_role('link', name='Explore the blog', exact=True).click()
                     require(urlsplit(page.url).path.rstrip('/').endswith('/blog'), 'Homepage blog link failed')
