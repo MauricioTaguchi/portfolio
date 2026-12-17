@@ -93,7 +93,7 @@ def exercise(base: str, screenshots: Path | None) -> dict:
             require(page.locator('details').first.get_attribute('open') is not None, 'Practice answer did not open')
             for filename in ['technical-examples.zip','csv-validation-slides.pptx','study-guide.md','presentation-script.md','learning-plan.md']:
                 with page.expect_download() as event:
-                    page.locator(f'a[download][href="downloads/{filename}"]').click()
+                    page.locator(f'.downloads a[download][href="downloads/{filename}"]').click()
                 download = event.value
                 require(download.failure() is None, 'Browser download failed: '+filename)
                 with tempfile.TemporaryDirectory() as directory:

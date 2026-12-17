@@ -1,25 +1,51 @@
-# Four-week learning and publishing plan
+# Two ways to make a duplicate warning disappear
 
-This is a proposed plan, not a scheduled automation, an event registration or a claim of past activity.
+A sales file has two rows with the same ID. A change to one character can make both warnings disappear. Try these experiments with the synthetic orders in [the examples ZIP](https://mauriciotaguchi.com.br/blog/downloads/technical-examples.zip).
 
-## Week 1 — Reproduce and understand
+## How much does the order of the rows matter?
 
-Read the three English articles, run both examples and identify any explanation you cannot yet give confidently. Keep a small record of the version, actual test results and questions. Revise an explanation only after checking the underlying behavior.
+Use just the first three sales in `csv-validation/sales_invalid.csv`. Work on a copy and import the ID column as text.
 
-## Week 2 — Rehearse and record
+```csv
+sale_id,date,amount_brl
+0001,2026-10-01,150.00
+0002,2026-10-02,59.90
+0002,2026-10-03,80.00
+```
 
-Use the ten slides and presentation script to rehearse the CSV demonstration. Record screen and voice only when you can explain the five diagnostics and the limitations. Review the recording before publishing. Describe a solo recording as a tutorial, not an event talk.
+Select only `sale_id` as the key when you remove duplicates. Keep the first occurrence of each ID and add up the amounts. Start again with the original three rows, reverse their order and repeat the calculation.
 
-## Week 3 — Teach and learn from questions
+The first total is R$209.90 and the second is R$230.00. If you get R$289.90 both times, check the columns you selected. The two rows for 0002 differ in both date and amount. Comparing all three fields keeps both sales.
 
-Present to an actual study group or community when an opportunity is agreed. Invite questions and record only feedback you really receive. Obtain permission before publishing participant details or recordings. Turn one reproducible question into a documentation improvement or a regression test.
+## What happens if I change the ID?
 
-## Week 4 — Maintain something useful
+Make another copy of the full six-record file in the same folder and name it `changed-id.csv`. Change the second 0002 to 0003. From the `csv-validation` folder, run the following commands with Python 3.11 or later. Use `py` on Windows or `python3` on macOS or Linux if needed.
 
-Choose a real issue in the SDK or another project you use. Reproduce the problem, read contribution guidelines, keep the change small and submit evidence with the patch. An improvement to your own repository is not an accepted contribution to an unrelated upstream project.
+```sh
+python -B validate_sales.py sales_invalid.csv
+python -B validate_sales.py changed-id.csv
+```
 
-## Sustainable cadence
+The warning count drops from five to three. Both duplicate warnings disappear. The date on order 0004 still fails, order 0005 still lacks an amount and order 0006 still has a negative amount.
 
-Aim for one useful article or maintenance improvement every two weeks, adjusting the cadence to your actual availability. Do not backdate publications or turn several changes on one day into a claim of months of activity. Keep a record of the actual date, resource, change, tests and response.
+A real change of ID would require a record of two separate orders. If someone corrected a price on an existing order, assigning a new ID could double the sale count.
 
-A long-term publishing or community history is built through repeated real work; this plan and the initial articles are a starting point.
+## What happens if I keep both IDs and add a field?
+
+Save these lines in `two-orders.csv` in the same folder.
+
+```csv
+sale_id,date,amount_brl
+0002,2026-10-02,59.90
+0002,2026-10-03,80.00
+```
+
+Run `python -B validate_sales.py two-orders.csv`. You should see two `duplicate_id` warnings.
+
+Append `,extra` to the last line so it reads `0002,2026-10-03,80.00,extra`. Run the command again. Now the only warning is `column_count`. The validator checks the number of fields before it counts IDs. The last row has four fields, so only the first occurrence reaches the duplicate check.
+
+Both versions of this small file return exit code 1. The absence of a duplicate warning in the second result tells you which rows the validator compared.
+
+## One question to take back to the source
+
+Does each row in the export represent a whole order or a single item? A customer who orders two items could legitimately appear twice under the same order ID. In that case, look for an item number before choosing a key.

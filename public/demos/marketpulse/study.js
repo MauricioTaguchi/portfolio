@@ -5,9 +5,9 @@ const translations = {
   pt: {
     ...sharedCopy.pt,
     title:'MarketPulse · Estudo de caso · Maurício Taguchi',
-    description:'Como o MarketPulse transforma eventos da Binance em candles de um minuto e mede a saúde do pipeline.',
+    description:'Acompanhe 12 minutos de cotações simuladas de BTC/USDT e veja como o MarketPulse mede o atraso na chegada dos dados da Binance.',
     caseKicker:'ESTUDO DE CASO / ENGENHARIA DE DADOS',
-    caseLead:'Um gráfico de preços só acompanha o mercado se o fluxo de dados estiver em dia. O MarketPulse exibe as cotações da Binance junto das métricas que mostram como e quando os dados chegaram à tela.',
+    caseLead:'Na simulação, o atraso de uma cotação de BTC/USDT passa de 125 para 890 milissegundos entre 09:05 e 09:06 UTC. O navegador reproduz 12 minutos de dados fictícios. Na aplicação completa, o servidor pode receber cotações da Binance em tempo real.',
     caption:'MarketPulse em modo de demonstração. Selecione a imagem para ver o painel completo. A simulação no navegador usa outra amostra fixa.', alt:'Abrir o painel completo do MarketPulse com candles de um minuto, volume e saúde do pipeline',
     problem:'O problema', problemText:'Uma reconexão pode deixar lacunas no gráfico. Uma atualização duplicada pode distorcer o volume. Para interpretar o preço, é preciso distinguir o movimento do mercado de um atraso ou de uma interrupção na origem.',
     implementation:'Do evento à tela',
@@ -21,9 +21,9 @@ const translations = {
   ja: {
     ...sharedCopy.ja,
     title:'MarketPulse ケーススタディ · Maurício Taguchi',
-    description:'MarketPulseでBinanceの市場データから1分足を作成し、配信の遅延や欠損を監視する仕組みを紹介します。',
+    description:'BTC/USDTの12分間の模擬データで、MarketPulseがBinanceからのデータ受信の遅延を測る仕組みを確認できます。',
     caseKicker:'ケーススタディ / データエンジニアリング',
-    caseLead:'相場を正しく読むには、画面に表示された価格がいつ届いたかを知る必要があります。MarketPulseでは、Binanceの価格とデータが届くまでの遅延を同じダッシュボードで確認できます。',
+    caseLead:'デモでは、BTC/USDTのデータ受信の遅延が09:05から09:06（UTC）にかけて125ミリ秒から890ミリ秒に増えます。ブラウザーでは架空の12分間のデータを再生します。アプリ本体では、サーバーがBinanceからリアルタイムで価格を取得できます。',
     caption:'MarketPulseのデモモード。画像を選択するとダッシュボード全体を表示できます。ブラウザー版リプレイは別の固定サンプルを使用しています。', alt:'1分足、出来高、パイプラインの状態を示すMarketPulseのダッシュボード全体を開く',
     problem:'課題', problemText:'再接続時には価格チャートに欠損が生じることがあり、重複した更新は出来高を歪めます。相場の値動きを読み取るには、配信の遅れや中断も把握する必要があります。',
     implementation:'イベントを画面に届ける仕組み',

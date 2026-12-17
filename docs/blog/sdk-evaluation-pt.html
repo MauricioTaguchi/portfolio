@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meu teste de câmbio chegou a consultar a API? — Maurício Taguchi</title>
-<meta name="description" content="O cliente em TypeScript imprimiu BRL na tela. A API de câmbio também devolveria esse código. Como descobrir de onde veio o dado?">
+<title>Como verifiquei se o SDK de câmbio tentou chamar a API — Maurício Taguchi</title>
+<meta name="description" content="O real aparece na lista da Frankfurter e na minha amostra local. Para saber se o cliente tentou buscar a lista pela rede, contei as chamadas a fetch.">
 <meta name="author" content="Maurício Taguchi">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="https://mauriciotaguchi.com.br/blog/sdk-evaluation-pt.html">
 <link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/sdk-evaluation.html">
 <link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/sdk-evaluation-pt.html">
-<meta property="og:title" content="Meu teste de câmbio chegou a consultar a API?">
-<meta property="og:description" content="O cliente em TypeScript imprimiu BRL na tela. A API de câmbio também devolveria esse código. Como descobrir de onde veio o dado?">
+<meta property="og:title" content="Como verifiquei se o SDK de câmbio tentou chamar a API">
+<meta property="og:description" content="O real aparece na lista da Frankfurter e na minha amostra local. Para saber se o cliente tentou buscar a lista pela rede, contei as chamadas a fetch.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://mauriciotaguchi.com.br/blog/sdk-evaluation-pt.html">
 <meta name="theme-color" content="#3148f6">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Meu teste de câmbio chegou a consultar a API?", "description": "O cliente em TypeScript imprimiu BRL na tela. A API de câmbio também devolveria esse código. Como descobrir de onde veio o dado?", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/sdk-evaluation-pt.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Como verifiquei se o SDK de câmbio tentou chamar a API", "description": "O real aparece na lista da Frankfurter e na minha amostra local. Para saber se o cliente tentou buscar a lista pela rede, contei as chamadas a fetch.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/sdk-evaluation-pt.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17"}</script>
 <script src="edition.js"></script>
 <link rel="stylesheet" href="styles.css">
 <script src="/theme.js"></script>
@@ -37,48 +37,29 @@
 <main id="content">
 <header class="article-head">
 <a class="back" href="index-pt.html">Todos os artigos</a>
-<h1>Meu teste de câmbio chegou a consultar a API?</h1>
-<p class="lead">O cliente em TypeScript imprimiu BRL na tela. A API de câmbio também devolveria esse código. Como descobrir de onde veio o dado?</p>
+<h1>Como verifiquei se o SDK de câmbio tentou chamar a API</h1>
+<p class="lead">O real aparece na lista da Frankfurter e na minha amostra local. Para saber se o cliente tentou buscar a lista pela rede, contei as chamadas a fetch.</p>
 <p class="byline">Maurício Taguchi · <time datetime="2026-12-17">17 de dezembro de 2026</time></p>
 </header>
 <div class="reading">
 <aside class="toc" aria-label="Índice do artigo">
 <strong>Neste artigo</strong>
-<a href="#first-run">Uma moeda</a>
-<a href="#evidence">Verificações</a>
-<a href="#install">Como rodar</a>
-<a href="#offline">Teste local</a>
-<a href="#live">API externa</a>
-<a href="#maintenance">Manutenção</a>
-<a href="#review">Revisão</a>
+<a href="#offline">Contador de chamadas</a>
+<a href="#install">Código e resultado</a>
+<a href="#live">Cotação histórica</a>
 <a hreflang="en" href="reproduce.html#downloads">Materiais em inglês</a>
 </aside>
 <article class="prose">
-<span id="inicio"></span><h2 id="first-run">O problema de usar o real como prova</h2>
-<p>Cadastrei uma moeda no cliente de teste e pedi a lista. Ver o real na tela parecia um bom sinal. Só que o real também faz parte da lista da Frankfurter. Se o cliente tivesse consultado o serviço por engano, como eu perceberia?</p>
-<p>No <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/README.md">SDK não oficial da Frankfurter</a>, começo com uma lista vazia. Depois incluo uma única moeda e conto quantas vezes o programa chama <code>fetch</code>. Você consegue repetir os dois casos sem uma chave de API.</p>
-<span id="evidencia"></span><h2 id="evidence">O que faria o teste falhar?</h2>
-<p>Se aparecer alguma moeda no primeiro caso, já entrou um dado que eu não cadastrei. No segundo, uma lista com 40 moedas passaria num teste que só procurasse BRL. Por isso, confiro o tamanho da lista, o identificador e o código da moeda.</p>
-<span id="instalar"></span><h2 id="install">Comece com uma cópia nova do projeto</h2>
-<p>Usei o Node.js 24. O comando <code>git checkout</code> seleciona a versão que conferi. Você precisa de internet para clonar o projeto e instalar as dependências. O <code>npm test</code> compila o cliente em TypeScript antes de executar os testes. O último comando roda o exemplo local.</p>
-<pre tabindex="0"><code>git clone https://github.com/MauricioTaguchi/frankfurter-sdk.git
-cd frankfurter-sdk
-git checkout 6a3db0d5097e8286acc76dddb12accc46aac55c8
-npm ci --prefix ts
-npm test --prefix ts
-node scripts/quickstart-offline.cjs</code></pre>
-<p>O último comando imprimiu esta linha.</p>
-<pre tabindex="0"><code>PASS: empty mock, seeded BRL record and zero network calls.</code></pre>
-<p>Na execução da suíte, 233 testes passaram e 11 foram pulados. O <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/QUICKSTART.md">guia do projeto</a> também explica como rodar a versão mais recente.</p>
-<h2 id="offline">Começo a contar antes de importar o cliente</h2>
-<p>Separei dois trechos do <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/6a3db0d5097e8286acc76dddb12accc46aac55c8/scripts/quickstart-offline.cjs">script completo</a>. O primeiro substitui <code>fetch</code> antes de carregar o SDK. Mesmo que o cliente capture o erro e recorra aos dados locais, a tentativa fica registrada no contador.</p>
+<span id="inicio"></span><div id="first-run"><p>O exemplo curto do <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/QUICKSTART.md">guia de instalação</a> imprime os dados de uma moeda simulada. Se o código <code>BRL</code> aparecer na tela, sei que consegui ler o registro. Ainda falta saber se o cliente tentou consultar a API.</p>
+<span id="evidencia"></span><p id="evidence">No teste do <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/README.md">SDK não oficial da Frankfurter</a>, começo sem cadastrar nenhuma moeda. A primeira consulta precisa devolver uma lista vazia. Depois preparo outro cliente só com o real. Espero exatamente um registro, com <code>BRL</code> no identificador e no código. Se o cliente trouxesse a lista inteira da API, os dois testes falhariam.</p></div><h2 id="offline">O que acontece se o cliente tentar usar a rede</h2>
+<p>Antes de importar o SDK, substituo <code>globalThis.fetch</code> por uma função que soma uma tentativa ao contador e lança um erro. Se o cliente capturar o erro e responder com dados locais, o contador ainda vai mostrar que houve uma tentativa.</p>
 <pre tabindex="0"><code>let networkCalls = 0;
 globalThis.fetch = async () =&gt; {
   networkCalls += 1;
   throw new Error('The offline quickstart must not call the network.');
 };
 const { FrankfurterSDK } = require('../ts/dist/FrankfurterSDK.js');</code></pre>
-<p>Dentro do teste, comparo as duas listas e confiro o contador.</p>
+<p>No <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/6a3db0d5097e8286acc76dddb12accc46aac55c8/scripts/quickstart-offline.cjs">teste completo</a>, confiro as duas listas antes de ler o contador.</p>
 <pre tabindex="0"><code>const empty = FrankfurterSDK.test({ entity: { currency: {} } });
 assert.deepEqual(await empty.Currency().list(), []);
 const client = FrankfurterSDK.test({
@@ -89,15 +70,23 @@ assert.equal(currencies.length, 1);
 assert.equal(currencies[0].data().id, 'BRL');
 assert.equal(currencies[0].data().code, 'BRL');
 assert.equal(networkCalls, 0);</code></pre>
-<p>A verificação cobre as chamadas a <code>globalThis.fetch</code> nesse processo. Se uma biblioteca abrisse uma conexão diretamente por um socket, por exemplo, o contador não registraria a tentativa. Rodo o script em um processo separado do Node para que a substituição termine junto com o teste.</p>
-<h2 id="live">E a cotação de verdade?</h2>
-<p>Para isso, uso um <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/6a3db0d5097e8286acc76dddb12accc46aac55c8/scripts/smoke-live.cjs">segundo script</a>. Ele consulta o euro em reais em 1º de outubro de 2026. Fixei a data para poder repetir o mesmo pedido quando precisar investigar alguma mudança.</p>
+<p>O zero no fim vale para chamadas a <code>fetch</code> feitas nesse processo. Uma biblioteca que abrisse uma conexão diretamente por um socket escaparia da contagem. Executo o teste em um processo separado do Node para que a substituição termine com ele.</p>
+<span id="instalar"></span><h2 id="install">Como reproduzir o teste com Node.js 24</h2>
+<p>O comando <code>git checkout</code> seleciona a versão que testei. A clonagem e a instalação das dependências precisam de internet. O <code>npm test</code> compila o cliente em TypeScript e executa a suíte. O último comando roda o exemplo local.</p>
+<pre tabindex="0"><code>git clone https://github.com/MauricioTaguchi/frankfurter-sdk.git
+cd frankfurter-sdk
+git checkout 6a3db0d5097e8286acc76dddb12accc46aac55c8
+npm ci --prefix ts
+npm test --prefix ts
+node scripts/quickstart-offline.cjs</code></pre>
+<p>Na suíte, 233 testes passaram. Outros 11 foram ignorados porque dependem de recursos ausentes nessa versão, como limite de tempo para requisições e novas tentativas automáticas. O script local imprimiu a mensagem abaixo.</p>
+<pre tabindex="0"><code>PASS: empty mock, seeded BRL record and zero network calls.</code></pre>
+<h2 id="live">A consulta de euro para real</h2>
+<p>Para conferir uma cotação, uso <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/6a3db0d5097e8286acc76dddb12accc46aac55c8/scripts/smoke-live.cjs">outro script</a>. Ele acessa a API pública e pede a taxa de 1º de outubro de 2026. Escolhi uma data fixa para poder repetir a mesma consulta ao investigar uma diferença.</p>
 <pre tabindex="0"><code>node scripts/smoke-live.cjs</code></pre>
-<p>O programa compara a cotação individual com a da lista, verifica se a taxa é positiva e faz uma consulta com uma moeda de origem inválida. Se a conexão cair durante essa etapa, ainda consigo rodar o teste local.</p>
-<span id="manter"></span><h2 id="maintenance">Como reaproveitar o teste</h2>
-<p>O código do cliente em <code>ts/</code> é gerado. Mantive os dois scripts fora dessa pasta para poder rodá-los de novo depois de gerar outra versão. A <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/pull/1">alteração original</a> e as <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/VERIFICATION.md">notas de verificação</a> registram como o SDK foi construído.</p>
-<span id="revisar"></span><h2 id="review">Qual resultado eu pediria na revisão?</h2>
-<p>Para uma mudança na simulação de dados, eu começaria pelo <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/actions/runs/41717284023">teste local</a>. Se a alteração envolver a URL ou os parâmetros de data, também pediria o <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/actions/runs/41747308382">teste com a API</a>. Os dois links mostram execuções anteriores. Para esta revisão do artigo, repeti o teste local.</p>
+<p>O script compara a cotação individual com o valor que veio na lista, verifica se a taxa é positiva e testa a resposta a uma moeda de origem inválida.</p>
+<span id="manter"></span><p id="maintenance">Como o código do cliente em <code>ts/</code> é gerado, mantive os dois testes em <code>scripts/</code>. Assim posso gerar outra versão e repetir as mesmas consultas. A <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/pull/1">alteração original</a> e as <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/blob/main/VERIFICATION.md">notas do projeto</a> detalham a geração do SDK.</p>
+<span id="revisar"></span><p id="review">Para esta revisão, repeti a verificação local. No GitHub há registros anteriores do <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/actions/runs/41717284023">teste local</a> e da <a href="https://github.com/MauricioTaguchi/frankfurter-sdk/actions/runs/41747308382">consulta à API</a>.</p>
 </article>
 </div>
 </main>

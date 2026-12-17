@@ -188,8 +188,8 @@ def exercise(base: str, evidence: Path) -> dict:
                     page.goto(base, wait_until='networkidle')
                     expect(page.locator('html')).to_have_attribute('lang', 'pt-BR')
                     expect(page.locator('.hero h1')).to_have_text('Análisede dados& BI.')
-                    expect(page.get_by_text('Disponível para projetos freelance remunerados', exact=True)).to_be_in_viewport()
-                    expect(page.get_by_role('link', name='Converse sobre seu projeto', exact=True)).to_be_in_viewport()
+                    expect(page.get_by_text('Projetos freelance 100% remotos', exact=True)).to_be_in_viewport()
+                    expect(page.get_by_role('link', name='Pedir orçamento por e-mail', exact=True)).to_be_in_viewport()
                     expect(page.locator('.technical-writing a')).to_have_attribute('hreflang', 'pt-BR')
                     for selector in ('.technical-writing', '.site-header'):
                         href = page.locator(f'{selector} a[href$="blog/index-pt.html"]').first.get_attribute('href')

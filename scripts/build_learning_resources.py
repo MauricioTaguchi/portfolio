@@ -16,7 +16,7 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'public/blog/exemplos'
 OUT = ROOT / 'public/blog/downloads'
-STAMP = (2026, 11, 3, 0, 0, 0)
+STAMP = (2026, 12, 17, 0, 0, 0)
 
 
 def zip_bytes(files: dict[str, bytes]) -> bytes:
@@ -58,12 +58,14 @@ def presentation() -> bytes:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333333), Inches(7.5)
     props = deck.core_properties
-    props.title = 'Is your CSV ready for analysis?'
+    slides = json.loads((ROOT/'content/slides.json').read_text(encoding='utf-8'))
+    props.title = slides[0]['title'].replace('\n', ' ')
     props.subject = 'Practical CSV validation with Python'
     props.author = props.last_modified_by = 'Maurício Taguchi'
     props.keywords = 'Python, CSV, data quality, reproducible examples'
     props.comments = ''
-    props.created = props.modified = datetime(*STAMP)
+    props.created = datetime(2026, 11, 3)
+    props.modified = datetime(*STAMP)
     ink, blue, gray, paper = '161719', '3148F6', '65666A', 'F5F5F3'
 
     def text(slide, x, y, w, h, value, size=24, color=ink, bold=False, font='Arial'):
@@ -88,7 +90,6 @@ def presentation() -> bytes:
         shape.fill.solid(); shape.fill.fore_color.rgb = RGBColor.from_string('D8D8D4')
         shape.line.fill.background()
 
-    slides = json.loads((ROOT/'content/slides.json').read_text(encoding='utf-8'))
     for number, content in enumerate(slides, 1):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
         slide.background.fill.solid(); slide.background.fill.fore_color.rgb = RGBColor.from_string(paper)
@@ -124,7 +125,7 @@ def presentation() -> bytes:
             text(slide,.65,3.35,12,2.6,'\n'.join(content['body']),21,blue)
         if content.get('footnote'):text(slide,.65,6.28,12,.45,content['footnote'],15,gray)
         line(slide,.65,6.87,12)
-        text(slide,.65,7.02,11,.25,'Maurício Taguchi · synthetic-data examples',11,gray)
+        text(slide,.65,7.02,11,.25,'Maurício Taguchi     /     Synthetic sales data',11,gray)
         text(slide,12.05,6.98,.6,.35,f'{number:02d}',15,blue)
         slide.notes_slide.notes_text_frame.text=content['notes']
     raw=io.BytesIO();deck.save(raw)

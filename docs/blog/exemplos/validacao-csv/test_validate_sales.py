@@ -26,10 +26,24 @@ class ValidationTests(unittest.TestCase):
     def test_leading_zero_ids_stay_distinct(self):
         self.assertTrue(self.report('0001,2026-10-01,1.00\n1,2026-10-01,1.00\n')['valid'])
 
-    def test_duplicate_flags_all_occurrences(self):
+    def test_duplicate_flags_both_three_column_rows(self):
         r = self.report('A,2026-10-01,1\nA,2026-10-01,2\n')
         self.assertEqual([x['record'] for x in r['issues']], [1, 2])
         self.assertEqual(self.codes(r), {'duplicate_id'})
+
+    def test_column_count_precedes_duplicate_check(self):
+        first = '0002,2026-10-02,59.90\n'
+        second = '0002,2026-10-03,80.00'
+        for suffix, expected in [
+            (',extra', [(2, 'column_count')]),
+            ('', [(1, 'duplicate_id'), (2, 'duplicate_id')]),
+        ]:
+            with self.subTest(suffix=suffix):
+                result = self.report(first + second + suffix + '\n')
+                self.assertTrue(result['complete'])
+                self.assertFalse(result['valid'])
+                self.assertEqual(result['records_checked'], 2)
+                self.assertEqual([(item['record'], item['code']) for item in result['issues']], expected)
 
     def test_missing_id(self):
         self.assertIn('required', self.codes(self.report(',2026-10-01,1\n')))

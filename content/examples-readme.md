@@ -1,44 +1,34 @@
-# Reproducible Python learning examples
+# Sales validation and revision history in Python
 
-Author: Maurício Taguchi. All inputs are synthetic. Python 3.11 or later; no third-party packages are needed to run these examples.
+Maurício Taguchi
 
-## Start here
+Extract the ZIP into a new folder and open a terminal there. Keep `csv-validation/`, `revisions/` and `run_examples.py` together. The examples use synthetic data and run on Python 3.11 or later with just the standard library.
 
-Extract the entire ZIP into a new folder. Preserve `csv-validation/`, `revisions/` and `run_examples.py` together. Open a terminal in the extracted root.
+On Windows, run `py -B run_examples.py`. On macOS or Linux, run `python3 -B run_examples.py`.
 
-Windows:
+## What to expect
 
-```powershell
-py -B run_examples.py
-```
+The runner starts 39 CSV tests and eight revision tests. Some systems restrict the creation of links. If that happens, the test log lists any cases it skipped.
 
-macOS / Linux:
+The valid CSV returns 0. The invalid CSV returns 1 because it has five warnings in six records. The runner checks both outcomes, compares the saved JSON with the printed report and verifies that the input files kept their original hashes. The summary ends with `"source_files_unchanged": true`.
+
+In the revision example, a request restores the original contents as revision 3. Someone then edits the file. Repeating the same request returns the receipt for revision 3 and leaves revision 4 active. The example keeps its history in memory.
+
+## Keeping a report
+
+By default, the runner deletes its temporary report on exit. To keep a copy, use a new directory. Replace `python` with your usual Python command if needed.
 
 ```sh
-python3 -B run_examples.py
+mkdir results-01
+python -B run_examples.py --output-dir results-01
 ```
 
-The runner executes 38 CSV tests and eight revision tests, checks expected exit codes and diagnostics, and verifies that the input bytes are unchanged. Filesystem-link tests may be skipped if the operating system does not permit creating links; inspect the actual count.
+Open `results-01/invalid-report.json`. For a second run, choose a different directory. The runner refuses to replace an existing report.
 
-Expected summary: `status: passed`, `valid_fixture_exit: 0`, `invalid_fixture_exit: 1`, `invalid_records: 6`, `diagnostics: 5`, `source_files_unchanged: true`. A temporary report is removed at completion.
+## Further reading
 
-To keep a report:
+- [How a repeated order ID changes the total](https://mauriciotaguchi.com.br/blog/csv-validation.html)
+- [What a retry does to revision history](https://mauriciotaguchi.com.br/blog/data-revisions.html)
+- [Download the CSV exercises](https://mauriciotaguchi.com.br/blog/downloads/learning-plan.md)
 
-```powershell
-mkdir results-session-01
-py -B run_examples.py --output-dir results-session-01
-```
-
-Use a new directory for another run. `invalid-report.json` must not exist. Reports are created exclusively; existing files and links are refused rather than overwritten. This is not crash-safe atomic publication.
-
-## Read, run, explain
-
-Read the README in each example folder. Then open the matching article:
-
-- https://mauriciotaguchi.com.br/blog/csv-validation.html
-- https://mauriciotaguchi.com.br/blog/data-revisions.html
-- Resources: https://mauriciotaguchi.com.br/blog/reproduce.html
-
-The revision model is in-memory teaching code, not DataFlow's backend. The CSV contract is deliberately limited; a successful validation is not proof that a sale occurred. Do not substitute business evidence with invented values to make a test pass.
-
-`SHA256SUMS.txt` lists checksums for the package contents, excluding the checksum file itself. No private correspondence, credentials, recordings or event claims are included.
+The file `SHA256SUMS.txt` contains the SHA-256 digest of every other file in this archive.

@@ -17,8 +17,8 @@ SITE = 'https://mauriciotaguchi.com.br/'
 PDFS = {'en': 'mauricio-taguchi-resume.pdf', 'pt': 'mauricio-taguchi-curriculo-pt.pdf'}
 RECONCILIATION = SITE + 'demos/reconciliation/'
 LABELS = {
-    'en': ['PROFILE', 'TECHNICAL SKILLS', 'PROFESSIONAL EXPERIENCE', 'SELECTED PERSONAL PROJECTS', 'EDUCATION', 'SELECTED TRAINING', 'LANGUAGES'],
-    'pt': ['PERFIL', 'COMPETÊNCIAS TÉCNICAS', 'EXPERIÊNCIA PROFISSIONAL', 'PROJETOS PESSOAIS SELECIONADOS', 'FORMAÇÃO', 'FORMAÇÃO COMPLEMENTAR', 'IDIOMAS'],
+    'en': ['PROFILE', 'TECHNICAL SKILLS', 'PROFESSIONAL EXPERIENCE', 'SELECTED PERSONAL PROJECTS', 'EDUCATION', 'COMPLETED COURSES AND MODULES', 'LANGUAGES'],
+    'pt': ['PERFIL', 'COMPETÊNCIAS TÉCNICAS', 'EXPERIÊNCIA PROFISSIONAL', 'PROJETOS PESSOAIS SELECIONADOS', 'FORMAÇÃO', 'CURSOS E MÓDULOS CONCLUÍDOS', 'IDIOMAS'],
 }
 
 def localized(url, language):
@@ -39,6 +39,9 @@ def project_links(project, language):
     if project['demo'].endswith('/income/'):
         # Open the revised series at the same quarter used in the archived study.
         demo += '&quarter=202601'
+    elif project['demo'].endswith('/dataflow/'):
+        # Start with the sample used in the project description.
+        demo += '&case=sales-replay'
     yield project.get('case_label', labels['case']), localized(project['url'], language)
     yield project.get('demo_label', labels['demo']), demo
     yield labels['code'], project['repo']
@@ -53,11 +56,13 @@ def build_resumes(root: Path, page: Callable) -> None:
         source = 'resume.json' if language == 'en' else 'resume-pt.json'
         r = json.loads((root / 'content/hiring' / source).read_text(encoding='utf-8'))
         labels = LABELS[language]
-        body = ParagraphStyle('body', fontName='Helvetica', fontSize=10, leading=13.0,
+        body = ParagraphStyle('body', fontName='Helvetica', fontSize=10, leading=13.2,
                               textColor=colors.HexColor('#212735'), spaceAfter=2.8)
         small = ParagraphStyle('small', parent=body, fontSize=9.2, leading=12, spaceAfter=2.5)
+        bullet = ParagraphStyle('bullet', parent=body, leftIndent=10, firstLineIndent=-10)
+        entry = ParagraphStyle('entry', parent=body, spaceBefore=6)
         heading = ParagraphStyle('heading', parent=body, fontName='Helvetica-Bold', fontSize=10,
-                                 leading=12, spaceBefore=8, spaceAfter=4, textColor=colors.HexColor('#233de5'))
+                                 leading=12, spaceBefore=10, spaceAfter=4, textColor=colors.HexColor('#233de5'))
         name = ParagraphStyle('name', parent=body, fontName='Helvetica-Bold', fontSize=20,
                               leading=24, spaceAfter=2.3)
         escape = html.escape
@@ -72,28 +77,28 @@ def build_resumes(root: Path, page: Callable) -> None:
         story += [para(labels[0], heading), para(escape(r['summary']))]
         story.append(para(labels[1], heading))
         for label, text in r['skills']:
-            story.append(para('<b>' + escape(label) + ':</b> ' + escape(text)))
+            story.append(para('<b>' + escape(label) + '</b> · ' + escape(text)))
         story.append(para(labels[2], heading))
         for ex in r['experience']:
-            story.append(para('<b>' + escape(ex['role']) + '</b> | ' + escape(ex['organization'])))
+            story.append(para('<b>' + escape(ex['role']) + '</b> | ' + escape(ex['organization']), entry))
             story.append(para(escape(ex['dates']), small))
             for text in ex['bullets']:
-                story.append(para('• ' + escape(text)))
+                story.append(para('•&#160;&#160;' + escape(text), bullet))
             if example := ex.get('example'):
                 story.append(para(link(example, localized(RECONCILIATION, language)), small))
         story.append(para(labels[3], heading))
         for project in r['projects']:
             story.append(KeepTogether([
-                para('<b>' + escape(project['name']) + '</b>'),
+                para('<b>' + escape(project['name']) + '</b>', entry),
                 para(escape(project['text'])),
                 para(' · '.join(link(label, url) for label, url in project_links(project, language)), small),
             ]))
         com = r['communication']
-        story.append(para('<b>' + link(com['label'], com['url']) + ':</b> ' + escape(com['text']), small))
+        story.append(para('<b>' + link(com['label'], com['url']) + '</b> · ' + escape(com['text']), small))
         story += [para(labels[4], heading), para(escape(r['education']))]
         story.append(para(labels[5], heading))
         for item in r['training']:
-            story.append(para('• ' + escape(item), small))
+            story.append(para('•&#160;&#160;' + escape(item), small))
         story += [para(labels[6], heading), para(escape(r['languages']))]
         doc = SimpleDocTemplate(str(out / filename), pagesize=A4, leftMargin=42, rightMargin=42,
                                 topMargin=30, bottomMargin=31, title=('Maurício Taguchi - Data Analyst Résumé' if language == 'en' else 'Maurício Taguchi - Currículo de Analista de Dados'),
@@ -121,8 +126,7 @@ HTML_LABELS = {
         'pdf_pt': 'Portuguese resume (PDF)', 'email': 'Email me',
         'skills': 'Technical skills', 'experience': 'Professional experience',
         'projects': 'Selected personal projects', 'code': 'Source code', 'case': 'Case study', 'demo': 'Interactive demo',
-        'education': 'Education', 'training': 'Selected training', 'languages': 'Languages',
-        'note': 'Listed as completed courses and modules, not as a Microsoft professional certification.',
+        'education': 'Education', 'training': 'Completed courses and modules', 'languages': 'Languages',
     },
     'pt': {
         'title': 'Currículo', 'description': 'Experiência em análise de dados, formação, projetos e currículo para baixar em inglês ou português.',
@@ -131,8 +135,7 @@ HTML_LABELS = {
         'pdf_pt': 'Baixar currículo em português (PDF)', 'email': 'Enviar e-mail',
         'skills': 'Competências técnicas', 'experience': 'Experiência profissional',
         'projects': 'Projetos pessoais selecionados', 'code': 'Código-fonte', 'case': 'Estudo de caso', 'demo': 'Demonstração interativa',
-        'education': 'Formação', 'training': 'Formação complementar', 'languages': 'Idiomas',
-        'note': 'Os cursos e módulos listados foram concluídos. A certificação profissional da Microsoft é uma qualificação distinta.',
+        'education': 'Formação', 'training': 'Cursos e módulos concluídos', 'languages': 'Idiomas',
     },
     'ja': {
         'title': '履歴書', 'description': 'データ分析の職歴、スキル、学歴、個人プロジェクトを紹介します。英語版とポルトガル語版の履歴書をPDFでダウンロードできます。',
@@ -141,8 +144,7 @@ HTML_LABELS = {
         'pdf_pt': 'ポルトガル語版をダウンロード（PDF）', 'email': 'メールで連絡する',
         'skills': '技術スキル', 'experience': '職歴', 'projects': '主な個人プロジェクト',
         'code': 'GitHubでソースコードを見る', 'case': '事例を読む', 'demo': 'デモを操作する',
-        'education': '学歴', 'training': '主な研修', 'languages': '言語',
-        'note': '上記は修了した講座とモジュールです。Microsoftのプロフェッショナル認定資格とは区別しています。',
+        'education': '学歴', 'training': '修了した講座とモジュール', 'languages': '言語',
     },
 }
 
@@ -180,10 +182,11 @@ def resume_body(resume: dict, language: str) -> str:
         style = 'button secondary' if index else 'button'
         tag = 'pt-BR' if lang == 'pt' else lang
         downloads.append(f'<a class="{style}" href="{PDFS[lang]}" hreflang="{tag}" download>{labels["pdf_" + lang]}</a>')
+    headline = escape(resume["headline"]).replace('Power BI', 'Power&nbsp;BI')
     parts = [
         f'<nav class="resume-languages" aria-label="{labels["switch"]}">' + ' · '.join(choices) + '</nav>',
         f'<div class="eyebrow">{escape(labels["eyebrow"])}</div>',
-        f'<h1>{escape(resume["name"])}</h1><p class="lead">{escape(resume["headline"])}</p>',
+        f'<h1>{escape(resume["name"])}</h1><p class="lead" style="text-wrap:balance">{headline}</p>',
         f'<p>{escape(resume["location"])}</p><p class="small">{labels["downloads"]}</p>',
         '<div class="actions">',
         *downloads,
@@ -191,7 +194,7 @@ def resume_body(resume: dict, language: str) -> str:
         f'<p>{escape(resume["summary"])}</p>', heading('skills'),
     ]
     for label, value in resume['skills']:
-        parts.append(f'<p><strong>{escape(label)}:</strong> {escape(value)}</p>')
+        parts.append(f'<p><strong>{escape(label)}</strong> · {escape(value)}</p>')
     parts.append(heading('experience'))
     for job in resume['experience']:
         parts.extend([f'<h3>{escape(job["role"])} | {escape(job["organization"])}</h3>',
@@ -205,9 +208,9 @@ def resume_body(resume: dict, language: str) -> str:
         links = [link(url, label) for label, url in project_links(project, language)]
         parts.append('<p>' + ' · '.join(links) + '</p>')
     writing = resume['communication']
-    parts.extend(['<p><strong>' + link(writing['url'], writing['label']) + ':</strong> ' + escape(writing['text']) + '</p>',
+    parts.extend(['<p><strong>' + link(writing['url'], writing['label']) + '</strong> · ' + escape(writing['text']) + '</p>',
                   heading('education'), '<p>' + escape(resume['education']) + '</p>',
-                  heading('training'), items(resume['training']), '<p class="small">' + labels['note'] + '</p>',
+                  heading('training'), items(resume['training']),
                   heading('languages'), '<p>' + escape(resume['languages']) + '</p>'])
     return ''.join(parts)
 
