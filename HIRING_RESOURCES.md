@@ -1,19 +1,22 @@
 # Hiring resources
 
-The homepage links in `src/portfolio.tsx` open project examples and résumé downloads. Edit `content/hiring/resume.json`, `resume-pt.json` and `resume-ja.json` together. Each version of the résumé page lists both PDFs, with Portuguese first on the Portuguese page.
+Edit the case links in [projects.tsx](src/projects.tsx) and the résumé downloads in [portfolio.tsx](src/portfolio.tsx). Update `content/hiring/resume.json`, `resume-pt.json` and `resume-ja.json` together. Each version of the résumé page lists both PDFs, with Portuguese first on the Portuguese page.
 
 ## Rebuild the pages, PDFs and income lab
 
 ```sh
-python -m pip install reportlab==4.4.9
+pnpm install --frozen-lockfile
+python -m pip install reportlab==4.4.9 playwright==1.57.0
+python -m playwright install chromium
 python -B scripts/build_power_bi_source.py
 python -B scripts/build_hiring_resources.py
 pnpm build
 python -B -m unittest discover -s tests -v
-python -B scripts/check_hiring_browser.py --evidence-dir /tmp/hiring-evidence
+python -B -m unittest discover -s content/hiring/income-lab -v
+python -B scripts/check_hiring_browser.py --evidence-dir ../hiring-evidence
 ```
 
-The standalone income lab has 12 additional tests, run from content/hiring/income-lab with `python -B -m unittest -v`. It uses a pinned historical CSV, not a live feed. Do not substitute refreshed values while retaining the old source date or checksum. Refresh the original income pipeline, review its metadata, and replace the snapshot intentionally.
+The standalone income lab uses a pinned historical CSV. Do not substitute refreshed values while retaining the old source date or checksum. Refresh the original income pipeline, review its metadata, and replace the snapshot intentionally.
 
 The [Power BI validation record](content/hiring/income-lab/power-bi/README.md) covers the reviewed desktop report and snapshot. A source or data change requires a new Desktop refresh, DAX run and visual review before replacing the saved PBIX and its evidence. The Python generator rebuilds the editable source only.
 
