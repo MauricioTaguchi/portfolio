@@ -8,6 +8,13 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://mauriciotaguchi.com.br/blog/'
+EDITIONS = ('index', 'csv-validation', 'data-revisions', 'sdk-evaluation')
+PT_PAGES = {f'{stem}-pt.html' for stem in EDITIONS}
+PORTFOLIO = {'en': '../', 'pt-BR': '../?lang=pt'}
+
+
+def expected_language(path: Path) -> str:
+    return 'pt-BR' if path.name in PT_PAGES else 'en'
 
 
 def require(condition: bool, message: str) -> None:
@@ -23,6 +30,8 @@ class Page(HTMLParser):
         self.headings = 0
         self.language = None
         self.canonical: list[str] = []
+        self.alternates: list[tuple[str, str]] = []
+        self.switches: list[tuple[str, str]] = []
         self.title = ''
         self.description = ''
         self._in_title = False
@@ -52,6 +61,10 @@ class Page(HTMLParser):
             self.description = attrs.get('content', '')
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonical.append(attrs.get('href', ''))
+        if tag == 'link' and attrs.get('rel') == 'alternate' and 'hreflang' in attrs:
+            self.alternates.append((attrs['hreflang'], attrs.get('href', '')))
+        if tag == 'a' and 'lang-link' in attrs.get('class', '').split():
+            self.switches.append((attrs.get('hreflang', ''), attrs.get('href', '')))
         for key in ('href', 'src'):
             if key in attrs:
                 self.links.append(attrs[key])
@@ -69,6 +82,21 @@ def inventory(directory: Path) -> set[Path]:
     return {p.relative_to(directory) for p in directory.rglob('*') if p.is_file()}
 
 
+def check_editions(pages: dict[Path, Page]) -> None:
+    for stem in EDITIONS:
+        en, pt = Path(f'{stem}.html'), Path(f'{stem}-pt.html')
+        require(en in pages and pt in pages, f'Missing language edition: {stem}')
+        require(pages[en].ids == pages[pt].ids, f'Anchor IDs differ across editions: {stem}')
+        require(pages[en].title.strip() != pages[pt].title.strip(), f'Untranslated title: {pt}')
+        alternates = [('en', BASE + en.name), ('pt-BR', BASE + pt.name)]
+        for path, other in ((en, pt), (pt, en)):
+            page = pages[path]
+            require(page.redirect is None, f'Language edition cannot redirect: {path}')
+            require(sorted(page.alternates) == alternates, f'Invalid alternate URLs: {path}')
+            require(page.switches == [(expected_language(other), other.name)], f'Invalid language switch: {path}')
+            require(PORTFOLIO[page.language] in page.links, f'Missing portfolio link: {path}')
+
+
 def check(source: Path, published: Path) -> dict:
     source = source.resolve()
     paths = inventory(source)
@@ -84,7 +112,7 @@ def check(source: Path, published: Path) -> dict:
     canonicals = set()
     for path, page in pages.items():
         require(page.headings == 1, f'Expected one h1: {path}')
-        require(page.language == 'en', f'Missing/unsupported language: {path}')
+        require(page.language == expected_language(path), f'Missing/unsupported language: {path}')
         require(bool(page.title.strip()) and bool(page.description.strip()), f'Missing metadata: {path}')
         expected = BASE + path.as_posix()
         if page.redirect:
@@ -98,7 +126,7 @@ def check(source: Path, published: Path) -> dict:
         require(page.canonical == [expected], f'Invalid canonical URL: {path}')
         for href in page.links:
             parsed = urlsplit(href)
-            if parsed.scheme or parsed.netloc or href == '../':
+            if parsed.scheme or parsed.netloc or href == PORTFOLIO[page.language]:
                 continue
             if parsed.path in {'/theme.js', '/theme.css', '/favicon.svg'}:
                 shared = Path(parsed.path.lstrip('/'))
@@ -120,6 +148,7 @@ def check(source: Path, published: Path) -> dict:
                 require(relative in pages, f'Fragment points to a non-HTML file: {href}')
                 require(unquote(parsed.fragment) in pages[relative].ids, f'Missing anchor: {path} -> {href}')
             links += 1
+    check_editions(pages)
     sitemap = ET.parse(source/'sitemap.xml').getroot()
     urls = [element.text for element in sitemap.findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     require(len(urls) == len(set(urls)), 'Duplicate sitemap URL')

@@ -1,6 +1,6 @@
 # Maurício Taguchi — Portfolio
 
-Personal portfolio and technical blog covering data analytics, automation, engineering and development. All public editorial content and learning resources are in English.
+Personal portfolio and technical blog covering data analytics, automation, engineering and development. The portfolio, résumé and case studies support English, Brazilian Portuguese and Japanese. The technical articles are available in English and Brazilian Portuguese.
 
 ## Development
 
@@ -25,7 +25,7 @@ The static site is generated into `docs/`. GitHub Pages publishes `main` and `/d
 
 ## Reading and learning
 
-The desktop and mobile menus link directly to the blog. The Reproduce page provides the complete examples ZIP, an editable slide deck and a study guide. Legacy article addresses remain available as English redirects; canonical addresses use English names. No talks, audience or sustained publication history are implied by these resources.
+The desktop and mobile menus link directly to the blog. The Reproduce page provides the complete examples ZIP, an editable slide deck and a study guide. Legacy article addresses redirect to the English originals. Each article links to its translation. Adding `?lang=pt` to an English article URL opens the Portuguese edition and keeps the section anchor. No talks, audience or sustained publication history are implied by these resources.
 
 See `BLOG_MAINTENANCE.md` for verification and maintenance. The contact form prepares a message locally and offers clipboard copying and a LinkedIn link; it does not send email or store form data on a server. Project screenshots use demonstration data.
 

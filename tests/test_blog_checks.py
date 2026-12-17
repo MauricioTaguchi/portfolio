@@ -16,21 +16,67 @@ class BlogCheckTests(unittest.TestCase):
         self.source = Path(temp.name)/'public'
         self.published = Path(temp.name)/'docs'
         self.source.mkdir()
-        self.html = '<html lang="en"><head><title>Test</title><meta name="description" content="Test"><link rel="canonical" href="https://mauriciotaguchi.com.br/blog/index.html"></head><body><h1 id="start">Test</h1><a href="#start">Start</a></body></html>'
-        (self.source/'index.html').write_text(self.html)
-        (self.source/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mauriciotaguchi.com.br/blog/index.html</loc></url></urlset>')
+        urls = []
+        for stem in checks.EDITIONS:
+            en, pt = f'{stem}.html', f'{stem}-pt.html'
+            for lang, filename, other, switch, home in [
+                ('en', en, 'pt-BR', pt, '../'), ('pt-BR', pt, 'en', en, '../?lang=pt')
+            ]:
+                url = checks.BASE + filename
+                urls.append(f'<url><loc>{url}</loc></url>')
+                html = (f'<html lang="{lang}"><head><title>Test {lang}</title>'
+                        '<meta name="description" content="Test">'
+                        f'<link rel="canonical" href="{url}">'
+                        f'<link rel="alternate" hreflang="en" href="{checks.BASE}{en}">'
+                        f'<link rel="alternate" hreflang="pt-BR" href="{checks.BASE}{pt}">'
+                        '</head><body><h1 id="start">Test</h1><a href="#start">Start</a>'
+                        f'<a class="lang-link" hreflang="{other}" href="{switch}">Switch</a>'
+                        f'<a href="{home}">Portfolio</a></body></html>')
+                (self.source/filename).write_text(html)
+        sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
+        (self.source/'sitemap.xml').write_text(sitemap)
         self.mirror()
 
     def mirror(self):
         shutil.copytree(self.source, self.published, dirs_exist_ok=True)
 
-    def change(self, old, new):
-        path = self.source/'index.html'
+    def change(self, old, new, filename='index.html'):
+        path = self.source/filename
         path.write_text(path.read_text().replace(old, new))
         self.mirror()
 
     def test_valid_site(self):
-        self.assertEqual(checks.check(self.source, self.published)['pages'], 1)
+        self.assertEqual(checks.check(self.source, self.published)['pages'], 8)
+
+    def test_portuguese_language_required(self):
+        self.change('<html lang="pt-BR">', '<html lang="en">', 'index-pt.html')
+        with self.assertRaisesRegex(ValueError, 'language'):
+            checks.check(self.source, self.published)
+
+    def test_portuguese_title_required(self):
+        self.change('<title>Test pt-BR', '<title>Test en', 'index-pt.html')
+        with self.assertRaisesRegex(ValueError, 'Untranslated title'):
+            checks.check(self.source, self.published)
+
+    def test_portuguese_portfolio_link_requires_language(self):
+        self.change('../?lang=pt', '../', 'index-pt.html')
+        with self.assertRaisesRegex(ValueError, 'Unexpected local target|Missing portfolio link'):
+            checks.check(self.source, self.published)
+
+    def test_language_switch_must_reach_same_article(self):
+        self.change('href="index-pt.html"', 'href="csv-validation-pt.html"')
+        with self.assertRaisesRegex(ValueError, 'Invalid language switch'):
+            checks.check(self.source, self.published)
+
+    def test_alternate_url_must_match_translation(self):
+        self.change('blog/index-pt.html', 'blog/sdk-evaluation-pt.html')
+        with self.assertRaisesRegex(ValueError, 'Invalid alternate'):
+            checks.check(self.source, self.published)
+
+    def test_article_anchors_must_match(self):
+        self.change('</body>', '<p id="extra">Section</p></body>', 'data-revisions-pt.html')
+        with self.assertRaisesRegex(ValueError, 'Anchor IDs differ'):
+            checks.check(self.source, self.published)
 
     def test_changed_mirror_fails(self):
         (self.published/'index.html').write_text('different')
@@ -87,7 +133,7 @@ class EnglishRoutingTests(unittest.TestCase):
     def test_valid_legacy_route(self):
         self.add_alias()
         result = checks.check(self.source,self.published)
-        self.assertEqual(result['canonical_pages'],1)
+        self.assertEqual(result['canonical_pages'],8)
         self.assertEqual(result['legacy_redirects'],1)
 
     def test_unknown_redirect_rejected(self):

@@ -5,3 +5,23 @@
 .top nav{flex-wrap:wrap}.downloads{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center}.downloads strong{flex-basis:100%}.downloads a{overflow-wrap:anywhere}.downloads .button{margin:0}.prose table{max-width:100%;overflow:auto;display:block}.prose th,.prose td{min-width:100px}@media(max-width:540px){.top{align-items:flex-start;padding-block:20px}.top nav{gap:10px 14px;justify-content:flex-end}.top nav a{font-size:13px}.downloads .button{width:100%;white-space:normal}.article-head h1{overflow-wrap:anywhere}}
 
 .prose{min-width:0;overflow-wrap:anywhere}.prose code{overflow-wrap:anywhere}.prose pre code{overflow-wrap:normal}.article-head h1 span{color:var(--blue,#3148f6)}
+
+/* Article editions */
+.prose > span[id] { display: block; }
+.prose > span[id]:first-child + h2 { margin-top: 0; }
+.prose > .table-wrap table { display: table; }
+.table-wrap:focus-visible, .prose pre:focus-visible { outline-offset: 2px; }
+.article-row h2, .hero h1, .article-head h1 { text-wrap: balance; overflow-wrap: anywhere; }
+.article-head .lead { max-width: 720px; }
+.article-meta time { font-variant-numeric: tabular-nums; }
+.top .lang-link { font-weight: 600; text-decoration: none; }
+.top .lang-link:hover, .toc a:hover { text-decoration: underline; }
+@media (max-width: 540px) {
+  .article-head h1 { font-size: clamp(30px, 8.8vw, 38px); }
+  .top nav { max-width: 210px; }
+  .top nav a { padding-block: 4px; }
+  .table-wrap th, .table-wrap td { min-width: auto; padding: 10px 8px; font-size: 14px; }
+  .table-wrap code { overflow-wrap: normal; }
+  .prose pre { padding: 14px; }
+  .shell footer { padding-bottom: 96px; }
+}

@@ -8,9 +8,9 @@ import os
 from pathlib import Path
 import tempfile
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
-from check_blog import Page, require
+from check_blog import EDITIONS, Page, expected_language, require
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +18,33 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_routing(page, base: str) -> None:
+    for suffix, language in [('', 'en'), ('-pt', 'pt-BR')]:
+        page.goto(f'{base}index{suffix}.html')
+        article = f'csv-validation{suffix}.html'
+        page.locator(f'h2 a[href="{article}"]').click()
+        expect(page).to_have_url(base + article)
+        expect(page.locator('html')).to_have_attribute('lang', language)
+    for source in ['', *(stem + '.html' for stem in EDITIONS)]:
+        stem = Path(source).stem if source else 'index'
+        fragment = 'problem' if stem == 'csv-validation' else 'content'
+        page.goto(f'{base}{source}?lang=pt&ref=blog#{fragment}', wait_until='commit')
+        for step, (suffix, language) in enumerate([('-pt', 'pt-BR'), ('', 'en'), ('-pt', 'pt-BR')]):
+            if step:
+                page.locator('a.lang-link').click()
+            target = f'{base}{stem}{suffix}.html'
+            expect(page.locator('html')).to_have_attribute('lang', language)
+            require(page.url.split('?')[0] == target, f'Incorrect edition for {source}: {page.url}')
+            url = urlsplit(page.url)
+            params = parse_qs(url.query, keep_blank_values=True)
+            require(params.get('ref') == ['blog'], f'Query lost: {page.url}')
+            require(not step or 'lang' not in params, f'Stale language parameter: {page.url}')
+            require(url.fragment == fragment, f'Anchor lost: {page.url}')
+            expect(page.locator(f'#{fragment}')).to_have_count(1)
+            if language == 'pt-BR':
+                expect(page.locator('nav a[href="../?lang=pt"]')).to_be_visible()
 
 
 def exercise(base: str, screenshots: Path | None) -> dict:
@@ -44,7 +71,7 @@ def exercise(base: str, screenshots: Path | None) -> dict:
                 response = page.goto(base+local.name, wait_until='networkidle', timeout=30000)
                 require(response is not None and response.status == 200, f'HTTP failure: {local.name}')
                 require(page.title() == expected.title, f'Wrong title: {local.name}')
-                require(page.locator('html').get_attribute('lang') == 'en', 'Non-English page')
+                expect(page.locator('html')).to_have_attribute('lang', expected_language(local))
                 require(page.locator('h1').count() == 1, f'Missing main heading: {local.name}')
                 require(len(page.locator('main').inner_text()) > 100, f'Blank content: {local.name}')
                 require(page.locator('vite-error-overlay').count() == 0, 'Framework error overlay')
@@ -53,10 +80,7 @@ def exercise(base: str, screenshots: Path | None) -> dict:
                 if screenshots:
                     page.screenshot(path=str(screenshots/f'{width}-{local.stem}.png'), full_page=True)
                 states += 1
-            page.goto(base+'index.html')
-            page.locator('h2 a[href="csv-validation.html"]').click()
-            require(urlsplit(page.url).path.endswith('/csv-validation.html'), 'Article navigation failed')
-            require(page.locator('html').get_attribute('lang') == 'en', 'English article missing')
+            check_routing(page, base)
             for alias in aliases:
                 target = Page(alias.read_text(encoding='utf-8')).redirect
                 page.goto(base+alias.name)
@@ -89,7 +113,8 @@ def exercise(base: str, screenshots: Path | None) -> dict:
         browser.close()
     return {'status': 'passed', 'base_url': base, 'page_viewports': states,
             'browser_downloads': downloads, 'viewports': ['1440x1000', '390x844'],
-            'flows': ['index-to-article', 'English content', 'legacy redirects', 'contents anchor', 'practice answer', 'ZIP, slides and guide download bytes']}
+            'flows': ['index-to-article', 'English and Portuguese content', 'language routing with query and fragment',
+                      'legacy redirects', 'contents anchor', 'practice answer', 'ZIP, slides and guide download bytes']}
 
 
 def main() -> int:

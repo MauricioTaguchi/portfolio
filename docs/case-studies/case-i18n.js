@@ -88,11 +88,15 @@
     if (menu.contains(link) || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) continue;
     const target = new URL(link.href);
     if (target.origin !== location.origin) continue;
+    if (language === 'pt' && (target.pathname === '/blog/' || target.pathname === '/blog/data-revisions.html')) {
+      link.setAttribute('href', target.pathname === '/blog/' ? '/blog/index-pt.html' : '/blog/data-revisions-pt.html');
+      continue;
+    }
     if (link.hreflang) {
       if (supported(link.hreflang) === language) link.hidden = true;
       continue;
     }
-    if (!/^\/(?:$|case-studies\/(?:$|index\.html$|brazil-income\.html$|dataflow\.html$|marketpulse\.html$|brazil-retail\.html$|varejo-brasil\.html$)|resume\/$|demos\/(?:income|marketpulse|dataflow)\/$)/.test(target.pathname)) continue;
+    if (!/^\/(?:$|case-studies\/(?:$|index\.html$|brazil-income\.html$|dataflow\.html$|marketpulse\.html$|brazil-retail\.html$|varejo-brasil\.html$)|resume\/$|demos\/(?:income|marketpulse|dataflow|reconciliation)\/$)/.test(target.pathname)) continue;
     if (target.pathname === '/case-studies/brazil-retail.html' && language === 'pt') target.pathname = '/case-studies/varejo-brasil.html';
     if (retail && !requested && target.pathname === '/demos/dataflow/') continue;
     if (language === 'en' && !requested) continue;

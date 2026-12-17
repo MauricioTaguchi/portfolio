@@ -190,6 +190,10 @@ def exercise(base: str, evidence: Path) -> dict:
                     expect(page.locator('.hero h1')).to_have_text('Análisede dados& BI.')
                     expect(page.get_by_text('Disponível para projetos freelance remunerados', exact=True)).to_be_in_viewport()
                     expect(page.get_by_role('link', name='Converse sobre seu projeto', exact=True)).to_be_in_viewport()
+                    expect(page.locator('.technical-writing a')).to_have_attribute('hreflang', 'pt-BR')
+                    for selector in ('.technical-writing', '.site-header'):
+                        href = page.locator(f'{selector} a[href$="blog/index-pt.html"]').first.get_attribute('href')
+                        require(href and href.endswith('blog/index-pt.html'), 'Portuguese blog link missing')
                     require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Portuguese horizontal overflow')
                     page.screenshot(path=str(evidence / f'{width}-home-pt.png'))
                     page.reload(wait_until='networkidle')

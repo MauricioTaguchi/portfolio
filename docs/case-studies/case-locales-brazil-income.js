@@ -13,7 +13,6 @@ window.caseLocales = {
     "pt": {
       "CASE STUDY 01 / PYTHON · SQL · BI": "ESTUDO DE CASO 01 / PYTHON · SQL · BI",
       "Income across Brazil.Compare earnings across states and quarters.": "Renda no Brasil.<br><span>Compare os rendimentos por estado e trimestre.</span>",
-      "Explore Brazil’s 26 states and the Federal District: 27 federal units. The dashboard’s simple average is not the official national estimate.": "Explore os 26 estados e o Distrito Federal. O painel calcula a média simples das 27 unidades da federação. A estimativa nacional oficial usa outra ponderação.",
       "Open interactive dashboard": "Abrir o painel interativo",
       "Download SQL lab": "Baixar o laboratório SQL",
       "View source code": "Ver código-fonte",
@@ -22,9 +21,7 @@ window.caseLocales = {
       "federal units per quarter": "unidades da federação por trimestre",
       "quarters in this snapshot": "trimestres neste recorte",
       "The question": "A pergunta",
-      "How do average real monthly earnings vary across Brazil’s federal units? How did earnings change compared with the same quarter a year earlier? The intended reader is an analyst comparing places and periods, not estimating an individual’s salary.": "Como varia o rendimento médio mensal real entre as unidades da federação? Quanto mudou em relação ao mesmo trimestre do ano anterior? A análise compara regiões e períodos. Para estimar o salário de uma pessoa, seriam necessários outros dados.",
       "My contribution": "Minha contribuição",
-      "This personal project combines extraction from IBGE SIDRA, a normalized dataset, coverage checks, a dashboard and an executive summary. This case study adds explicit SQL questions and a browser-based view so the analytical choices can be inspected before running the project.": "Extraí dados do SIDRA/IBGE, normalizei a base, verifiquei a cobertura e produzi um painel e um resumo executivo. As consultas SQL e a versão para navegador permitem examinar como os indicadores foram construídos.",
       "Data and analytical decisions": "Dados e decisões analíticas",
       "The source is SIDRA table 6472, variable 5933. The grain is one federal unit per quarter. The committed extract is dated 15 August 2026 and spans Q2 2021–Q1 2026. This is a fixed historical snapshot, not a live feed or a claim to the latest available release.": "Usei a tabela 6472 do SIDRA, variável 5933. Cada linha representa uma unidade da federação em um trimestre. A extração de <strong>15 de agosto de 2026</strong> cobre do 2º trimestre de 2021 ao 1º de 2026. Trata-se de um recorte histórico fixo.",
       "State values must not be summed. The dashboard’s multi-state value is an unweighted mean of the selected federal units; it is not the official population-weighted national estimate. Year-over-year comparisons join the same quarter in the prior year rather than assuming four preceding rows always exist.": "Somar médias estaduais distorceria o indicador. Ao selecionar várias UFs, o painel calcula a <strong>média simples das UFs selecionadas</strong>. A estimativa nacional oficial pondera a população. A comparação anual une cada registro ao mesmo trimestre do ano anterior, mesmo quando há lacunas na série.",
@@ -47,12 +44,18 @@ window.caseLocales = {
       "No population weights, confidence intervals or causal model are supplied in this snapshot. Regional means describe their member states equally. Revisions to the underlying statistical series may change historical values. The data does not establish a company’s hiring outcomes or individual earnings.": "O recorte não inclui pesos populacionais, intervalos de confiança ou um modelo causal. Cada UF recebe o mesmo peso na média regional. Revisões na série estatística podem alterar valores históricos. Resultados de contratação de empresas e rendimentos individuais ficam fora do alcance desta base.",
       "Source and reproducibility": "Fontes e reprodução",
       "Pinned source repository · Original executive summary · Exact CSV snapshot": "<a>Repositório na versão usada</a> · <a>Resumo executivo original</a> · <a>Baixar a base CSV da análise</a>",
-      "Source commit: 5810d34116d0e8da9ab10005c561359e73a8560a. Snapshot SHA-256: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a.": "Commit de origem: 5810d34116d0e8da9ab10005c561359e73a8560a. SHA-256 da base: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a."
+      "Source commit: 5810d34116d0e8da9ab10005c561359e73a8560a. Snapshot SHA-256: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a.": "Commit de origem: 5810d34116d0e8da9ab10005c561359e73a8560a. SHA-256 da base: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a.",
+      "I used the IBGE data I downloaded on 15 August 2026 for this study, the SQL lab and the Power BI report. The series covers all 26 states and the Federal District through Q1 2026.": "Neste estudo, no laboratório SQL e no relatório do Power BI, usei os dados do IBGE que baixei em 15 de agosto de 2026. A série cobre os 26 estados e o Distrito Federal até o 1º trimestre de 2026.",
+      "How much did average real monthly earnings change in each federal unit compared with the same quarter a year earlier?": "Quanto mudou o rendimento médio mensal real em cada UF em relação ao mesmo trimestre do ano anterior?",
+      "I downloaded the quarterly figures from IBGE and checked that each period had exactly one record for each of the 27 federal units. I then compared the SQL results with the measures in Power BI.": "Baixei a série trimestral do IBGE e conferi se havia exatamente um registro por UF em cada período. Depois comparei os resultados das consultas SQL com as medidas do Power BI.",
+      "The dashboard below uses the August data. View Q1 2026 in the revised December series to check which figures changed.": "O painel abaixo usa a base de agosto. Para conferir o que mudou, <a>veja o mesmo trimestre na série revisada em dezembro</a>.",
+      "Why did the figure change for the same quarter?": "Por que a diferença mudou para o mesmo trimestre?",
+      "For Q1 2026, the August download puts the gap at BRL 4,480. In the IBGE data I downloaded on 15 December 2026, the gap for that same quarter is BRL 4,564. I use one release at a time when calculating annual changes.": "No 1º trimestre de 2026, a diferença entre o Distrito Federal e o Maranhão era de <strong>R$ 4.480</strong> na base de agosto. Nos dados que baixei do IBGE em 15 de dezembro de 2026, a diferença para o mesmo trimestre passou a <strong>R$ 4.564</strong>. Para calcular a variação anual, uso os dois trimestres da mesma extração.",
+      "Compare the two IBGE downloads": "<a>Conferir os valores das duas extrações do IBGE</a>"
     },
     "ja": {
       "CASE STUDY 01 / PYTHON · SQL · BI": "事例 01 / PYTHON · SQL · BI",
       "Income across Brazil.Compare earnings across states and quarters.": "ブラジルの所得<br><span>州・連邦区別に四半期ごとの所得を比較</span>",
-      "Explore Brazil’s 26 states and the Federal District: 27 federal units. The dashboard’s simple average is not the official national estimate.": "ブラジルの26州と連邦区を対象としたダッシュボードです。27地域の単純平均を表示します。公式の全国推計では人口に応じた重み付けを行います。",
       "Open interactive dashboard": "ダッシュボードを開く",
       "Download SQL lab": "SQL演習ファイルをダウンロード",
       "View source code": "ソースコードを見る",
@@ -61,9 +64,7 @@ window.caseLocales = {
       "federal units per quarter": "各四半期の対象地域数",
       "quarters in this snapshot": "対象四半期数",
       "The question": "分析の問い",
-      "How do average real monthly earnings vary across Brazil’s federal units? How did earnings change compared with the same quarter a year earlier? The intended reader is an analyst comparing places and periods, not estimating an individual’s salary.": "実質月間平均所得は州・連邦区によってどの程度異なるのか、前年同期からどの程度変化したのかを調べました。地域と期間を比較するための分析であり、個人の給与を推定するには別のデータが必要です。",
       "My contribution": "担当した作業",
-      "This personal project combines extraction from IBGE SIDRA, a normalized dataset, coverage checks, a dashboard and an executive summary. This case study adds explicit SQL questions and a browser-based view so the analytical choices can be inspected before running the project.": "ブラジル地理統計院（IBGE）のSIDRAからデータを抽出・整形し、地域・期間の網羅性を確認しました。ダッシュボードと要約を作成し、SQLとブラウザの両方で指標の算出方法を確かめられるようにしました。",
       "Data and analytical decisions": "データと集計方法",
       "The source is SIDRA table 6472, variable 5933. The grain is one federal unit per quarter. The committed extract is dated 15 August 2026 and spans Q2 2021–Q1 2026. This is a fixed historical snapshot, not a live feed or a claim to the latest available release.": "SIDRAの表6472、変数5933を使用しました。1行は1地域・1四半期です。<strong>2026年8月15日</strong>に抽出した固定データで、2021年第2四半期から2026年第1四半期までを収録しています。",
       "State values must not be summed. The dashboard’s multi-state value is an unweighted mean of the selected federal units; it is not the official population-weighted national estimate. Year-over-year comparisons join the same quarter in the prior year rather than assuming four preceding rows always exist.": "所得の地域平均を足し合わせることはできません。複数の地域を選んだ場合は<strong>選択地域の単純平均</strong>を表示します。公式の全国推計は人口で加重します。前年同期比は4行前の値を取るのではなく、前年の同じ四半期をキーに結合して求めます。",
@@ -86,7 +87,14 @@ window.caseLocales = {
       "No population weights, confidence intervals or causal model are supplied in this snapshot. Regional means describe their member states equally. Revisions to the underlying statistical series may change historical values. The data does not establish a company’s hiring outcomes or individual earnings.": "このデータには人口ウェイト、信頼区間、因果モデルはありません。地方別の平均では各州を等しく扱います。公表系列の改訂により、過去の値が変わる可能性があります。企業の採用実績や個人の所得はこの分析から判断できません。",
       "Source and reproducibility": "出典と再現方法",
       "Pinned source repository · Original executive summary · Exact CSV snapshot": "<a>分析時点のソースコード</a> · <a>分析結果の要約（原文）</a> · <a>分析に使用したCSV</a>",
-      "Source commit: 5810d34116d0e8da9ab10005c561359e73a8560a. Snapshot SHA-256: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a.": "ソースのコミット：5810d34116d0e8da9ab10005c561359e73a8560a。データのSHA-256：61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a。"
+      "Source commit: 5810d34116d0e8da9ab10005c561359e73a8560a. Snapshot SHA-256: 61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a.": "ソースのコミット：5810d34116d0e8da9ab10005c561359e73a8560a。データのSHA-256：61942149fdaad3fb9c5e899b1bf8d8d200a32c3ba5ac59cc3853f7069b247b2a。",
+      "I used the IBGE data I downloaded on 15 August 2026 for this study, the SQL lab and the Power BI report. The series covers all 26 states and the Federal District through Q1 2026.": "この分析とSQL演習、Power BIレポートには、2026年8月15日にブラジル地理統計院（IBGE）から取得したデータを使用しました。ブラジルの26州と連邦直轄区を対象とし、2026年第1四半期までを収録しています。",
+      "How much did average real monthly earnings change in each federal unit compared with the same quarter a year earlier?": "各州と連邦直轄区の実質月平均所得は、前年同期に比べてどれだけ変化したでしょうか。",
+      "I downloaded the quarterly figures from IBGE and checked that each period had exactly one record for each of the 27 federal units. I then compared the SQL results with the measures in Power BI.": "IBGEの四半期データを取得し、各期に26州と連邦直轄区のレコードが1件ずつあることを確認しました。続いてSQLの集計結果とPower BIの指標を照合しました。",
+      "The dashboard below uses the August data. View Q1 2026 in the revised December series to check which figures changed.": "下のダッシュボードは8月取得分です。<a>12月の改訂版で2026年第1四半期の数値を確認する</a>。",
+      "Why did the figure change for the same quarter?": "同じ四半期の差額が変わった理由",
+      "For Q1 2026, the August download puts the gap at BRL 4,480. In the IBGE data I downloaded on 15 December 2026, the gap for that same quarter is BRL 4,564. I use one release at a time when calculating annual changes.": "2026年第1四半期の連邦直轄区とマラニョン州の所得差は、8月に取得したデータでは<strong>4,480レアル</strong>、2026年12月15日にIBGEから取得した改訂版では<strong>4,564レアル</strong>でした。前年同期比は、両方の四半期を同じ版から取り出して計算しています。",
+      "Compare the two IBGE downloads": "<a>IBGEの2つの版を比較する</a>"
     }
   }
 };

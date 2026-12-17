@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O que acontece se eu clicar em Desfazer duas vezes? — Maurício Taguchi</title>
+<meta name="description" content="Clico em Desfazer e a conexão cai antes de chegar a confirmação. Nesse intervalo, outra pessoa edita o arquivo. Se eu repetir o pedido, o que acontece com a alteração dela?">
+<meta name="author" content="Maurício Taguchi">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="https://mauriciotaguchi.com.br/blog/data-revisions-pt.html">
+<link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/data-revisions.html">
+<link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/data-revisions-pt.html">
+<meta property="og:title" content="O que acontece se eu clicar em Desfazer duas vezes?">
+<meta property="og:description" content="Clico em Desfazer e a conexão cai antes de chegar a confirmação. Nesse intervalo, outra pessoa edita o arquivo. Se eu repetir o pedido, o que acontece com a alteração dela?">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://mauriciotaguchi.com.br/blog/data-revisions-pt.html">
+<meta name="theme-color" content="#3148f6">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "O que acontece se eu clicar em Desfazer duas vezes?", "description": "Clico em Desfazer e a conexão cai antes de chegar a confirmação. Nesse intervalo, outra pessoa edita o arquivo. Se eu repetir o pedido, o que acontece com a alteração dela?", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/data-revisions-pt.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17"}</script>
+<script src="edition.js"></script>
+<link rel="stylesheet" href="styles.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<a class="skip" href="#content">Pular para o conteúdo</a>
+<div class="shell">
+<header class="top">
+<a class="brand" href="index-pt.html" aria-label="Maurício Taguchi — Blog">TM<span>.</span></a>
+<nav aria-label="Navegação principal">
+<a href="../?lang=pt">Portfólio</a>
+<a href="index-pt.html">Blog</a>
+<a href="reproduce.html#downloads" hreflang="en">Materiais em inglês</a>
+<a class="lang-link" lang="en" hreflang="en" href="data-revisions.html">English</a>
+</nav>
+</header>
+<main id="content">
+<header class="article-head">
+<a class="back" href="index-pt.html">Todos os artigos</a>
+<h1>O que acontece se eu clicar em Desfazer duas vezes?</h1>
+<p class="lead">Clico em Desfazer e a conexão cai antes de chegar a confirmação. Nesse intervalo, outra pessoa edita o arquivo. Se eu repetir o pedido, o que acontece com a alteração dela?</p>
+<p class="byline">Maurício Taguchi · <time datetime="2026-12-17">17 de dezembro de 2026</time></p>
+</header>
+<div class="reading">
+<aside class="toc" aria-label="Índice do artigo">
+<strong>Neste artigo</strong>
+<a href="#identities">Duas versões</a>
+<a href="#sequence">Primeiro pedido</a>
+<a href="#expected-version">Nova edição</a>
+<a href="#receipts">Repetição</a>
+<a href="#run">Como rodar</a>
+<a href="#dataflow">DataFlow</a>
+<a href="#limits">Limites</a>
+<a hreflang="en" href="reproduce.html#downloads">Materiais em inglês</a>
+</aside>
+<article class="prose">
+<span id="identidades"></span><h2 id="identities">O mesmo arquivo aparece duas vezes</h2>
+<p>No exemplo que montei em Python, a segunda tentativa devolve o comprovante da revisão 3. A alteração da outra pessoa continua na revisão 4. Quando olho só para o número do comprovante, parece que recebi uma resposta desatualizada.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Ação</th><th scope="col">Revisão ativa</th><th scope="col">Conteúdo</th></tr></thead><tbody><tr><td>Importei o arquivo</td><td>1</td><td><code>original</code></td></tr><tr><td>Transformei os dados</td><td>2</td><td><code>transformed</code></td></tr><tr><td>Restaurei a primeira versão</td><td>3</td><td><code>original</code></td></tr><tr><td>Outra pessoa editou o arquivo</td><td>4</td><td><code>next change</code></td></tr><tr><td>Repeti o pedido de restauração</td><td>4</td><td><code>next change</code></td></tr></tbody></table></div>
+<p>Repare nas revisões 1 e 3. As duas têm o mesmo conteúdo e, por isso, o mesmo hash SHA-256. É o histórico que mostra que eu transformei os dados e depois voltei ao arquivo original.</p>
+<span id="sequencia"></span><h2 id="sequence">A confirmação que se perdeu</h2>
+<p>Na primeira parte do exemplo, importo o arquivo e faço uma alteração. Com a revisão 2 aberta, peço para restaurar o conteúdo da 1.</p>
+<pre tabindex="0"><code>from revision_demo import History
+
+history = History(b'original')
+history.apply(b'transformed', expected=1)
+receipt = history.restore(1, expected=2, key='restore-001')</code></pre>
+<p>Imagine que o servidor concluiu a restauração. O comprovante guarda a revisão anterior (2), a que acabei de criar (3) e a origem do conteúdo restaurado (1). É nesse ponto que a conexão cai, antes de o navegador receber a resposta.</p>
+<span id="expectativa"></span><h2 id="expected-version">Alguém salva outra alteração</h2>
+<p>A outra pessoa abre a revisão 3, faz uma mudança e salva a revisão 4. Se eu abrir uma aba antiga e fizer um <em>novo</em> pedido com <code>expected=2</code>, o programa devolve <code>Conflict</code>. Preciso ver o que mudou na revisão 4 antes de decidir se ainda quero restaurar o arquivo.</p>
+<span id="recibos"></span><h2 id="receipts">Por que procuro primeiro o comprovante</h2>
+<p>Quando tento de novo a operação que perdeu a resposta, envio a mesma chave e os mesmos parâmetros. O programa procura o comprovante antes de comparar a revisão que eu esperava encontrar com a atual.</p>
+<pre tabindex="0"><code>history.apply(b'next change', expected=3)
+replay = history.restore(1, expected=2, key='restore-001')
+assert replay == receipt
+assert replay.result_revision == 3
+assert history.head.revision == 4</code></pre>
+<p>Se eu invertesse a ordem dessas verificações, receberia um erro para uma restauração que já deu certo. Também dá conflito se eu usar a mesma chave e mudar os parâmetros. Assim, um pedido diferente não recebe o comprovante do anterior.</p>
+<span id="executar"></span><h2 id="run">Troque a chave na segunda tentativa</h2>
+<p>Salve estes arquivos na mesma pasta. Abra o terminal nela e execute os dois comandos com Python 3.11 ou superior.</p>
+<div class="downloads"><a download href="exemplos/revisoes/revision_demo.py">Exemplo em Python</a>
+<a download href="exemplos/revisoes/test_revision_demo.py">Testes</a>
+<a download href="exemplos/revisoes/README.md">Instruções em inglês</a></div>
+<pre tabindex="0"><code>python -B -m unittest -v
+python -B revision_demo.py</code></pre>
+<p>O primeiro comando roda oito testes. O segundo mostra esta mensagem.</p>
+<pre tabindex="0"><code>Restored original content as revision 3; replay kept head at revision 4.</code></pre>
+<p>Faça uma cópia do exemplo e troque a chave por <code>restore-002</code> apenas na linha de <code>replay</code>. O programa entende que chegou um novo pedido baseado na revisão 2 e recusa a operação.</p>
+<p><a download href="downloads/technical-examples.zip">Baixar os dois exemplos em Python em um arquivo ZIP</a></p>
+<h2 id="dataflow">O que eu mostraria na tela</h2>
+<p>No histórico, eu escreveria “Revisão 1 restaurada como revisão 3”. Acima da tabela, “Você está vendo a revisão 4”. Se eu usasse o número do comprovante para atualizar o título da tabela, indicaria a versão errada.</p>
+<p>Criei esse modelo em memória para estudar o problema isoladamente. A <a href="https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md" hreflang="en">documentação de auditoria do DataFlow</a> explica como a aplicação trata os comprovantes das operações.</p>
+<span id="limites"></span><h2 id="limits">E se o servidor reiniciar?</h2>
+<p>Quando o programa termina, o histórico e os comprovantes desaparecem. Em um serviço compartilhado, eu associaria cada chave ao usuário e à base, verificaria as permissões e gravaria a revisão e o comprovante na mesma transação do banco. Também testaria duas tentativas simultâneas e uma queda logo depois da gravação. O exemplo em Python executa uma operação por vez.</p>
+</article>
+</div>
+</main>
+<footer><span>Maurício Taguchi</span><a href="../?lang=pt">Voltar ao portfólio</a></footer>
+</div>
+</body>
+</html>

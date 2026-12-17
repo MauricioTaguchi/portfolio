@@ -60,9 +60,9 @@ Use a small branch and pull request. Check the test results before merging and t
 
 These teaching tests are not the DataFlow integration suite. The SDK has separate offline and live evidence. Never publish private correspondence, credentials or client data. Do not invent talks, an audience, upstream acceptance or a sustained publication history. The practice page is preparation, not proof of an event.
 
-## English content and learning resources
+## Article editions and learning resources
 
-All public editorial content is now in English, including the portfolio, labels, accessibility text, articles and learning resources. Canonical article URLs use English names. The five previous article/practice URLs remain as one-step redirects with canonical targets and noindex metadata. Do not add redirect chains or include aliases in the sitemap.
+The blog index and three technical articles each have English and Brazilian Portuguese editions. Use the base filename for English and the `-pt.html` suffix for Portuguese. Keep matching section IDs, reciprocal language links and separate canonical URLs in both copies. The script `edition.js` handles existing links with `?lang=pt` or `?lang=en` and preserves other parameters and fragments. The learning resources and study guide are in English. The five previous article/practice URLs remain as one-step redirects with canonical targets and noindex metadata. Do not add redirect chains or include aliases in the sitemap.
 
 The desktop and mobile navigation both include Blog. The Reproduce page groups the examples ZIP, the ten-slide PowerPoint and the study/presentation guides. There is no empty events section and no claim of a delivered presentation.
 
@@ -80,4 +80,4 @@ python -B public/blog/exemplos/run_examples.py
 
 The generator uses an explicit public-file allowlist. It never packages email drafts, personal correspondence, credentials, private reports or font files. The examples ZIP runs independently of the repository and contains English folder names. Its validator logic is byte-identical to the documented source. Report creation remains exclusive, not crash-safe atomic publication.
 
-When translating or changing labels, update the browser checks to match the interface without dropping behavior checks. The checks now exercise the main-menu Blog link, canonical English articles, legacy redirects and every learning-resource download. The slide deck and speaker script are preparation materials; record a video, audience or event only after it actually exists.
+When translating or changing labels, update the browser checks to match the interface without dropping behavior checks. The checks now exercise the main-menu Blog link, both article editions, query and fragment preservation, legacy redirects and every learning-resource download. The slide deck and speaker script are preparation materials; record a video, audience or event only after it actually exists.

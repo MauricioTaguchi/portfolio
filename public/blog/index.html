@@ -1,4 +1,82 @@
 <!doctype html>
-<html lang="en"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3148f6">
-<title>Technical articles — Maurício Taguchi</title><meta name="description" content="Tutorials about data and development, with reproducible code and explicit limitations."><meta name="author" content="Maurício Taguchi"><link rel="canonical" href="https://mauriciotaguchi.com.br/blog/index.html"><meta property="og:title" content="Technical articles"><meta property="og:description" content="Tutorials about data and development, with reproducible code and explicit limitations."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://mauriciotaguchi.com.br/blog/index.html"><link rel="stylesheet" href="styles.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "headline": "Technical articles", "description": "Tutorials about data and development, with reproducible code and explicit limitations.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/index.html"}</script><script src="/theme.js"></script><link rel="stylesheet" href="/theme.css"></head>
-<body><a class="skip" href="#content">Skip to content</a><div class="shell"><header class="top"><a class="brand" href="index.html" aria-label="Maurício Taguchi — Blog">TM<span>.</span></a><nav aria-label="Main navigation"><a href="../">Portfolio</a><a href="index.html" aria-current="page">Blog</a><a href="reproduce.html">Reproduce</a><a href="reproduce.html#downloads">Downloads</a></nav></header><main id="content"><section class="hero"><div><h1>Code you can<br><span>verify.</span></h1><p class="lead">Articles about data and development, with examples you can run, test and question.</p></div><div class="hero-note"><strong>From idea to evidence.</strong><p>Explicit inputs.<br>Reproducible results.<br>Documented limitations.</p><a href="#articles">Explore the articles</a></div></section><section id="articles" aria-labelledby="article-list"><h2 class="section-title" id="article-list">Articles and tutorials</h2><div class="articles"><article class="article-row"><span class="num">01</span><div><h2><a href="csv-validation.html">Validate a CSV with Python before building a dashboard</a></h2><p>An explicit contract, reproducible diagnostics and no silent correction of the source file.</p></div><div class="article-meta"><time datetime="2026-11-03">3 Nov. 2026</time><br>Python · Data quality<br><a href="csv-validation.html">Read article</a></div></article><article class="article-row"><span class="num">02</span><div><h2><a href="data-revisions.html">Undoing a transformation does not erase its history</a></h2><p>A small model that separates content, revisions and operation receipts.</p></div><div class="article-meta"><time datetime="2026-11-03">3 Nov. 2026</time><br>Python · Data engineering<br><a href="data-revisions.html">Read article</a></div></article><article class="article-row"><span class="num">03</span><div><h2><a href="sdk-evaluation.html">How to evaluate an SDK beyond the build</a></h2><p>Installation, fixtures and live integration: three kinds of evidence.</p></div><div class="article-meta"><time datetime="2026-11-03">3 Nov. 2026</time><br>TypeScript · SDKs<br><a href="sdk-evaluation.html">Read article</a></div></article></div></section><section class="resource"><div><h2>Start with the file.</h2><p>Download the complete examples, editable slides and study guide. Synthetic data, explicit rules and no silent correction.</p></div><a class="button" href="reproduce.html#downloads">Get the learning resources</a></section></main><footer><span>Maurício Taguchi · Data, code and clear explanations.</span><a href="../">Back to portfolio</a></footer></div></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes on data and code — Maurício Taguchi</title>
+<meta name="description" content="Three small experiments with Python and TypeScript. Each includes the files I used, the results I got and a way to check them yourself.">
+<meta name="author" content="Maurício Taguchi">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="https://mauriciotaguchi.com.br/blog/index.html">
+<link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/index.html">
+<link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/index-pt.html">
+<meta property="og:title" content="Notes on data and code">
+<meta property="og:description" content="Three small experiments with Python and TypeScript. Each includes the files I used, the results I got and a way to check them yourself.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://mauriciotaguchi.com.br/blog/index.html">
+<meta name="theme-color" content="#3148f6">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "headline": "Notes on data and code", "description": "Three small experiments with Python and TypeScript. Each includes the files I used, the results I got and a way to check them yourself.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/index.html"}</script>
+<script src="edition.js"></script>
+<link rel="stylesheet" href="styles.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<header class="top">
+<a class="brand" href="index.html" aria-label="Maurício Taguchi — Blog">TM<span>.</span></a>
+<nav aria-label="Main navigation">
+<a href="../">Portfolio</a>
+<a href="index.html" aria-current="page">Blog</a>
+<a href="reproduce.html#downloads" hreflang="en">Downloads</a>
+<a class="lang-link" lang="pt-BR" hreflang="pt-BR" href="index-pt.html">Português</a>
+</nav>
+</header>
+<main id="content">
+
+<section class="hero">
+<div><h1>Data and<br><span>code.</span></h1>
+<p class="lead">Three small experiments with Python and TypeScript. Each includes the files I used, the results I got and a way to check them yourself.</p></div>
+<div class="hero-note">
+<strong>Try the CSV first</strong>
+<p>Sort three sales in reverse order. Remove duplicate IDs. Where did the extra R$20.10 come from?</p>
+<a href="csv-validation.html#problem">See the three sales</a></div>
+</section>
+<section id="articles" aria-labelledby="article-list">
+<h2 class="section-title" id="article-list">Articles and tutorials</h2>
+<div class="articles">
+<article class="article-row">
+<span class="num">01</span>
+<div><h2><a href="csv-validation.html">Which sale should I keep when two rows share an ID?</a></h2>
+<p>A Python check for a CSV that opens just fine and gives me two different sales totals.</p></div>
+<div class="article-meta"><time datetime="2026-12-17">17 Dec 2026</time><br>Python · Data quality<br>
+<a href="csv-validation.html" aria-label="Read · Which sale should I keep when two rows share an ID?">Read article</a></div>
+</article>
+<article class="article-row">
+<span class="num">02</span>
+<div><h2><a href="data-revisions.html">What happens if I click Undo twice?</a></h2>
+<p>I click Undo and lose my connection before the confirmation arrives. Someone else edits the file. If I retry the same request, what happens to their work?</p></div>
+<div class="article-meta"><time datetime="2026-12-17">17 Dec 2026</time><br>Python · Data engineering<br>
+<a href="data-revisions.html" aria-label="Read · What happens if I click Undo twice?">Read article</a></div>
+</article>
+<article class="article-row">
+<span class="num">03</span>
+<div><h2><a href="sdk-evaluation.html">Did my currency test call the API?</a></h2>
+<p>My TypeScript client printed BRL. So would the real exchange rate service. I wanted a test that could tell me where the value came from.</p></div>
+<div class="article-meta"><time datetime="2026-12-17">17 Dec 2026</time><br>TypeScript · SDKs<br>
+<a href="sdk-evaluation.html" aria-label="Read · Did my currency test call the API?">Read article</a></div>
+</article>
+</div>
+</section>
+<section class="resource">
+<div><h2>Run the Python examples</h2>
+<p>Both examples use the standard library. The download page also includes editable slides and a study guide.</p></div>
+<a class="button" href="reproduce.html#downloads" hreflang="en">Download the files</a>
+</section>
+</main>
+<footer><span>Maurício Taguchi</span><a href="../">Back to portfolio</a></footer>
+</div>
+</body>
+</html>

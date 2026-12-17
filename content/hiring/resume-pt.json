@@ -1,9 +1,10 @@
 {
+  "revised": "2026-12-17T15:59:27+00:00",
   "name": "Maurício Ryo Toita Taguchi",
   "headline": "Analista de Dados | SQL, Python e Power BI",
   "email": "mauricioryotoitataguchi@gmail.com",
-  "location": "São Paulo, Brasil | Oportunidades remotas ou híbridas",
-  "summary": "Graduado em Ciência da Computação, com estágio em Análise de Dados na FIPE, atuando com dados econômicos e de negociações coletivas, SQL, automação em Python/R e relatórios em Power BI. Busco uma oportunidade em Análise de Dados ou BI para desenvolver indicadores confiáveis e apoiar decisões de negócio.",
+  "location": "São Paulo, Brasil | Projetos freelance 100% remotos | Vagas fixas remotas ou híbridas",
+  "summary": "Uso Python e SQL para conferir bases, identificar divergências entre relatórios e automatizar a preparação dos dados. Na FIPE, trabalhei com indicadores econômicos e dados de negociações coletivas.",
   "skills": [
     [
       "Dados e BI",
@@ -24,19 +25,20 @@
       "role": "Analista de Dados Freelancer",
       "dates": "Agosto de 2026 - atual",
       "bullets": [
-        "Ofereço serviços de preparação e validação de dados, dashboards e automação de rotinas com SQL, Python, Power BI e Excel."
-      ]
+        "Preparo painéis em Power BI e automatizo a conferência de planilhas e relatórios."
+      ],
+      "example": "Ver como confiro faturas e pagamentos em nove casos simulados"
     },
     {
       "organization": "FIPE - Fundação Instituto de Pesquisas Econômicas",
       "role": "Estagiário de Análise de Dados",
       "dates": "Junho de 2024 - Dezembro de 2025",
       "bullets": [
-        "Investiguei inconsistências nos registros de negociações coletivas, consolidei a base de dados e documentei as verificações realizadas. Pesquisadores e gestores usaram a base para analisar tendências e preparar relatórios.",
-        "Automatizei rotinas de coleta e processamento com Python, R, Excel e VBA para reduzir o trabalho manual.",
-        "Desenvolvi e mantive dashboards e indicadores com Power BI, DAX e Excel para análise e relatórios.",
-        "Utilizei SQL, bancos relacionais, APIs REST e planilhas para preparar informações para pesquisadores e gestores.",
-        "Documentei o processamento, as automações e os resultados para padronizar entregas e preservar a rastreabilidade."
+        "Conferi e consolidei os registros de negociações coletivas para pesquisadores e gestores.",
+        "Automatizei a coleta e o processamento de dados com Python, R, Excel e VBA.",
+        "Criei e mantive painéis no Power BI e no Excel e calculei indicadores com DAX.",
+        "Consultei bancos relacionais com SQL e combinei os resultados com dados de APIs REST e planilhas.",
+        "Documentei o processamento e as regras de validação para a equipe reproduzir as análises."
       ]
     }
   ],
@@ -45,14 +47,16 @@
       "name": "Análise de Renda no Brasil | IBGE/SIDRA",
       "url": "https://mauriciotaguchi.com.br/case-studies/brazil-income.html",
       "repo": "https://github.com/MauricioTaguchi/analise-renda-brasil",
-      "text": "Desenvolvi um pipeline em Python e SQL e um relatório no Power BI para comparar a renda nas 27 unidades federativas do Brasil ao longo de 20 trimestres. Validei os cálculos do relatório com 15 testes DAX.",
-      "demo": "https://mauriciotaguchi.com.br/demos/income/"
+      "text": "Usei Python e SQL para preparar 20 trimestres de dados das 27 unidades da Federação. Conferi os cálculos do relatório em Power BI com 15 testes DAX.",
+      "demo": "https://mauriciotaguchi.com.br/demos/income/",
+      "case_label": "Estudo em Power BI (base de agosto de 2026)",
+      "demo_label": "Painel com a série revisada em dezembro de 2026"
     },
     {
       "name": "DataFlow | Análise e qualidade de dados",
       "url": "https://mauriciotaguchi.com.br/case-studies/dataflow.html",
       "repo": "https://github.com/MauricioTaguchi/data-analytics-platform",
-      "text": "Plataforma pessoal para importação, validação e transformação de dados, com histórico de versões, desfazer, processamento assíncrono e testes. Python/FastAPI, React, PostgreSQL, Celery e Redis.",
+      "text": "Criei uma aplicação para importar e validar arquivos. O histórico de versões permite conferir e desfazer alterações. Usei FastAPI, React, PostgreSQL, Celery e Redis.",
       "demo": "https://mauriciotaguchi.com.br/demos/dataflow/",
       "retail_study": {
         "label": "Estudo do varejo brasileiro (IBGE)",
@@ -60,7 +64,7 @@
       }
     }
   ],
-  "education": "Bacharelado em Ciência da Computação | Universidade Paulista (UNIP), São Paulo | Concluído em agosto de 2026",
+  "education": "Ciência da Computação | Universidade Paulista (UNIP), São Paulo | Bacharelado concluído em agosto de 2026",
   "languages": "Português: nativo | Inglês: B2 | Japonês: iniciante | Espanhol: básico",
   "links": {
     "Portfólio": "https://mauriciotaguchi.com.br/",
@@ -70,8 +74,8 @@
   },
   "communication": {
     "label": "Comunicação técnica",
-    "text": "Tutoriais em inglês sobre validação de CSV, revisões de dados e avaliação de SDKs, com exemplos reproduzíveis.",
-    "url": "https://mauriciotaguchi.com.br/blog/"
+    "text": "Artigos em português sobre validação de CSV, histórico de alterações e testes de SDKs.",
+    "url": "https://mauriciotaguchi.com.br/blog/index-pt.html"
   },
   "training": [
     "SQL Server, Azure SQL Database e Power BI - 97 horas.",
