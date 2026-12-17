@@ -1,10 +1,10 @@
 {
-  "revised": "2026-12-17T15:59:27+00:00",
+  "revised": "2026-12-17T16:27:02+00:00",
   "name": "Maurício Ryo Toita Taguchi",
   "headline": "Data Analyst | SQL, Python & Power BI",
   "email": "mauricioryotoitataguchi@gmail.com",
   "location": "São Paulo, Brazil | Fully remote freelance projects | Remote or hybrid staff roles",
-  "summary": "I use Python and SQL to check datasets, find out why reports disagree and automate data preparation. At FIPE, I worked with economic indicators and collective bargaining records.",
+  "summary": "I use Python and SQL to trace reporting discrepancies back to the original records. At FIPE, I worked with economic indicators and collective bargaining data.",
   "skills": [
     [
       "Data & BI",
@@ -25,20 +25,20 @@
       "role": "Freelance Data Analyst",
       "dates": "August 2026 - Present",
       "bullets": [
-        "Build Power BI dashboards and automate checks on spreadsheets and reports."
+        "Build Power BI dashboards and automate checks on spreadsheets and monthly reports."
       ],
-      "example": "See how I match invoices to payments in nine simulated cases"
+      "example": "How I match invoices to payments in nine simulated cases"
     },
     {
       "organization": "FIPE - Fundação Instituto de Pesquisas Econômicas",
       "role": "Data Analyst Intern",
       "dates": "June 2024 - December 2025",
       "bullets": [
-        "Checked collective bargaining records for inconsistencies and combined them for researchers and managers.",
+        "Checked and consolidated collective bargaining records for researchers and managers.",
         "Automated data collection and processing with Python, R, Excel and VBA.",
-        "Built and maintained Power BI and Excel dashboards and calculated metrics with DAX.",
-        "Queried relational databases with SQL and combined the results with data from REST APIs and spreadsheets.",
-        "Documented processing steps and validation rules for traceability so colleagues could reproduce the analysis."
+        "Combined SQL query results with data from REST APIs and spreadsheets.",
+        "Built and maintained Power BI and Excel dashboards. Used DAX to calculate key indicators.",
+        "Documented the checks so colleagues could rerun the analysis."
       ]
     }
   ],
@@ -47,7 +47,7 @@
       "name": "Brazil Income Analysis | IBGE/SIDRA",
       "url": "https://mauriciotaguchi.com.br/case-studies/brazil-income.html",
       "repo": "https://github.com/MauricioTaguchi/analise-renda-brasil",
-      "text": "I used Python and SQL to prepare 20 quarters of data for all 26 states and the Federal District. I ran 15 DAX checks to verify the calculations in my Power BI report.",
+      "text": "I compared earnings across Brazil’s 26 states and the Federal District over 20 quarters. I prepared the data in Python and SQL and ran 15 DAX checks on the Power BI report.",
       "demo": "https://mauriciotaguchi.com.br/demos/income/",
       "case_label": "Power BI study (August 2026 data)",
       "demo_label": "Dashboard with the December 2026 revisions"
@@ -56,12 +56,13 @@
       "name": "DataFlow | Data analytics and quality",
       "url": "https://mauriciotaguchi.com.br/case-studies/dataflow.html",
       "repo": "https://github.com/MauricioTaguchi/data-analytics-platform",
-      "text": "I built an application to import and validate files. Its version history lets users review and undo changes. I used FastAPI, React, PostgreSQL, Celery and Redis.",
+      "text": "I built DataFlow to validate files. In a sales simulation, I removed a duplicate entry for order 100002. I kept both R$699 purchases by the same customer because they had different order numbers.",
       "demo": "https://mauriciotaguchi.com.br/demos/dataflow/",
       "retail_study": {
         "label": "Brazilian retail study (IBGE)",
         "url": "https://mauriciotaguchi.com.br/case-studies/brazil-retail.html"
-      }
+      },
+      "demo_label": "Sales simulation"
     }
   ],
   "education": "B.Sc. in Computer Science | Universidade Paulista (UNIP), São Paulo | Graduated August 2026",
@@ -73,13 +74,13 @@
     "GitHub": "https://github.com/MauricioTaguchi"
   },
   "communication": {
-    "label": "Technical writing",
-    "text": "English tutorials on CSV validation, data revisions and SDK evaluation, with reproducible examples.",
+    "label": "Articles in English",
+    "text": "CSV validation, data revision history and SDK testing.",
     "url": "https://mauriciotaguchi.com.br/blog/"
   },
   "training": [
-    "SQL Server, Azure SQL Database and Power BI - 97 hours.",
-    "Microsoft Learn - 8 completed Power BI modules: semantic models, DAX, report requirements, workspaces, model management, content distribution, dashboards and report design.",
-    "Fundação Bradesco - Escola Virtual (2025): selected Power BI training in data analysis, introduction to analysis and preparing data."
+    "SQL Server, Azure SQL Database and Power BI (97 hours).",
+    "Microsoft Learn - 8 Power BI modules, including DAX, semantic models and report design.",
+    "Fundação Bradesco, Escola Virtual (2025) - data analysis and preparation in Power BI."
   ]
 }

@@ -1,16 +1,24 @@
-# Content is not revision
+# Retrying a restore request
 
-An in-memory teaching model, separate from DataFlow's implementation. Python 3.11 or later; no third-party packages.
+In this Python example, a restore creates revision 3. A second edit creates revision 4. Repeating the restore with the same key and arguments returns the receipt for revision 3 and leaves revision 4 in place.
+
+## Run the example
+
+Use Python 3.11 or later in this directory. The code uses only the standard library.
 
 ```sh
 python -B -m unittest -v
 python -B revision_demo.py
 ```
 
-Expected output: `Restored original content as revision 3; replay kept head at revision 4.`
+The eight tests cover revision numbers, repeated requests, conflicting keys, stale versions, invalid targets, empty keys and content hashes. The demonstration prints this line.
 
-The sequence creates revision 1, applies revision 2 and restores the content of revision 1 as revision 3. After a later change, replaying the same request returns the captured receipt without changing revision 4.
+```text
+Restored original content as revision 3; replay kept head at revision 4.
+```
 
-Eight tests cover revision advancement, replay, key conflicts, stale expected versions, unknown targets, empty keys and content identity. They do not verify transactions, multiple processes, persistence, authorization, crash recovery, retention or corruption. Keys here belong to one instance; a production design must define scope by actor, resource and operation.
+## Change the key
 
-Project reference: https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md
+In a copy of the script, change `restore-001` to `restore-002` only on the line beginning with `replay =`. The model now sees a new request that expected revision 2. It raises `Conflict` because the current revision is 4.
+
+The model keeps its data in memory and runs one operation at a time. Closing the process discards its history. For the application design, see [DataFlow operation receipts](https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md).

@@ -16,13 +16,17 @@ class FinalMaterialsTests(unittest.TestCase):
         self.assertEqual(len(self.en['experience'][1]['bullets']),5)
         self.assertEqual(len(self.pt['experience'][1]['bullets']),5)
         self.assertIn('June 2024 - December 2025',self.en['experience'][1]['dates'])
-        for term in ('collective bargaining','researchers and managers','traceability'):
+        for term in ('collective bargaining','researchers and managers','Documented the checks','rerun the analysis'):
             self.assertIn(term,' '.join(self.en['experience'][1]['bullets']))
     def test_selected_training_not_certifications(self):
         self.assertEqual(len(self.en['training']),3)
         self.assertTrue(any('97 hours' in x for x in self.en['training']))
-        self.assertTrue(any('8 completed' in x for x in self.en['training']))
-        self.assertIn('not as a Microsoft professional certification',(ROOT/'public/resume/index.html').read_text())
+        self.assertTrue(any('8 Power BI modules' in x for x in self.en['training']))
+        page=(ROOT/'public/resume/index.html').read_text()
+        for title in ('Completed courses and modules', 'Cursos e módulos concluídos', '修了した講座とモジュール'):
+            self.assertIn(f'<h2>{title}</h2>', page)
+        for phrase in ('Microsoft professional certification', 'certificação profissional da Microsoft', 'Microsoftのプロフェッショナル認定資格'):
+            self.assertNotIn(phrase, page)
     def test_two_projects_and_supporting_writing(self):
         self.assertEqual(len(self.en['projects']),2)
         self.assertIn('/blog/',self.en['communication']['url'])
@@ -40,10 +44,20 @@ class FinalMaterialsTests(unittest.TestCase):
             for n in slides:
                 texts=[e.text for e in ET.fromstring(z.read(n)).iter() if e.tag.endswith('}t')]
                 self.assertIn('TM.',texts);self.assertNotIn('MT.',texts)
-    def test_no_fabricated_recording(self):
-        s=(ROOT/'content/hiring/demonstration-script.md').read_text()
-        self.assertIn('not a record of a completed talk',s)
-        self.assertIn('does not establish a measured percentage',s)
+    def test_walkthrough_compares_the_same_quarter_in_both_releases(self):
+        import csv
+        script = (ROOT / 'content/hiring/demonstration-script.md').read_text()
+        gaps = []
+        for source, selector in [('income.csv', 'edition=2026q1'), ('income-2026q3.csv', 'quarter=202601')]:
+            self.assertIn(selector, script)
+            with (ROOT / 'public/case-studies/data' / source).open(encoding='utf-8-sig') as data:
+                values = {row['state_code']: float(row['income_real_brl'])
+                          for row in csv.DictReader(data) if row['quarter_code'] == '202601'}
+            gap = values['53'] - values['21']
+            self.assertIn(f'R${gap:,.0f}', script)
+            gaps.append(gap)
+        self.assertIn(f'R${gaps[1] - gaps[0]:,.0f}', script)
+
     def test_message_panel_focus_contrast(self):
         self.assertIn('.prepared-message :focus-visible{outline:3px solid #233de5',(ROOT/'src/globals.css').read_text())
 if __name__=='__main__':unittest.main()

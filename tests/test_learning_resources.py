@@ -70,6 +70,42 @@ class LearningResourceTests(unittest.TestCase):
                 text=' '.join(e.text or '' for e in node.iter('{http://schemas.openxmlformats.org/drawingml/2006/main}t'))
                 self.assertIn(slide['title'].replace('\n',' '),text)
 
+    def test_exercise_uses_the_published_validator(self):
+        worksheet = (DOWNLOADS / 'learning-plan.md').read_text(encoding='utf-8')
+        sample = worksheet.split('```csv\n')[2].split('```')[0].rstrip()
+        with tempfile.TemporaryDirectory() as directory:
+            with zipfile.ZipFile(DOWNLOADS / 'technical-examples.zip') as archive:
+                archive.extractall(directory)
+            folder = Path(directory) / 'csv-validation'
+            original = (folder / 'sales_invalid.csv').read_text()
+            self.assertEqual(original.count('0002,'), 2)
+            changed = original.replace('0002,2026-10-03', '0003,2026-10-03')
+            for csv, codes in [
+                (sample, ['duplicate_id', 'duplicate_id']),
+                (sample + ',extra', ['column_count']),
+                (changed, ['invalid_date', 'required', 'non_positive']),
+            ]:
+                with self.subTest(codes=codes):
+                    (folder / 'exercise.csv').write_text(csv, encoding='utf-8')
+                    result = subprocess.run(
+                        [sys.executable, '-B', 'validate_sales.py', 'exercise.csv'],
+                        cwd=folder, capture_output=True, text=True, timeout=20,
+                    )
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertEqual([issue['code'] for issue in report['issues']], codes)
+
+    def test_notes_match_the_downloadable_script(self):
+        slides = json.loads((ROOT / 'content/slides.json').read_text(encoding='utf-8'))
+        script = (DOWNLOADS / 'presentation-script.md').read_text(encoding='utf-8')
+        with zipfile.ZipFile(DOWNLOADS / 'csv-validation-slides.pptx') as deck:
+            for n, slide in enumerate(slides, 1):
+                self.assertIn(slide['notes'], script)
+                notes = ET.fromstring(deck.read(f'ppt/notesSlides/notesSlide{n}.xml'))
+                runs = notes.iter('{http://schemas.openxmlformats.org/drawingml/2006/main}t')
+                self.assertEqual(' '.join(slide['notes'].split()),
+                                 ' '.join(' '.join(run.text or '' for run in runs).split()))
+
     def test_learning_guides_match_reviewed_sources(self):
         for name in ['study-guide.md','presentation-script.md','learning-plan.md']:
             self.assertEqual((DOWNLOADS/name).read_bytes(),(ROOT/'content'/name).read_bytes())

@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notas sobre dados e código — Maurício Taguchi</title>
-<meta name="description" content="Três experimentos em Python e TypeScript. Em cada um, mostro os arquivos que usei, os resultados que obtive e como você pode conferir as contas.">
+<meta name="description" content="Anotações sobre validação de vendas, histórico de arquivos e testes de uma API de câmbio. Em cada artigo, compartilho o código e os dados de exemplo.">
 <meta name="author" content="Maurício Taguchi">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="https://mauriciotaguchi.com.br/blog/index-pt.html">
 <link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/index.html">
 <link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/index-pt.html">
 <meta property="og:title" content="Notas sobre dados e código">
-<meta property="og:description" content="Três experimentos em Python e TypeScript. Em cada um, mostro os arquivos que usei, os resultados que obtive e como você pode conferir as contas.">
+<meta property="og:description" content="Anotações sobre validação de vendas, histórico de arquivos e testes de uma API de câmbio. Em cada artigo, compartilho o código e os dados de exemplo.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://mauriciotaguchi.com.br/blog/index-pt.html">
 <meta name="theme-color" content="#3148f6">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "headline": "Notas sobre dados e código", "description": "Três experimentos em Python e TypeScript. Em cada um, mostro os arquivos que usei, os resultados que obtive e como você pode conferir as contas.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/index-pt.html"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "headline": "Notas sobre dados e código", "description": "Anotações sobre validação de vendas, histórico de arquivos e testes de uma API de câmbio. Em cada artigo, compartilho o código e os dados de exemplo.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/index-pt.html"}</script>
 <script src="edition.js"></script>
 <link rel="stylesheet" href="styles.css">
 <script src="/theme.js"></script>
@@ -38,10 +38,10 @@
 
 <section class="hero">
 <div><h1>Dados e<br><span>código.</span></h1>
-<p class="lead">Três experimentos em Python e TypeScript. Em cada um, mostro os arquivos que usei, os resultados que obtive e como você pode conferir as contas.</p></div>
+<p class="lead">Anotações sobre validação de vendas, histórico de arquivos e testes de uma API de câmbio. Em cada artigo, compartilho o código e os dados de exemplo.</p></div>
 <div class="hero-note">
 <strong>Comece pelo CSV</strong>
-<p>Inverta a ordem de três vendas na planilha e remova os códigos duplicados. De onde vieram os R$ 20,10 a mais?</p>
+<p>Mantenha a primeira venda de cada código. Inverta a ordem das linhas originais e repita a operação. O total muda em R$ 20,10.</p>
 <a href="csv-validation-pt.html#problem">Ver as três vendas</a></div>
 </section>
 <section id="articles" aria-labelledby="article-list">
@@ -50,23 +50,23 @@
 <article class="article-row">
 <span class="num">01</span>
 <div><h2><a href="csv-validation-pt.html">Duas vendas com o mesmo código. Qual delas entra no relatório?</a></h2>
-<p>Montei um CSV que abre normalmente na planilha, mas dá dois totais diferentes dependendo de como eu removo as duplicatas.</p></div>
+<p>Depois de remover as duplicatas, cheguei a R$ 209,90. Quando repeti a operação com as três vendas na ordem inversa, o total subiu para R$ 230,00.</p></div>
 <div class="article-meta"><time datetime="2026-12-17">17 dez 2026</time><br>Python · Qualidade de dados<br>
 <a href="csv-validation-pt.html" aria-label="Ler · Duas vendas com o mesmo código. Qual delas entra no relatório?">Ler artigo</a></div>
 </article>
 <article class="article-row">
 <span class="num">02</span>
-<div><h2><a href="data-revisions-pt.html">O que acontece se eu clicar em Desfazer duas vezes?</a></h2>
-<p>Clico em Desfazer e a conexão cai antes de chegar a confirmação. Nesse intervalo, outra pessoa edita o arquivo. Se eu repetir o pedido, o que acontece com a alteração dela?</p></div>
+<div><h2><a href="data-revisions-pt.html">A restauração deu certo, mas a confirmação se perdeu</a></h2>
+<p>Simulei uma nova tentativa depois que outra pessoa editou o arquivo. Recebi o comprovante da revisão 3 e a revisão 4 continuou ativa.</p></div>
 <div class="article-meta"><time datetime="2026-12-17">17 dez 2026</time><br>Python · Engenharia de dados<br>
-<a href="data-revisions-pt.html" aria-label="Ler · O que acontece se eu clicar em Desfazer duas vezes?">Ler artigo</a></div>
+<a href="data-revisions-pt.html" aria-label="Ler · A restauração deu certo, mas a confirmação se perdeu">Ler artigo</a></div>
 </article>
 <article class="article-row">
 <span class="num">03</span>
-<div><h2><a href="sdk-evaluation-pt.html">Meu teste de câmbio chegou a consultar a API?</a></h2>
-<p>O cliente em TypeScript imprimiu BRL na tela. A API de câmbio também devolveria esse código. Como descobrir de onde veio o dado?</p></div>
+<div><h2><a href="sdk-evaluation-pt.html">Como verifiquei se o SDK de câmbio tentou chamar a API</a></h2>
+<p>O real aparece na lista da Frankfurter e na minha amostra local. Para saber se o cliente tentou buscar a lista pela rede, contei as chamadas a fetch.</p></div>
 <div class="article-meta"><time datetime="2026-12-17">17 dez 2026</time><br>TypeScript · SDKs<br>
-<a href="sdk-evaluation-pt.html" aria-label="Ler · Meu teste de câmbio chegou a consultar a API?">Ler artigo</a></div>
+<a href="sdk-evaluation-pt.html" aria-label="Ler · Como verifiquei se o SDK de câmbio tentou chamar a API">Ler artigo</a></div>
 </article>
 </div>
 </section>

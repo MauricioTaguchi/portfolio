@@ -20,9 +20,9 @@ MAX_RECORDS = 100_000
 def validate(stream: TextIO, *, delimiter: str = ",", decimal_separator: str = ".") -> dict:
     """Return diagnostics; record numbers exclude the header. No values are rewritten.
 
-    All occurrences of a duplicated nonempty ID are flagged. A structurally
-    malformed CSV stops processing and sets complete=False. Data rule errors do
-    not stop inspection. This bounded, in-memory tutorial is not a large-file engine.
+    Count nonempty IDs only in rows with three fields. A row with the wrong
+    number of fields gets a column_count diagnostic and skips the other checks.
+    Unreadable CSV syntax stops the run and sets complete=False.
     """
     if delimiter not in (",", ";", "\t"):
         raise ValueError("Delimiter must be comma, semicolon or tab.")
@@ -83,7 +83,7 @@ def validate(stream: TextIO, *, delimiter: str = ",", decimal_separator: str = "
     frequencies = Counter(sale_id for _, _, sale_id in records if sale_id)
     for record, line, sale_id in records:
         if sale_id and frequencies[sale_id] > 1:
-            issue(record, line, "sale_id", "duplicate_id", "ID occurs more than once; all occurrences are flagged.")
+            issue(record, line, "sale_id", "duplicate_id", "This ID appears in more than one three-column row.")
     issues.sort(key=lambda item: (item["record"], item["field"], item["code"]))
     if count == 0 and complete:
         issue(0, reader.line_num, "file", "empty_dataset", "Expected at least one sales record.")

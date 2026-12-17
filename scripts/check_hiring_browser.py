@@ -146,7 +146,14 @@ def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
 def check_payment_review(page, base, evidence, width):
     for lang, locale in [('en', 'en'), ('pt', 'pt-BR'), ('ja', 'ja')]:
         page.goto(base + '?lang=' + lang)
-        page.locator('article.dataflow a[href*="demos/reconciliation/"]').click()
+        sample = page.locator('.hero-project-links a[href*="demos/reconciliation/"]')
+        expect(sample).to_be_in_viewport()
+        expect(sample).to_have_attribute('href', f'/demos/reconciliation/?lang={lang}')
+        first_resume = page.locator('.hero .hiring-links a[download]').first
+        expect(first_resume).to_have_attribute('hreflang', 'pt-BR' if lang == 'pt' else 'en')
+        project = page.locator('article.dataflow a[href*="demos/reconciliation/"]')
+        expect(project).to_have_attribute('href', sample.get_attribute('href'))
+        sample.click()
         expect(page).to_have_url(base + 'demos/reconciliation/?lang=' + lang)
         expect(page.locator('html')).to_have_attribute('lang', locale)
         expect(page.locator('#count')).to_have_text('2')
@@ -196,8 +203,9 @@ def check(base,evidence):
                     assert page.locator('a[href="mailto:mauricioryotoitataguchi@gmail.com"]').count()>=2
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
                     page.screenshot(path=str(evidence/f'{width}-home.png'))
-                    sales_entry = page.get_by_role('link', name='Which sales channel leads?', exact=True)
-                    expect(sales_entry).to_be_in_viewport()
+                    expect(page.get_by_role('link', name='Review 9 sample payments', exact=True)).to_be_in_viewport()
+                    sales_entry = page.get_by_role('link', name='Check the duplicate order', exact=True)
+                    expect(sales_entry).to_be_visible()
                     sales_entry.click()
                     sales = page.frame_locator('iframe').get_by_role('region', name='Which sales channel leads?')
                     expect(sales.get_by_text('Retail leads Online', exact=False)).to_be_visible()

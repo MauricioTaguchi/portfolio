@@ -1,8 +1,8 @@
 # Hiring resources
 
-English recruiter entry points are in src/portfolio.tsx. Resume facts live in content/hiring/resume.json; do not silently change employment dates or claim new experience. The public résumé intentionally omits a phone number and street address.
+The homepage links in `src/portfolio.tsx` open project examples and résumé downloads. Edit `content/hiring/resume.json`, `resume-pt.json` and `resume-ja.json` together. Each version of the résumé page lists both PDFs, with Portuguese first on the Portuguese page.
 
-Build the document, case studies and analytics kit:
+## Rebuild the pages, PDFs and income lab
 
 ```sh
 python -m pip install reportlab==4.4.9
@@ -19,4 +19,4 @@ The [Power BI validation record](content/hiring/income-lab/power-bi/README.md) c
 
 DataFlow's isolated frontend is built from an explicit commit with `python -B scripts/build_dataflow_demo.py`. This requires public GitHub access and the declared Node/pnpm toolchain. It adds a demo-only request interceptor, disables file input and API connection, and preserves third-party notices. It does not deploy the backend, create accounts or verify durable process recovery. Review the pin before rebuilding. Normal portfolio builds reuse the checked-in static demo assets.
 
-After changes, check the actual CI result, Pages deployment and published hiring-resource checks. Do not infer a public pass merely from a local build. Automated browser screenshots and run logs belong in short-lived build artifacts. The two curated Desktop screenshots travel with the validated PBIX. No application emails, job submissions, periodic tasks or fictitious speaking records are produced by these scripts.
+The published hiring checks compare the public files with the build. They also exercise the three languages, the PDF downloads and the example data. CI stores the screenshots as temporary artifacts. The two Power BI screenshots in the income lab accompany the specific report they document.

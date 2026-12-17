@@ -1,78 +1,52 @@
-# CSV validation: study and rehearsal guide
+# Reading a sales validation report
 
-Maurício Taguchi · English learning resources
+Maurício Taguchi
 
-## 1. Set up without changing the source
+The validator flags five problems in six sales records. Two records share the ID 0002, but their dates and amounts differ.
 
-Download the complete examples ZIP from the Reproduce page. Extract it into a new folder and keep the directory structure intact. Python 3.11 or later is required; no extra Python libraries are needed. Open a terminal in the extracted root. Run `py -B run_examples.py` on Windows or `python3 -B run_examples.py` on macOS/Linux.
+## Where to start
 
-The runner checks both examples and normally removes its temporary report. To retain a report, create a new directory and use `--output-dir results-session-01`. Never overwrite source records or a previous report merely to make a command succeed.
+Download the [Python examples](https://mauriciotaguchi.com.br/blog/downloads/technical-examples.zip), extract them and open a terminal in the `csv-validation` directory. Use Python 3.11 or later. If needed, replace `python` with `py` on Windows or `python3` on macOS or Linux.
 
-## 2. Understand the input contract
+```sh
+python -B validate_sales.py sales_invalid.csv --output report.json
+```
 
-The exact columns are `sale_id,date,amount_brl`. An ID is nonempty, unique text: `0001` is not converted to `1`. Dates must match `YYYY-MM-DD` and exist in the calendar. Amounts are positive decimals with up to two fractional digits. The currency unit remains Brazilian reais; translating the material does not convert the dataset to dollars.
+The program prints the JSON and writes the same text to `report.json`. It returns exit code 1 for this file. If the report already exists, choose another name.
 
-Positivity is specific to this paid-sales demonstration. Refunds, adjustments and free transactions require a different business contract. Delimiters and decimal separators are explicit, not guessed.
+## Why the report starts with a date problem
 
-## 3. Explain the five diagnostics
+The validator checks individual records as it reads the file. It waits until the end to count repeated IDs. That puts the two duplicate warnings last, even though they refer to records 2 and 3.
 
-The problematic fixture has six records. ID `0002` occurs twice, producing two duplicate diagnostics. A date is impossible, an amount is missing and an amount is negative, producing the other three diagnostics. The validator does not silently decide which duplicate represents the legitimate sale.
+- Record 4 has `invalid_date`. February 30 looks like a date in the expected format, but it does not exist.
+- Record 5 has `required`. The amount is empty. I’d check the invoice before calculating an average.
+- Record 6 has `non_positive`. This file covers paid sales. A refund would need a separate rule.
+- Records 2 and 3 each have `duplicate_id`. The dates differ, and the second amount is R$20.10 higher.
 
-For a row-level issue, `record` gives the data row number, starting at 1 after the header. A header mismatch or an empty dataset is reported as record 0. `records_checked` gives the total number of data rows checked. `line_end` gives the last physical line read for the issue. A quoted field can span several lines. Reports omit raw cell values, but the source still needs appropriate access controls.
+The report gives record numbers and field names. The original values stay in the CSV.
 
-## 4. Interpret completion and exit codes
+## How to find a record
 
-Exit 0: the complete inspection found no violations of the checked rules. Exit 1: the validator found invalid data or an incomplete validation result. Exit 2: an operational problem prevented normal execution. Read the report's `complete` and `valid` fields rather than treating an exit code as a certification of business truth.
+Record 1 is the first sale after the header. Record 0 refers to the file as a whole, for instance an incorrect header. The field `line_end` tells you the final physical line of the record. A quoted field can span several lines, so record and line numbers can drift apart.
 
-The invalid fixture is expected to return 1. The runner checks that specific expectation and returns 0 only when the full demonstration behaves as documented. A skipped unit test is not an approved test.
+If a row contains the wrong number of fields, the validator reports `column_count` and skips the rest of that row. Its ID never enters the duplicate count. The [exercise sheet](https://mauriciotaguchi.com.br/blog/downloads/learning-plan.md) lets you reproduce that case with two rows.
 
-## 5. Rehearse the ten-slide sequence
+## Can I use the file?
 
-1. Introduce the limited question: is this CSV ready for this analysis?
-2. Distinguish opening a file from validating its data.
-3. Explain the contract before showing implementation.
-4. Inspect the six-record synthetic fixture in a text editor.
-5. Run the tests, valid fixture and invalid fixture.
-6. Interpret the JSON and codes 0, 1 and 2.
-7. Explain the 38 tests, including the eight output-safety regressions.
-8. State limits: 10 MiB, 100,000 records, IDs in memory and no business reconciliation.
-9. Explain how a reviewer should return to the source before correcting uncertain records.
-10. Close with the article, code and an invitation to reproduce the example.
+Check `complete` first. A value of `false` means the validator could not finish the inspection. In this sample, `complete` is true and `valid` is false. The validator finished reading the file and found problems.
 
-Use the presentation script as a rehearsal aid, not a statement that a talk has already happened. For a personal recording, call it a tutorial or technical demonstration.
+The program returns 0 when the file passes, 1 when the data fails a rule or the inspection is incomplete, and 2 when it encounters an operational problem such as an unavailable input file or an existing report path. If a write stops halfway through, the file may contain only part of the JSON.
 
-## 6. Questions to answer without reading
+## Rules for this export
 
-**Why not keep the first duplicate?** The file alone does not establish which record is authoritative. Both are flagged for an explicit decision.
+The header must be `sale_id,date,amount_brl`, in that order. The reader trims outer whitespace and keeps the order ID as text. It checks that the date exists and uses YYYY-MM-DD. Each paid order needs a positive amount with at most two decimal places. The command accepts files up to 10 MiB and checks up to 100,000 records.
 
-**Why use Decimal?** The example checks restricted decimal syntax and constructs Decimal directly from text, avoiding an intermediate binary float. This does not make every possible monetary rule correct.
+For an export that uses semicolons between fields and a decimal comma, specify both settings.
 
-**Why require a new report path?** Different names can refer to the same file through links. Exclusive creation rejects existing destinations and prevents overwriting. An interrupted new write can still be incomplete.
+```sh
+python -B validate_sales.py sales.csv --delimiter ";" --decimal-separator ","
+```
 
-**Does a successful test validate future data?** No. It provides evidence for the implementation and tested inputs. Future inputs and changed business rules need their own checks.
+## What would settle the question about 0002?
 
-**Why does undo create a new revision?** Content identity and operation history are different. Restoring old bytes can still be a new event. The teaching model does not verify concurrent database behavior.
-
-**What does an offline SDK check prove?** Controlled behavior with fixtures. It does not prove availability of the public API. A live run is a separate observation at a particular time.
-
-## 7. A safe practice exercise
-
-Make a new synthetic CSV rather than changing the original fixture. Add one impossible date, one extra column and an identifier with leading zeroes. Run the validator and explain each outcome. Do not invent corrections for real records when the source evidence is missing.
-
-Record the command, input version, expected behavior, actual behavior and any skipped tests. A small documented difference is more useful than an unexplained green result.
-
-## 8. Prepare an honest public demonstration
-
-Close private messages, personal files and terminals containing secrets. Use only the synthetic examples. Check audio, text size and screen capture before recording. Review the entire recording before publishing.
-
-A demonstration has not been recorded or delivered by the preparation of these files. Add a video link only after it exists. Add event details, an audience and feedback only after the activity actually takes place, with the relevant permissions.
-
-## References and materials
-
-Articles and downloads: https://mauriciotaguchi.com.br/blog/reproduce.html
-
-Python CSV: https://docs.python.org/3/library/csv.html
-
-Python Decimal: https://docs.python.org/3/library/decimal.html
-
-DataFlow receipt design: https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md
+I’d compare the order history with the two rows. If someone corrected the price on October 3, I’d ask which entry the monthly report should include. If the rows represent different orders, I’d ask why they share an ID. The [walkthrough](https://mauriciotaguchi.com.br/blog/csv-validation.html) shows how this choice changes the total.

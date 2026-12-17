@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What happens if I click Undo twice? — Maurício Taguchi</title>
-<meta name="description" content="I click Undo and lose my connection before the confirmation arrives. Someone else edits the file. If I retry the same request, what happens to their work?">
+<title>The restore succeeded. The reply got lost. — Maurício Taguchi</title>
+<meta name="description" content="I retried the request after someone else had edited the file. The receipt said revision 3, and revision 4 was still current.">
 <meta name="author" content="Maurício Taguchi">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="https://mauriciotaguchi.com.br/blog/data-revisions.html">
 <link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/data-revisions.html">
 <link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/data-revisions-pt.html">
-<meta property="og:title" content="What happens if I click Undo twice?">
-<meta property="og:description" content="I click Undo and lose my connection before the confirmation arrives. Someone else edits the file. If I retry the same request, what happens to their work?">
+<meta property="og:title" content="The restore succeeded. The reply got lost.">
+<meta property="og:description" content="I retried the request after someone else had edited the file. The receipt said revision 3, and revision 4 was still current.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://mauriciotaguchi.com.br/blog/data-revisions.html">
 <meta name="theme-color" content="#3148f6">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "What happens if I click Undo twice?", "description": "I click Undo and lose my connection before the confirmation arrives. Someone else edits the file. If I retry the same request, what happens to their work?", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/data-revisions.html", "datePublished": "2026-11-03", "dateModified": "2026-12-17"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "The restore succeeded. The reply got lost.", "description": "I retried the request after someone else had edited the file. The receipt said revision 3, and revision 4 was still current.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/data-revisions.html", "datePublished": "2026-11-03", "dateModified": "2026-12-17"}</script>
 <script src="edition.js"></script>
 <link rel="stylesheet" href="styles.css">
 <script src="/theme.js"></script>
@@ -37,61 +37,58 @@
 <main id="content">
 <header class="article-head">
 <a class="back" href="index.html">All articles</a>
-<h1>What happens if I click Undo twice?</h1>
-<p class="lead">I click Undo and lose my connection before the confirmation arrives. Someone else edits the file. If I retry the same request, what happens to their work?</p>
+<h1>The restore succeeded. The reply got lost.</h1>
+<p class="lead">I retried the request after someone else had edited the file. The receipt said revision 3, and revision 4 was still current.</p>
 <p class="byline">Maurício Taguchi · <time datetime="2026-11-03">3 November 2026</time> · Updated <time datetime="2026-12-17">17 December 2026</time></p>
 </header>
 <div class="reading">
 <aside class="toc" aria-label="Article contents">
 <strong>In this article</strong>
-<a href="#identities">Two revisions</a>
-<a href="#sequence">First request</a>
-<a href="#expected-version">New edits</a>
-<a href="#receipts">Retries</a>
-<a href="#run">Run it</a>
-<a href="#dataflow">DataFlow</a>
-<a href="#limits">Limits</a>
+<a href="#identities">History</a>
+<a href="#sequence">Request key</a>
+<a href="#run">Experiment</a>
+<a href="#dataflow">Interface</a>
 <a hreflang="en" href="reproduce.html#downloads">Learning resources</a>
 </aside>
 <article class="prose">
-<span id="identidades"></span><h2 id="identities">The same file appears twice</h2>
-<p>In my Python example the retry returns a receipt for revision 3. The other person’s edit stays in revision 4. At first that looks like the program has given me an out-of-date answer.</p>
+<span id="identidades"></span><h2 id="identities">What happened between attempts</h2>
+<p>Imagine undoing a transformation. The server saves the change, but your connection drops before the reply arrives. By the time the browser retries, a colleague has saved another edit.</p>
+<p>I built a small in-memory history in Python to explore that gap. Each row below represents a call to the model. The last two explain how the receipt and the screen can show different revision numbers.</p>
 <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Action</th><th scope="col">Current revision</th><th scope="col">Content</th></tr></thead><tbody><tr><td>Import the file</td><td>1</td><td><code>original</code></td></tr><tr><td>Transform the data</td><td>2</td><td><code>transformed</code></td></tr><tr><td>Restore the first version</td><td>3</td><td><code>original</code></td></tr><tr><td>Someone makes an edit</td><td>4</td><td><code>next change</code></td></tr><tr><td>Retry the restore request</td><td>4</td><td><code>next change</code></td></tr></tbody></table></div>
-<p>Look at revisions 1 and 3. I get the same SHA-256 digest for both because they contain the same bytes. Only the revision numbers tell me that I went through a transformation and came back to the original file.</p>
-<span id="sequencia"></span><h2 id="sequence">The confirmation I missed</h2>
-<p>Here’s the first half of the example. I import the file, change it and then ask to restore revision 1 while I’m looking at revision 2.</p>
+<p>Revisions 1 and 3 contain the same bytes and have the same SHA-256 digest. The revision numbers let me distinguish the file I imported from the copy the restore created.</p>
+<span id="sequencia"></span><h2 id="sequence">One key for both attempts</h2>
+<p>When I request a restore, I specify the content I want back (revision 1), the version I’m looking at (revision 2) and a key to identify the request.</p>
 <pre tabindex="0"><code>from revision_demo import History
 
 history = History(b'original')
 history.apply(b'transformed', expected=1)
 receipt = history.restore(1, expected=2, key='restore-001')</code></pre>
-<p>The server in this scenario finishes the operation. Its receipt records the previous revision (2), the result (3) and the source of the restored content (1). Now imagine losing that response on the way back to the browser.</p>
-<span id="expectativa"></span><h2 id="expected-version">Another edit arrives</h2>
-<p>The next person sees revision 3 and saves a change. If I open an old tab and issue a <em>new</em> restore request with <code>expected=2</code>, I get a <code>Conflict</code>. I need to read revision 4 before deciding whether I still want to restore the file.</p>
-<span id="recibos"></span><h2 id="receipts">Why I look up the receipt first</h2>
-<p>For a retry I send the original key and arguments again. The example checks for a matching receipt before comparing my expected revision to the current one.</p>
+<p>The model creates revision 3 and stores the receipt under <code>restore-001</code>. To simulate the lost reply, I set that receipt aside and make the next edit.</p>
+<span id="expectativa"></span><span id="expected-version"></span>
 <pre tabindex="0"><code>history.apply(b'next change', expected=3)
 replay = history.restore(1, expected=2, key='restore-001')
 assert replay == receipt
 assert replay.result_revision == 3
 assert history.head.revision == 4</code></pre>
-<p>Reversing those checks would tell me that my request failed, even though it already succeeded. Reusing the same key with different arguments also raises a conflict. That prevents a second operation from picking up the first one’s receipt.</p>
-<span id="executar"></span><h2 id="run">Try breaking the retry</h2>
-<p>Save these files together. In that folder, run the following commands with Python 3.11 or later.</p>
+<span id="recibos"></span><h3 id="receipts">Why the order of checks matters</h3>
+<p>On the retry, the program looks up the key first. The target and expected revisions match the original request, so it returns the saved receipt. Revision 4 stays in place. That’s what idempotency buys me here.</p>
+<p>If I checked the current revision first, the comparison between 2 and 4 would fail. I’d end up reporting an error for a restore that had already succeeded.</p>
+<span id="executar"></span><h2 id="run">Change just the key</h2>
+<p>Save the files in one folder and run these commands there with Python 3.11 or later.</p>
 <div class="downloads"><a download href="exemplos/revisoes/revision_demo.py">Python example</a>
 <a download href="exemplos/revisoes/test_revision_demo.py">Tests</a>
 <a download href="exemplos/revisoes/README.md">README</a></div>
 <pre tabindex="0"><code>python -B -m unittest -v
 python -B revision_demo.py</code></pre>
-<p>The eight tests exercise the model. The demo prints this line.</p>
+<p>The first command runs eight tests. The second prints the result of the example.</p>
 <pre tabindex="0"><code>Restored original content as revision 3; replay kept head at revision 4.</code></pre>
-<p>In a copy of the demo, change only the key on the <code>replay</code> line to <code>restore-002</code>. The program now sees a new request based on revision 2 and rejects it.</p>
-<p><a download href="downloads/technical-examples.zip">Download both Python examples as a ZIP</a></p>
-<h2 id="dataflow">What I would show in the interface</h2>
-<p>I’d put “Restored revision 1 as revision 3” in the activity log and “Viewing revision 4” above the table. Using the receipt to refresh the revision label would send the reader back to an older version.</p>
-<p>I wrote this in-memory model to isolate that decision. The <a href="https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md">DataFlow audit notes</a> describe how the application handles operation receipts.</p>
-<span id="limites"></span><h2 id="limits">What a restart would cost</h2>
-<p>Stop this process and both the history and its receipts disappear. For a shared service I’d scope each key to its user and dataset, check permissions and store the revision and receipt in one database transaction. I’d also test two simultaneous retries and a crash just after commit. The little Python example runs one call at a time.</p>
+<p>In a copy of <code>revision_demo.py</code>, change <code>restore-001</code> to <code>restore-002</code> only on the line starting with <code>replay =</code>. Run that copy. You’ll get a <code>Conflict</code> because the model sees a new request based on revision 2. The current revision is already 4.</p>
+<p>This is where an automatic retry can differ from clicking Undo twice. If each click generates a fresh key, the second click counts as a separate request. Reusing the original key with different arguments also raises a conflict.</p>
+<p><a download href="downloads/technical-examples.zip">Download both Python examples (ZIP)</a></p>
+<h2 id="dataflow">What the reader sees</h2>
+<p>I’d put “Restored revision 1 as revision 3” in the activity log and “Viewing revision 4” above the table. Using the receipt number in both places would make it look as if my colleague’s edit had disappeared.</p>
+<span id="limites"></span><p id="limits">The model handles one call at a time and loses its data when the process exits. In a shared service I’d store the revision and receipt in one transaction and scope the key to the user and dataset. Next I’d stop the process just after the commit, restart it and try the same request again.</p>
+<p>The <a href="https://github.com/MauricioTaguchi/data-analytics-platform/blob/main/docs/AUDIT_RECEIPTS.md">DataFlow audit notes</a> describe how the application handles receipts. The Python model here is a standalone example.</p>
 </article>
 </div>
 </main>

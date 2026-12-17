@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which sale should I keep when two rows share an ID? — Maurício Taguchi</title>
-<meta name="description" content="A Python check for a CSV that opens just fine and gives me two different sales totals.">
+<title>Two sales share an ID. Which one belongs in the report? — Maurício Taguchi</title>
+<meta name="description" content="After I removed duplicates, the total came to R$209.90. I ran the same check on the same three sales in reverse order and got R$230.00.">
 <meta name="author" content="Maurício Taguchi">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="https://mauriciotaguchi.com.br/blog/csv-validation.html">
 <link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/csv-validation.html">
 <link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/csv-validation-pt.html">
-<meta property="og:title" content="Which sale should I keep when two rows share an ID?">
-<meta property="og:description" content="A Python check for a CSV that opens just fine and gives me two different sales totals.">
+<meta property="og:title" content="Two sales share an ID. Which one belongs in the report?">
+<meta property="og:description" content="After I removed duplicates, the total came to R$209.90. I ran the same check on the same three sales in reverse order and got R$230.00.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://mauriciotaguchi.com.br/blog/csv-validation.html">
 <meta name="theme-color" content="#3148f6">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Which sale should I keep when two rows share an ID?", "description": "A Python check for a CSV that opens just fine and gives me two different sales totals.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/csv-validation.html", "datePublished": "2026-11-03", "dateModified": "2026-12-17"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Two sales share an ID. Which one belongs in the report?", "description": "After I removed duplicates, the total came to R$209.90. I ran the same check on the same three sales in reverse order and got R$230.00.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "en", "url": "https://mauriciotaguchi.com.br/blog/csv-validation.html", "datePublished": "2026-11-03", "dateModified": "2026-12-17"}</script>
 <script src="edition.js"></script>
 <link rel="stylesheet" href="styles.css">
 <script src="/theme.js"></script>
@@ -37,36 +37,34 @@
 <main id="content">
 <header class="article-head">
 <a class="back" href="index.html">All articles</a>
-<h1>Which sale should I keep when two rows share an ID?</h1>
-<p class="lead">A Python check for a CSV that opens just fine and gives me two different sales totals.</p>
+<h1>Two sales share an ID. Which one belongs in the report?</h1>
+<p class="lead">After I removed duplicates, the total came to R$209.90. I ran the same check on the same three sales in reverse order and got R$230.00.</p>
 <p class="byline">Maurício Taguchi · <time datetime="2026-11-03">3 November 2026</time> · Updated <time datetime="2026-12-17">17 December 2026</time></p>
 </header>
 <div class="reading">
 <aside class="toc" aria-label="Article contents">
 <strong>In this article</strong>
-<a href="#problem">Two totals</a>
-<a href="#contract">Sales rules</a>
-<a href="#run">Run the check</a>
-<a href="#interpret">Read the report</a>
-<a href="#design">Parsing choices</a>
-<a href="#tests">Tests</a>
-<a href="#limits">Next step</a>
+<a href="#problem">Three sales</a>
+<a href="#run">Files and commands</a>
+<a href="#interpret">Five warnings</a>
+<a href="#tests">An extra field</a>
+<a href="#design">CSV format</a>
 <a hreflang="en" href="reproduce.html#downloads">Learning resources</a>
 </aside>
 <article class="prose">
-<span id="problema"></span><h2 id="problem">A R$20.10 decision</h2>
-<p>These are the first three sales in a small file I made for this exercise. Look at the last two rows.</p>
+<span id="problema"></span><h2 id="problem">Order 0002</h2>
+<p>Here are the first three sales in a test file. The R$150.00 order appears once. The next two share an ID, but both the date and the amount change.</p>
 <pre tabindex="0"><code>sale_id,date,amount_brl
 0001,2026-10-01,150.00
 0002,2026-10-02,59.90
 0002,2026-10-03,80.00</code></pre>
-<p>If I keep the first sale marked <code>0002</code>, my subtotal is R$209.90. If I keep the last one, it’s R$230.00. Sorting the spreadsheet in reverse order before removing duplicates would change the answer by R$20.10.</p>
-<p>The date changed along with the amount. Was the second entry a correction? Did two sales get the same ID? I’d ask whoever exported the file to look up both transactions. In the meantime my validator flags both rows and leaves the CSV alone.</p>
-<span id="contrato"></span><h2 id="contract">What counts as a paid sale?</h2>
-<p>I’m checking a file of paid orders. Each sale needs a unique ID, a calendar date in <code>YYYY-MM-DD</code> format and a positive amount with at most two decimal places. The three headers must appear in the order shown above.</p>
-<p>That last rule about amounts depends on the report. A negative number might be a perfectly good refund. I’d want a transaction type before including refunds in this total.</p>
-<span id="executar"></span><h2 id="run">Try the two files</h2>
-<p>Save these five files in one folder. Open a terminal there and use Python 3.11 or later. On Windows you can use <code>py</code> if that’s your Python launcher.</p>
+<p>To reproduce the difference, use just these three sales. Select the whole table, open Remove Duplicates and choose <strong>only <code>sale_id</code></strong> as the key. Keep the first occurrence of each ID.</p>
+<ul><li>In the order shown, the R$59.90 sale survives. Add R$150.00 and the total is R$209.90.</li>
+<li>Start over with all three sales. Reverse the rows, leaving the header in place, and remove duplicates again. This time the first occurrence of <code>0002</code> is worth R$80.00, bringing the total to R$230.00.</li></ul>
+<p>Choose all three columns as the key and the spreadsheet keeps every sale. No two rows are identical.</p>
+<p>The R$20.10 difference might be a correction to the October 2 order. Two separate sales might also have been assigned the same ID. Until I can check the order history, I’d flag both rows. That’s what I wrote the Python validator to do.</p>
+<span id="executar"></span><h2 id="run">Checking the full file</h2>
+<p>The sample contains six records. Save these five files in one folder, open a terminal there and use Python 3.11 or later.</p>
 <div class="downloads"><a download href="exemplos/validacao-csv/validate_sales.py">Validator</a>
 <a download href="exemplos/validacao-csv/test_validate_sales.py">Validation tests</a>
 <a download href="exemplos/validacao-csv/test_output_safety.py">File safety tests</a>
@@ -75,22 +73,25 @@
 <pre tabindex="0"><code>python -m unittest -v
 python validate_sales.py sales_valid.csv
 python validate_sales.py sales_invalid.csv --output report.json</code></pre>
-<p>The first CSV passes. The last command writes <code>report.json</code> and exits with code 1. That’s the result I expect for this sample. Pick a fresh filename for the next run. The validator refuses to overwrite an existing file or link and returns 2 for an operational failure.</p>
-<span id="interpretar"></span><h2 id="interpret">Six records, five warnings</h2>
-<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Record</th><th scope="col">Code</th><th scope="col">Why it failed</th></tr></thead><tbody><tr><td>2, 3</td><td><code>duplicate_id</code></td><td>ID 0002 appears twice.</td></tr><tr><td>4</td><td><code>invalid_date</code></td><td>February has no 30th day.</td></tr><tr><td>5</td><td><code>required</code></td><td>The amount is blank.</td></tr><tr><td>6</td><td><code>non_positive</code></td><td>The amount is −10.00.</td></tr></tbody></table></div>
-<p>The first entry in this table accounts for two warnings. With just one, a reviewer might assume the other sale was correct by default.</p>
-<p>In the JSON, <code>record</code> starts at 1 after the header. A problem with the header or an empty dataset gets 0. I keep <code>line_end</code> too, because one quoted field can cover several physical lines. The report leaves the original field values out.</p>
-<p>Check <code>complete</code> before using <code>records_checked</code>. A parsing error can stop the run halfway. I only pass the file on when <code>valid</code> is true.</p>
-<span id="decisoes"></span><h2 id="design">Keep the zeros in 0002</h2>
-<p>Python’s <a href="https://docs.python.org/3/library/csv.html">csv reader</a> gives me text. I strip spaces at the edges but leave each ID as text, so <code>0002</code> and <code>2</code> stay distinct. I collect the positions of each ID and report all occurrences after reading the file.</p>
-<p>For money I check the format first, then pass the text directly to <a href="https://docs.python.org/3/library/decimal.html">Decimal</a>. This keeps currency signs, thousands separators and scientific notation out of this particular import.</p>
-<p>The default file uses commas between fields and a decimal point. If your export is named <code>sales.csv</code> and uses a semicolon between fields and a decimal comma, run this instead.</p>
+<p>The first command runs 39 tests. The check on <code>sales_valid.csv</code> succeeds with exit code 0. The last command writes <code>report.json</code> and exits with 1, the expected result for the invalid sample. Choose a new output name on the next run. If the destination already exists, the program leaves it alone and exits with 2.</p>
+<span id="interpretar"></span><h2 id="interpret">Where the five warnings come from</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Record</th><th scope="col">Code</th><th scope="col">Why it failed</th></tr></thead><tbody><tr><td>2, 3</td><td><code>duplicate_id</code></td><td>ID 0002 appears twice.</td></tr><tr><td>4</td><td><code>invalid_date</code></td><td>February 30 is not a valid date.</td></tr><tr><td>5</td><td><code>required</code></td><td>The amount is blank.</td></tr><tr><td>6</td><td><code>non_positive</code></td><td>The amount is −10.00.</td></tr></tbody></table></div>
+<p>The first row of the table covers two warnings, one per occurrence of <code>0002</code>. In the JSON report, <code>record</code> counts from 1 after the header. If a quoted field spans several lines, I use <code>line_end</code> to locate the last line of that record.</p>
+<span id="contrato"></span><h3 id="contract">A negative amount needs context</h3>
+<p>For this file I assumed each row represents a paid order with a unique ID, a valid date and a positive amount. That rules out the last entry of −R$10.00. If the export included refunds, I’d ask for a transaction type before applying that rule.</p>
+<span id="testes"></span><h2 id="tests">One extra field changes the diagnosis</h2>
+<p>I took the two rows for <code>0002</code> and added a field to the second one.</p>
+<pre tabindex="0"><code>sale_id,date,amount_brl
+0002,2026-10-02,59.90
+0002,2026-10-03,80.00,extra</code></pre>
+<p>Now the validator returns <strong>just one warning</strong>, <code>column_count</code>. It expects three fields per record. When it finds four, it reports the error and skips that row before counting IDs. Only one <code>0002</code> reaches the duplicate check. Delete <code>,extra</code> and both <code>duplicate_id</code> warnings return.</p>
+<p>In both cases the reader reaches the end of the file, so <code>complete</code> is true. The file still fails validation. That’s why I check <code>valid</code> before passing the data to the dashboard.</p>
+<span id="decisoes"></span><h2 id="design">Reading decimal commas</h2>
+<p>If the spreadsheet exports <code>sales.csv</code> with semicolons between fields and amounts like <code>59,90</code>, I use these options.</p>
 <pre tabindex="0"><code>python validate_sales.py sales.csv --delimiter ";" --decimal-separator ","</code></pre>
-<span id="testes"></span><h2 id="tests">What I check before changing a rule</h2>
-<p>The 38 tests cover cases such as leap days, quoted delimiters, missing columns and unsafe output paths. I also compare the file hashes before and after a run. If a check changes the original, I lose the evidence I need to investigate it.</p>
-<span id="limites"></span><h2 id="limits">Where the check stops</h2>
-<p>The script holds IDs in memory and limits the input to 10 MiB and 100,000 records. It can’t tell me which entry for <code>0002</code> belongs on the dashboard. For that, I still need the order history. I’d keep this batch out of the published report until I can reconcile it.</p>
-<p><a href="reproduce.html">Run both Python examples and inspect the results</a></p>
+<p>Python’s <a href="https://docs.python.org/3/library/csv.html">CSV reader</a> returns strings. I trim surrounding spaces and keep the leading zeros so <code>0002</code> and <code>2</code> remain distinct. For amounts, I allow up to two decimal places and convert the text with <a href="https://docs.python.org/3/library/decimal.html">Decimal</a>. This format excludes currency symbols and thousands separators.</p>
+<span id="limites"></span><p id="limits">The validator keeps the positions of IDs in memory. I limited this version to files of up to 10 MiB and 100,000 records.</p>
+<p><a href="reproduce.html">Run both Python examples and check the results</a></p>
 </article>
 </div>
 </main>

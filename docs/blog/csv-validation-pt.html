@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duas vendas com o mesmo código. Qual delas entra no relatório? — Maurício Taguchi</title>
-<meta name="description" content="Montei um CSV que abre normalmente na planilha, mas dá dois totais diferentes dependendo de como eu removo as duplicatas.">
+<meta name="description" content="Depois de remover as duplicatas, cheguei a R$ 209,90. Quando repeti a operação com as três vendas na ordem inversa, o total subiu para R$ 230,00.">
 <meta name="author" content="Maurício Taguchi">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="https://mauriciotaguchi.com.br/blog/csv-validation-pt.html">
 <link rel="alternate" hreflang="en" href="https://mauriciotaguchi.com.br/blog/csv-validation.html">
 <link rel="alternate" hreflang="pt-BR" href="https://mauriciotaguchi.com.br/blog/csv-validation-pt.html">
 <meta property="og:title" content="Duas vendas com o mesmo código. Qual delas entra no relatório?">
-<meta property="og:description" content="Montei um CSV que abre normalmente na planilha, mas dá dois totais diferentes dependendo de como eu removo as duplicatas.">
+<meta property="og:description" content="Depois de remover as duplicatas, cheguei a R$ 209,90. Quando repeti a operação com as três vendas na ordem inversa, o total subiu para R$ 230,00.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://mauriciotaguchi.com.br/blog/csv-validation-pt.html">
 <meta name="theme-color" content="#3148f6">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Duas vendas com o mesmo código. Qual delas entra no relatório?", "description": "Montei um CSV que abre normalmente na planilha, mas dá dois totais diferentes dependendo de como eu removo as duplicatas.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/csv-validation-pt.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Duas vendas com o mesmo código. Qual delas entra no relatório?", "description": "Depois de remover as duplicatas, cheguei a R$ 209,90. Quando repeti a operação com as três vendas na ordem inversa, o total subiu para R$ 230,00.", "author": {"@type": "Person", "name": "Maurício Taguchi"}, "inLanguage": "pt-BR", "url": "https://mauriciotaguchi.com.br/blog/csv-validation-pt.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17"}</script>
 <script src="edition.js"></script>
 <link rel="stylesheet" href="styles.css">
 <script src="/theme.js"></script>
@@ -38,35 +38,33 @@
 <header class="article-head">
 <a class="back" href="index-pt.html">Todos os artigos</a>
 <h1>Duas vendas com o mesmo código. Qual delas entra no relatório?</h1>
-<p class="lead">Montei um CSV que abre normalmente na planilha, mas dá dois totais diferentes dependendo de como eu removo as duplicatas.</p>
+<p class="lead">Depois de remover as duplicatas, cheguei a R$ 209,90. Quando repeti a operação com as três vendas na ordem inversa, o total subiu para R$ 230,00.</p>
 <p class="byline">Maurício Taguchi · <time datetime="2026-12-17">17 de dezembro de 2026</time></p>
 </header>
 <div class="reading">
 <aside class="toc" aria-label="Índice do artigo">
 <strong>Neste artigo</strong>
-<a href="#problem">Dois totais</a>
-<a href="#contract">Regras da base</a>
-<a href="#run">Como rodar</a>
-<a href="#interpret">Relatório</a>
-<a href="#design">Leitura do CSV</a>
-<a href="#tests">Testes</a>
-<a href="#limits">Próximo passo</a>
+<a href="#problem">As três vendas</a>
+<a href="#run">Arquivos e comandos</a>
+<a href="#interpret">Cinco avisos</a>
+<a href="#tests">Uma coluna a mais</a>
+<a href="#design">Formato do CSV</a>
 <a hreflang="en" href="reproduce.html#downloads">Materiais em inglês</a>
 </aside>
 <article class="prose">
-<span id="problema"></span><h2 id="problem">Uma diferença de R$ 20,10</h2>
-<p>Estas são as três primeiras vendas do arquivo que criei para o teste. Repare nas duas últimas linhas.</p>
+<span id="problema"></span><h2 id="problem">O pedido 0002</h2>
+<p>Estas são as três primeiras vendas de um arquivo de teste. O pedido de R$ 150,00 aparece uma vez. As duas vendas seguintes têm o mesmo código, mas a data e o valor mudam.</p>
 <pre tabindex="0"><code>sale_id,date,amount_brl
 0001,2026-10-01,150.00
 0002,2026-10-02,59.90
 0002,2026-10-03,80.00</code></pre>
-<p>Se eu ficar com a primeira ocorrência do código <code>0002</code>, a soma dá R$ 209,90. Se eu ficar com a última, dá R$ 230,00. Bastaria inverter a ordem da planilha antes de remover as duplicatas para aumentar o total em R$ 20,10.</p>
-<p>A data também mudou. Será que alguém corrigiu a venda do dia 2 no dia seguinte? Ou duas vendas receberam o mesmo código? Eu pediria a quem exportou a base que conferisse os dois pedidos. Até lá, o validador aponta as duas linhas e preserva o arquivo original.</p>
-<span id="contrato"></span><h2 id="contract">O que entra como venda paga?</h2>
-<p>Para esta base, considerei só pedidos pagos. Cada venda precisa de um código único, de uma data válida no formato <code>AAAA-MM-DD</code> e de um valor positivo com até duas casas decimais. O programa espera as três colunas na ordem do exemplo.</p>
-<p>Essa regra de valor depende do relatório. Um lançamento de −R$ 10,00 pode ser um estorno legítimo. Se a base também incluir estornos, eu pediria uma coluna com o tipo de operação antes de calcular o total.</p>
-<span id="executar"></span><h2 id="run">Teste os dois arquivos</h2>
-<p>Salve estes cinco arquivos na mesma pasta. Abra o terminal nessa pasta e use o Python 3.11 ou superior. No Windows, dependendo da instalação, o comando pode ser <code>py</code> em vez de <code>python</code>.</p>
+<p>Para reproduzir a diferença, use só essas três vendas. Selecione a tabela inteira e, na opção de remover duplicatas, marque <strong>apenas <code>sale_id</code></strong> como chave. Mantenha a primeira ocorrência de cada código.</p>
+<ul><li>Na ordem acima, fica a venda de R$ 59,90. Com os R$ 150,00, o total dá R$ 209,90.</li>
+<li>Volte às três vendas originais e inverta a ordem das linhas, deixando o cabeçalho no lugar. Agora a primeira venda com o código <code>0002</code> vale R$ 80,00. A soma sobe para R$ 230,00.</li></ul>
+<p>Se marcar as três colunas como chave, a planilha mantém todas as vendas. Nenhuma linha é idêntica à outra.</p>
+<p>Os R$ 20,10 de diferença podem ser uma correção no pedido do dia 2. Também é possível que duas vendas tenham recebido o mesmo código. Até conseguir conferir o histórico na origem, prefiro sinalizar as duas linhas. Foi essa a regra que usei no validador em Python.</p>
+<span id="executar"></span><h2 id="run">Como testar os dois arquivos</h2>
+<p>A amostra tem seis registros. Para fazer a conferência, salve estes cinco arquivos na mesma pasta e abra o terminal nela. Use o Python 3.11 ou superior.</p>
 <div class="downloads"><a download href="exemplos/validacao-csv/validate_sales.py">Validador</a>
 <a download href="exemplos/validacao-csv/test_validate_sales.py">Testes de validação</a>
 <a download href="exemplos/validacao-csv/test_output_safety.py">Testes de gravação</a>
@@ -75,22 +73,25 @@
 <pre tabindex="0"><code>python -m unittest -v
 python validate_sales.py sales_valid.csv
 python validate_sales.py sales_invalid.csv --output report.json</code></pre>
-<p>O primeiro CSV passa na validação. Para o segundo, o programa grava <code>report.json</code> e termina com o código 1, que indica problemas nos dados. Se for repetir o teste, escolha outro nome para o relatório. O programa se recusa a sobrescrever um arquivo ou link existente e devolve 2 em caso de falha na execução.</p>
-<span id="interpretar"></span><h2 id="interpret">Seis registros e cinco avisos</h2>
-<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Registro</th><th scope="col">Aviso</th><th scope="col">Motivo</th></tr></thead><tbody><tr><td>2, 3</td><td><code>duplicate_id</code></td><td>O ID 0002 aparece duas vezes.</td></tr><tr><td>4</td><td><code>invalid_date</code></td><td>O dia 30 de fevereiro não existe.</td></tr><tr><td>5</td><td><code>required</code></td><td>Faltou o valor da venda.</td></tr><tr><td>6</td><td><code>non_positive</code></td><td>O valor é −10,00.</td></tr></tbody></table></div>
-<p>A primeira linha da tabela vale por dois avisos. Se eu marcasse só a segunda ocorrência, daria a impressão de que já conferi a primeira.</p>
-<p>No relatório, <code>record</code> começa em 1 depois do cabeçalho. O zero indica um problema no cabeçalho ou a ausência de registros. Guardei também a linha em que o registro termina, <code>line_end</code>, porque um campo entre aspas pode ocupar várias linhas. Os valores originais dos campos ficam fora do relatório.</p>
-<p>Antes de usar a contagem de registros em <code>records_checked</code>, olho o campo <code>complete</code>. Uma falha na leitura pode ter interrompido a validação. Só encaminho a base para a etapa seguinte se <code>valid</code> for verdadeiro.</p>
-<span id="decisoes"></span><h2 id="design">Por que guardei os zeros de 0002</h2>
-<p>O <a href="https://docs.python.org/pt-br/3/library/csv.html">leitor de CSV do Python</a> me entrega texto. Removo os espaços das pontas e mantenho o código como texto. Assim, <code>0002</code> e <code>2</code> continuam distintos. Guardo as posições de cada código para conseguir apontar todas as repetições no final da leitura.</p>
-<p>Para dinheiro, verifico o formato antes de converter o texto com <a href="https://docs.python.org/pt-br/3/library/decimal.html">Decimal</a>. Neste arquivo, a regra exclui símbolos de moeda, separadores de milhar e notação científica.</p>
-<p>A amostra usa vírgula entre campos e ponto nos valores. Se a sua planilha gerar um arquivo chamado <code>sales.csv</code> com ponto e vírgula entre os campos e vírgula decimal, execute este comando.</p>
+<p>O primeiro comando roda 39 testes. O arquivo <code>sales_valid.csv</code> passa na validação e o processo termina com o código 0. Já o último comando grava <code>report.json</code> e termina com 1, o resultado esperado para o arquivo com erros. Para repetir a validação, escolha outro nome para o relatório. Se o destino já existir, o programa preserva o arquivo e retorna 2.</p>
+<span id="interpretar"></span><h2 id="interpret">Por que o relatório tem cinco avisos</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Registro</th><th scope="col">Aviso</th><th scope="col">Motivo</th></tr></thead><tbody><tr><td>2, 3</td><td><code>duplicate_id</code></td><td>O código 0002 aparece duas vezes.</td></tr><tr><td>4</td><td><code>invalid_date</code></td><td>O dia 30 de fevereiro não existe.</td></tr><tr><td>5</td><td><code>required</code></td><td>Faltou o valor da venda.</td></tr><tr><td>6</td><td><code>non_positive</code></td><td>O valor é −10,00.</td></tr></tbody></table></div>
+<p>A primeira linha da tabela reúne dois avisos, um por ocorrência de <code>0002</code>. No JSON, <code>record</code> conta os registros a partir de 1, depois do cabeçalho. Para localizar o fim de um registro que ocupa várias linhas, uso <code>line_end</code>.</p>
+<span id="contrato"></span><h3 id="contract">O valor negativo precisa de contexto</h3>
+<p>Considerei apenas pedidos pagos, cada um com código único, data válida e valor positivo. Isso exclui o lançamento de −R$ 10,00 no último registro. Se o arquivo misturasse vendas e estornos, eu pediria uma coluna com o tipo de operação antes de aplicar essa regra.</p>
+<span id="testes"></span><h2 id="tests">Uma coluna a mais muda o diagnóstico</h2>
+<p>Em outro arquivo, mantive só as duas vendas de código <code>0002</code> e acrescentei um campo à última.</p>
+<pre tabindex="0"><code>sale_id,date,amount_brl
+0002,2026-10-02,59.90
+0002,2026-10-03,80.00,extra</code></pre>
+<p>O resultado mudou para <strong>um único aviso</strong>, <code>column_count</code>. O programa exige três campos por registro. Quando encontra quatro, aponta o problema e pula aquela linha antes de contar os códigos. Só um <code>0002</code> chega à verificação de duplicidade. Apague <code>,extra</code> e os dois avisos de <code>duplicate_id</code> voltam.</p>
+<p>Nos dois casos a leitura termina e <code>complete</code> fica verdadeiro. O arquivo continua inválido. Por isso, antes de usar os dados no painel, confiro o campo <code>valid</code>.</p>
+<span id="decisoes"></span><h2 id="design">Se a planilha usar vírgula decimal</h2>
+<p>Para ler o arquivo <code>sales.csv</code> com ponto e vírgula entre os campos e valores como <code>59,90</code>, uso estes parâmetros.</p>
 <pre tabindex="0"><code>python validate_sales.py sales.csv --delimiter ";" --decimal-separator ","</code></pre>
-<span id="testes"></span><h2 id="tests">O que confiro antes de mudar uma regra</h2>
-<p>Entre os 38 testes estão casos de ano bissexto, separadores dentro de aspas, colunas ausentes e tentativas de gravação em locais indevidos. Também comparo o hash do arquivo antes e depois de rodar o programa. Se a validação mexer na base, perco a referência para investigar o erro.</p>
-<span id="limites"></span><h2 id="limits">O que ainda preciso conferir</h2>
-<p>O programa mantém os códigos em memória e aceita até 10 MiB e 100 mil registros. No caso do <code>0002</code>, a resposta ainda depende do histórico dos pedidos. Eu deixaria esse lote fora do painel até conferir as duas vendas na origem.</p>
-<p><a href="reproduce.html" hreflang="en">Roteiro para executar os dois exemplos em Python e conferir os resultados (em inglês)</a></p>
+<p>O <a href="https://docs.python.org/pt-br/3/library/csv.html">leitor de CSV</a> devolve texto. Removo os espaços nas pontas e preservo os zeros do código, para que <code>0002</code> e <code>2</code> continuem distintos. Para o valor, aceito até duas casas decimais e converto o texto com <a href="https://docs.python.org/pt-br/3/library/decimal.html">Decimal</a>. A amostra não usa símbolo de moeda nem separador de milhar.</p>
+<span id="limites"></span><p id="limits">O programa guarda as posições dos códigos em memória. Limitei esta versão a arquivos de até 10 MiB e 100 mil registros.</p>
+<p><a href="reproduce.html" hreflang="en">Executar os dois exemplos em Python e conferir os resultados (guia em inglês)</a></p>
 </article>
 </div>
 </main>

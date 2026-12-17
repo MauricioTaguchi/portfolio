@@ -1,49 +1,52 @@
-# Presentation script: Is your CSV ready for analysis?
+# Two sales share an ID. Which one counts?
 
-Maurício Taguchi · Rehearsal material, not a record of a delivered presentation.
+Maurício Taguchi
 
-Suggested running time for your own demonstration: 10–15 minutes.
+## 1. Two sales share an ID. Which one counts?
 
-## Slide 1 — Is your CSV ready for analysis?
+Two rows in this sample share the code 0002. One lists a sale of R$59.90 on October 2. The other lists R$80.00 on October 3. Would you keep the first row, the last row or both? I’d start by checking what each choice does to the total.
 
-Hello, I’m Maurício Taguchi. I’ll show a small check you can run before using a CSV in a dashboard. This example uses synthetic data and the Python standard library. The goal is not to clean everything automatically, but to produce a diagnosis someone else can reproduce. Present a solo recording as a tutorial, not as an event talk.
+## 2. A R$20.10 difference in three rows
 
-## Slide 2 — Opening is not validating.
+I’m using just the first three orders. If I select only sale_id as the duplicate key and keep the first occurrence, I get R$209.90. Reversing the order of the rows first gives me R$230.00. If I compare all the columns, the two dates and amounts differ, so both rows stay in the file.
 
-Distinguish being able to open a file from trusting the analysis. A duplicate may count a sale twice, an impossible date can break grouping, and an empty amount can be skipped in aggregation. These are illustrative risks, not measured client results. Invite the audience to consider which cases they have encountered.
+## 3. Rules for the paid orders file
 
-## Slide 3 — Start with the contract.
+The header has to match these three names in this order. I read IDs as text so that 0002 stays distinct from 2. For the amount, I check the format first and pass the text to Decimal. The example uses Brazilian reais.
 
-Explain the contract before the code. ID 0001 remains text. The date must match the format and exist in the calendar. amount_brl represents Brazilian reais, not dollars. Positive amounts model paid sales in this example; refunds need a different contract. Outer whitespace is ignored for validation only; no source data is rewritten.
+Python references
+https://docs.python.org/3/library/csv.html
+https://docs.python.org/3/library/decimal.html
 
-## Slide 4 — Small input. Visible problems.
+## 4. The six rows in sales_invalid.csv
 
-Open sales_invalid.csv in a text editor, not a spreadsheet that may convert identifiers. There are six records. ID 0002 appears twice. February 30 does not exist. One amount is missing and another is negative. Both duplicate occurrences are flagged, which is why the report has five diagnostics. Do not silently choose which duplicate to keep.
+The two entries for 0002 account for two warnings. Farther down, February 30 is impossible, one amount is missing and the last amount is negative. I’d check whether the last row belongs in a separate file of refunds.
 
-## Slide 5 — Three commands to start.
+## 5. Running the validator
 
-Open a terminal inside the csv-validation folder in the downloaded package. Check the Python version. Run the tests, then the valid and invalid fixtures. On PowerShell, inspect $LASTEXITCODE immediately after each command. The invalid fixture intentionally returns 1. Use a new report name: existing files, symbolic links and hard links are refused with code 2. Exclusive creation prevents overwriting but is not crash-safe atomic publication.
+Extract technical-examples.zip and open a terminal in csv-validation. Replace python with py or python3 if you use one of those commands to start Python. The first command runs 39 CSV tests. The next two check the sample files. Open report.json to see the five warnings. The output file must be new. If it already exists, Python refuses to overwrite it.
 
-## Slide 6 — Read the result, not just the code.
+Python file modes
+https://docs.python.org/3/library/functions.html#open
 
-Open the generated JSON. Distinguish valid from complete: a complete read can still find invalid records, while an incomplete inspection is not approval. For a row-level issue, record gives the data row number, starting at 1 after the header. The records_checked field gives the total checked. A quoted field can span several lines, so line_end gives the last physical line read for the issue. The report omits raw cell values. The runner knows the invalid fixture should exit with 1 and checks that expectation.
+## 6. What the exit codes mean
 
-## Slide 7 — Test what can go wrong, too.
+With exit code 1, look at complete in the JSON. In this example it’s true because the validator read all six records. The file still fails the rules. With code 2, read the error message. The input might be missing or the report name might already be in use.
 
-The CSV suite contains 38 tests. Explain two behaviors: all duplicate occurrences are flagged, and the input hash remains unchanged. The eight output-safety regressions exercise existing destinations and links. Link-related tests may be skipped on systems that do not permit them; report the actual count. Tests describe this implementation and these inputs, not every possible future file.
+## 7. An extra column changes the result
 
-## Slide 8 — Validation has boundaries.
+To reproduce this, put the header and the two rows for 0002 in a separate CSV. Run the validator and look for two duplicate_id warnings. Now append ,extra to the second row for 0002 and try again. This time I get one column_count warning. The validator skips that row before counting IDs, so the other row has no match. The file still fails validation.
 
-State the boundaries without presenting the example as a production product. Size is checked before reading and does not defend against concurrent changes or all hostile inputs. We do not reconcile sales or check tax rules. Refund and free-sale policies require agreement with the business.
+## 8. What I’d check against the orders
 
-## Slide 9 — Diagnostics need a decision.
+I’d ask for the original receipts and the history of changes to order 0002. Filling an empty amount with zero would change the report, and converting a refund to a positive sale would inflate revenue. I’d keep this batch out of the dashboard until I could explain the entries.
 
-Practice with a separate synthetic copy. Resolve a duplicate through an explicit decision about the authoritative record, not an invented ID that hides the issue. In real data, obtain missing values from a trusted source and clarify the meaning of negative transactions. When evidence is missing, return to the source rather than manufacturing a correction.
+## 9. What if the two IDs differ?
 
-## Slide 10 — Validation provides evidence. The business decides.
+The duplicate warnings disappear, but the invalid date, blank amount and negative amount remain. If you repeat the exercise with a real export, look up both transactions first. The test tells you how the rule works. The original order history tells you which values belong in the report.
 
-Invite the reader to reproduce the example and propose a rule with a test case. References are the official Python csv and decimal documentation. These materials do not establish that a talk, audience or community activity occurred. Record real teaching activity and feedback only after they happen.
+## 10. The sales file and the Python checks
 
-## Before publishing a recording
+You can download the sample files and run both Python examples in one command. The exercise sheet also includes a smaller file that isolates the effect of the extra column. Before using a new sales export, I’d ask whether a row represents an order or an item in an order. An ID can legitimately repeat in a file of line items.
 
-Use synthetic inputs, close private applications, check audio and screen legibility, and review the entire video. Publish a video link only after the recording exists and has been reviewed.
+https://mauriciotaguchi.com.br/blog/reproduce.html#downloads

@@ -28,6 +28,7 @@ class ResumeNavigationTests(unittest.TestCase):
                 urls = [f'demos/reconciliation/?lang={language}',
                         f'case-studies/brazil-income.html?lang={language}',
                         f'demos/income/?lang={language}&quarter=202601',
+                        f'demos/dataflow/?lang={language}&case=sales-replay',
                         'blog/index-pt.html' if language == 'pt' else 'blog/']
                 for path in urls:
                     url = 'https://mauriciotaguchi.com.br/' + path

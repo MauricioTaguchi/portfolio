@@ -1,33 +1,23 @@
-# Interview and demonstration practice
+# Questions about the portfolio data
 
-## A grounded introduction
+## What does one row represent?
 
-I am a Computer Science graduate based in São Paulo. During my data analysis internship at FIPE, I worked with data preparation, SQL, automation in Python and R, and reporting. My personal projects let me explore how those analytical workflows connect to software: from an IBGE data pipeline to DataFlow's quality and transformation workspace. I am looking for data analyst and business intelligence roles where I can contribute to reliable analysis and communicate results clearly.
+In the [income lab](income-lab/README.md), one row represents a Brazilian federal unit in a particular quarter. I expect 27 distinct units in each of 20 quarters. I check both the row count and the distinct state codes. A repeated state and a missing one can cancel each other out in a row count.
 
-## Demonstration sequence
+## What does the regional mean measure?
 
-Open the income case study. State the question, grain, source and snapshot date before quoting a number. Show the latest snapshot, filter to one state, then explain why the mean across states is not the official national estimate. Demonstrate a period with no prior-year comparison and export the selected rows. Open queries.sql and explain the explicit prior-year join and NULL behavior.
+The dashboard gives each federal unit the same weight. For the Southeast, it averages four state figures. It answers a question about the states. Estimating the income of a typical worker in the region would require information about the worker population and survey weights.
 
-For DataFlow, distinguish the synthetic orders in the sales replay from the published IBGE retail figures. The hosted frontend keeps changes in browser memory. Show a transformation preview, apply it, inspect the history and undo. Explain what additional integration testing would be needed to validate durable recovery with PostgreSQL, Redis and worker processes.
+## How do I compare quarters when the series has gaps?
 
-## Two FIPE stories to prepare from actual events
+The [exact_yoy query](income-lab/queries.sql) matches the same state code and quarter number one year earlier. A left join keeps the current observation if there’s no match. The percentage stays null if the earlier value is missing or zero. A zero percent change would mean both observations were available and equal.
 
-At FIPE, I handled data quality checks for collective bargaining reports. I investigated inconsistent records, consolidated the data, and documented how I validated it. Researchers and managers used the resulting dataset to analyze trends and prepare reports.
+## How do I decide whether to remove a row?
 
-Automation: choose a routine you actually automated or supported. Explain the manual steps, your code's role, how you tested its output and how another person used it. Quote time savings only when you can support both the earlier and later measurements. A qualitative outcome is preferable to an invented percentage.
+In the [sales sample](https://mauriciotaguchi.com.br/case-studies/dataflow.html), both copies of the chair order match in every field. In the [CSV example](https://mauriciotaguchi.com.br/blog/csv-validation.html), the amounts and dates differ even though the sales share an ID. I’d check the order history before choosing which line belongs in the report.
 
-## Questions to rehearse
+## How does the same issue show up in payments?
 
-What is the grain of this dataset? How could a join multiply records? Why not average already-aggregated values without weights? What does a missing comparison mean? Which rule belongs to business policy rather than technical validity? What did you choose not to build, and why? Which parts did you implement, which were existing libraries, and how did you verify them?
+Two deposits for R$240 can correspond to different invoices. In the [reconciliation demo](https://mauriciotaguchi.com.br/demos/reconciliation/?lang=en), I match them by invoice ID and amount. A payment with no reference stays in the review queue. Someone with access to the original records needs to confirm which invoice it belongs to.
 
-## Application routine
-
-Use the English résumé for relevant international processes and adapt its emphasis to the actual role. Keep professional experience separate from personal projects. Link the most relevant case study rather than every repository. Record the role, company, link, application date and response; avoid duplicate applications. This guide does not submit applications or schedule reminders.
-
-## Evidence you still need to create personally
-
-Record and present your own explanation after rehearsing it. A screen recording without a speaker is a product demonstration, not evidence that you taught an audience. Publish talks, attendance counts and community feedback only after they occur. Maintain a sustainable publishing and maintenance cadence rather than backdating activity.
-
-## Complete rehearsal copy
-
-Use [the demonstration script](demonstration-script.md) for a grounded opening, income and DataFlow walkthroughs, and two FIPE duty summaries. The incident-reconstruction prompts are not completed anecdotes. They require your real recollection before an interview.
+[Walk through the income and sales examples](demonstration-script.md)
