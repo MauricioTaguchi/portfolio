@@ -9,15 +9,15 @@ const preferenceKey = 'portfolio-language-v1';
 const pageInfo = {
   en: {
     lang: 'en', locale: 'en_US', title: 'Maurício Taguchi — Data Analyst',
-    description: 'Projects and paid freelance services in data analytics, SQL, Python, Power BI, data quality and automation.',
+    description: 'I’m Maurício Taguchi, a data analyst in São Paulo. See how I match payments to invoices in Python and check revised IBGE figures against a Power BI report.',
   },
   pt: {
     lang: 'pt-BR', locale: 'pt_BR', title: 'Maurício Taguchi — Analista de Dados',
-    description: 'Projetos e serviços freelance em análise de dados, SQL, Python, Power BI, qualidade de dados e automação.',
+    description: 'Sou Maurício Taguchi, analista de dados em São Paulo. Veja como concilio pagamentos em Python e confiro o efeito de uma revisão do IBGE em um relatório do Power BI.',
   },
   ja: {
     lang: 'ja', locale: 'ja_JP', title: 'Maurício Taguchi — データアナリスト',
-    description: 'Maurício Taguchiのデータ分析・BIポートフォリオ。SQL、Python、Power BIによる分析、データ品質の検証、自動化の事例とサービスを紹介します。',
+    description: 'サンパウロでデータ分析をしているMaurício Taguchiです。Pythonでの入金照合や、IBGEの改定値をPower BIのレポートと照らし合わせた例を紹介します。',
   },
 };
 

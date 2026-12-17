@@ -33,7 +33,8 @@ const rows = [
   ['INV-A',0,24000],['INV-B',0,24000],['INV-C',1,36500],['INV-D',2,11500,11500],
   ['INV-E',3],['INV-F',4,7000],['INV-G',3],['INV-H',5,5600],['TX-08',6,8800]
 ];
-const requested = new URLSearchParams(location.search).get('lang');
+const params = new URLSearchParams(location.search);
+const requested = params.get('lang');
 const lang = Object.hasOwn(copy, requested) ? requested : 'en';
 const t = copy[lang];
 const el = id => document.getElementById(id);
@@ -51,6 +52,15 @@ el('pending').textContent = rows.length - matched.length;
 el('sum').textContent = price(matched.reduce((sum,row) => sum+row[2],0));
 const buttons = document.querySelectorAll('[data-filter]');
 function render(filter) {
+  const url = new URL(location.href);
+  if (filter === 'all') url.searchParams.delete('filter');
+  else url.searchParams.set('filter', filter);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  for (const link of document.querySelectorAll('a[hreflang]')) {
+    const target = new URL(url);
+    target.searchParams.set('lang', link.hreflang.split('-')[0]);
+    link.href = target.href;
+  }
   buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
   el('cases').replaceChildren();
   for(const [id, reason, ...receipts] of rows) {
@@ -71,4 +81,5 @@ function render(filter) {
   }
 }
 buttons.forEach(b => b.addEventListener('click', () => render(b.dataset.filter)));
-render('review');
+const initialFilter = params.get('filter');
+render(['review', 'matched'].includes(initialFilter) ? initialFilter : 'all');

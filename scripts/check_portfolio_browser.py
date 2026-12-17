@@ -30,6 +30,9 @@ def check_homepage(page: Page, lang: str) -> None:
     locale = 'pt-BR' if lang == 'pt' else lang
     expect(page.locator('html')).to_have_attribute('lang', locale)
     expect(page.locator('.site-header .wordmark')).to_have_text('TM.')
+    if page.viewport_size['width'] > 1000:
+        expect(page.locator('.site-header nav a[href*="resume/"]')).to_have_attribute('href', f'/resume/?lang={lang}')
+        expect(page.locator('.site-header nav a[href="#servicos"]')).to_be_visible()
     expect(page.locator('h1')).to_have_count(1)
     heading = page.locator('.hero h1')
     expect(heading).to_be_visible()
@@ -127,6 +130,11 @@ def exercise(base: str, evidence: Path) -> dict:
                     require('Arial' in page.locator('body').evaluate('(el) => getComputedStyle(el).fontFamily'), 'Missing stylesheet')
                     page.screenshot(path=str(evidence / f'{width}-home.png'))
                     flows.append('homepage identity, content, stylesheet and overflow')
+                    page.goto(base + '?lang=en#servicos', wait_until='networkidle')
+                    top = page.locator('#servicos').bounding_box()['y']
+                    header = page.locator('.site-header').bounding_box()['height']
+                    require(abs(top - header) < 2, 'Shared services link failed to align with the fixed header')
+                    flows.append('shared section link opens under the fixed header')
 
                     for lang, subjects in {
                         'en': ['a dashboard for regional indicators', 'automating a recurring report', 'reconciling order data', 'a live event dashboard'],
@@ -195,6 +203,7 @@ def exercise(base: str, evidence: Path) -> dict:
 
                     first = page.locator('.skill-trigger').nth(0)
                     second = page.locator('.skill-trigger').nth(1)
+                    expect(page.locator('.skill-content a').first).to_have_attribute('href', '/demos/income/?region=Southeast&lang=en')
                     second.click()
                     expect(second).to_have_attribute('aria-expanded', 'true')
                     expect(first).to_have_attribute('aria-expanded', 'false')
@@ -222,7 +231,19 @@ def exercise(base: str, evidence: Path) -> dict:
                     expect(page.get_by_role('button', name='Copied', exact=True)).to_be_visible()
                     clipboard = page.evaluate('navigator.clipboard.readText()')
                     require(clipboard.replace('\r\n', '\n') == text, 'Clipboard differs from prepared message')
+                    page.locator('input[name="email"]').fill('revised@example.invalid')
+                    expect(page.locator('.open-email')).to_have_count(0)
+                    submit.click()
+                    require('revised@example.invalid' in prepared.input_value(), 'Updated email is missing')
+                    page.get_by_role('combobox', name='Project type', exact=True).click()
+                    page.get_by_role('option', name='Data and BI', exact=True).click()
+                    expect(page.locator('.prepared-message')).to_have_count(0)
+                    page.get_by_role('combobox', name='Project type', exact=True).click()
+                    page.get_by_role('option', name='Automation', exact=True).click()
+                    submit.click()
+                    expect(prepared).to_be_visible()
                     page.locator('textarea[name="message"]').fill('Updated synthetic message: the result must reflect the edit.')
+                    expect(page.locator('.prepared-message')).to_have_count(0)
                     submit.click()
                     require('Updated synthetic message' in prepared.input_value(), 'Prepared message is stale after editing')
                     expect(page.get_by_role('button', name='Copy message', exact=True)).to_be_visible()
