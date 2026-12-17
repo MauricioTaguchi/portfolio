@@ -35,3 +35,20 @@ class ResumeNavigationTests(unittest.TestCase):
                     self.assertIn(f'href="{url}"', body)
                     if filename:
                         self.assertIn(b'(' + url.encode('ascii') + b')', (RESUME / filename).read_bytes())
+
+    def test_personal_example_follows_fipe_reference(self):
+        bulletin = 'https://downloads.fipe.org.br/publicacoes/boletim-salariometro-202407.pdf#page=20'
+        for language, heading in [('en', 'Selected personal projects'),
+                                  ('pt', 'Projetos pessoais selecionados'),
+                                  ('ja', '主な個人プロジェクト')]:
+            with self.subTest(language=language):
+                body = self.editions[language]
+                experience, separator, projects = body.partition(f'<h2>{heading}</h2>')
+                self.assertTrue(separator)
+                self.assertIn(f'href="{bulletin}"', experience)
+                self.assertNotIn('demos/reconciliation/', experience)
+                self.assertLess(projects.index('demos/reconciliation/'), projects.index('demos/income/'))
+                if language != 'ja':
+                    document = (RESUME / (PT if language == 'pt' else EN)).read_bytes()
+                    self.assertIn(b'(' + bulletin.encode('ascii') + b')', document)
+                    self.assertEqual(len(re.findall(rb'/Type\s*/Page\b', document)), 1)

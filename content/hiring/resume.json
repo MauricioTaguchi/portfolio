@@ -1,10 +1,10 @@
 {
-  "revised": "2026-12-17T16:27:02+00:00",
+  "revised": "2026-12-17T18:34:08+00:00",
   "name": "Maurício Ryo Toita Taguchi",
-  "headline": "Data Analyst | SQL, Python & Power BI",
+  "headline": "Data Analyst",
   "email": "mauricioryotoitataguchi@gmail.com",
-  "location": "São Paulo, Brazil | Fully remote freelance projects | Remote or hybrid staff roles",
-  "summary": "I use Python and SQL to trace reporting discrepancies back to the original records. At FIPE, I worked with economic indicators and collective bargaining data.",
+  "location": "São Paulo, Brazil · Fully remote freelance projects · Remote or hybrid staff roles",
+  "summary": "I use Python and SQL to check the figures in reports against the original records. At FIPE, I worked with collective bargaining data for the research team.",
   "skills": [
     [
       "Data & BI",
@@ -25,32 +25,39 @@
       "role": "Freelance Data Analyst",
       "dates": "August 2026 - Present",
       "bullets": [
-        "Build Power BI dashboards and automate checks on spreadsheets and monthly reports."
-      ],
-      "example": "How I match invoices to payments in nine simulated cases"
+        "I build Power BI dashboards and automate checks on spreadsheets and monthly reports.",
+        "I work on a project basis and quote a fee and timeline after reviewing a sample of the data."
+      ]
     },
     {
-      "organization": "FIPE - Fundação Instituto de Pesquisas Econômicas",
+      "organization": "FIPE · Fundação Instituto de Pesquisas Econômicas",
       "role": "Data Analyst Intern",
       "dates": "June 2024 - December 2025",
       "bullets": [
-        "Checked and consolidated collective bargaining records for researchers and managers.",
-        "Automated data collection and processing with Python, R, Excel and VBA.",
+        "Consolidated collective bargaining records for researchers and managers and investigated discrepancies between sources.",
         "Combined SQL query results with data from REST APIs and spreadsheets.",
-        "Built and maintained Power BI and Excel dashboards. Used DAX to calculate key indicators.",
+        "Automated parts of data collection and processing with Python, R, Excel and VBA.",
+        "Prepared Excel reports and maintained dashboards in Power BI and Excel. Used DAX to calculate economic indicators.",
         "Documented the checks so colleagues could rerun the analysis."
-      ]
+      ],
+      "source_label": "Technical team, July 2024 Salariômetro bulletin, p. 20"
     }
   ],
+  "reconciliation": {
+    "name": "Matching payments to invoices",
+    "text": "I simulated nine cases in Python. I matched two R$240 deposits to their invoices using the invoice IDs. I flagged an R$88 deposit for review because the amount matched an invoice but the bank statement had no invoice ID.",
+    "demo_label": "Review all nine cases"
+  },
   "projects": [
     {
-      "name": "Brazil Income Analysis | IBGE/SIDRA",
+      "name": "Earnings across Brazil",
       "url": "https://mauriciotaguchi.com.br/case-studies/brazil-income.html",
       "repo": "https://github.com/MauricioTaguchi/analise-renda-brasil",
-      "text": "I compared earnings across Brazil’s 26 states and the Federal District over 20 quarters. I prepared the data in Python and SQL and ran 15 DAX checks on the Power BI report.",
+      "text": "I compared average earnings across Brazil’s 26 states and the Federal District over 20 quarters and ran 15 DAX checks on the Power BI report. When IBGE revised the series, I kept the August data and published the December update in a separate dashboard.",
       "demo": "https://mauriciotaguchi.com.br/demos/income/",
       "case_label": "Power BI study (August 2026 data)",
-      "demo_label": "Dashboard with the December 2026 revisions"
+      "demo_label": "Dashboard with the December 2026 revisions",
+      "details": "I prepared the SIDRA data in Python and SQL."
     },
     {
       "name": "DataFlow | Data analytics and quality",
@@ -66,7 +73,7 @@
     }
   ],
   "education": "B.Sc. in Computer Science | Universidade Paulista (UNIP), São Paulo | Graduated August 2026",
-  "languages": "Portuguese: native | English: B2 | Japanese: beginner | Spanish: basic",
+  "languages": "Native Portuguese, English (B2), basic Spanish and beginner Japanese.",
   "links": {
     "Portfolio": "https://mauriciotaguchi.com.br/",
     "Case studies": "https://mauriciotaguchi.com.br/case-studies/",
@@ -82,5 +89,17 @@
     "SQL Server, Azure SQL Database and Power BI (97 hours).",
     "Microsoft Learn - 8 Power BI modules, including DAX, semantic models and report design.",
     "Fundação Bradesco, Escola Virtual (2025) - data analysis and preparation in Power BI."
-  ]
+  ],
+  "print": {
+    "location": "São Paulo, Brazil   ·   Fully remote projects",
+    "freelance_dates": "Aug 2026 - present",
+    "fipe_dates": "Jun 2024 - Dec 2025",
+    "fipe": [
+      "I consolidated collective bargaining records and investigated discrepancies between sources. I documented the checks so my colleagues could rerun the analysis.",
+      "I automated parts of data collection and processing with Python and R. I also prepared Excel reports and Power BI dashboards for the research team."
+    ],
+    "skills": "I use Python (Pandas), SQL, R, Excel and VBA to prepare and check data, Power BI and DAX for reports and indicators, and PostgreSQL and SQL Server for queries.",
+    "education": "Computer Science · Universidade Paulista (UNIP)",
+    "degree": "B.Sc., Aug 2026"
+  }
 }

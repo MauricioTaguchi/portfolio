@@ -14,6 +14,8 @@ ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
+FIPE_BULLETIN = 'https://downloads.fipe.org.br/publicacoes/boletim-salariometro-202407.pdf#page=20'
+
 PT_MONTHS = ('janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
              'setembro', 'outubro', 'novembro', 'dezembro')
 
@@ -146,10 +148,16 @@ def check_home_to_retail_demo(page, base, language, sectors, evidence, width):
 def check_payment_review(page, base, evidence, width):
     for lang, locale in [('en', 'en'), ('pt', 'pt-BR'), ('ja', 'ja')]:
         page.goto(base + '?lang=' + lang)
+        expect(page.locator('.hero-heading h1')).to_have_accessible_name('Maurício Taguchi')
+        quote = page.locator('.hero-project-links a[href^="mailto:"]')
+        expect(quote).to_be_in_viewport()
+        expect(quote).to_have_attribute('href', 'mailto:mauricioryotoitataguchi@gmail.com')
+        expect(page.locator('.hero-bio a')).to_have_attribute('href', FIPE_BULLETIN)
         sample = page.locator('.hero-project-links a[href*="demos/reconciliation/"]')
         expect(sample).to_be_in_viewport()
         expect(sample).to_have_attribute('href', f'/demos/reconciliation/?lang={lang}')
-        first_resume = page.locator('.hero .hiring-links a[download]').first
+        expect(page.locator('#sobre .availability')).to_be_visible()
+        first_resume = page.locator('#sobre .hiring-links a[download]').first
         expect(first_resume).to_have_attribute('hreflang', 'pt-BR' if lang == 'pt' else 'en')
         project = page.locator('article.dataflow a[href*="demos/reconciliation/"]')
         expect(project).to_have_attribute('href', sample.get_attribute('href'))
@@ -203,7 +211,7 @@ def check(base,evidence):
                     assert page.locator('a[href="mailto:mauricioryotoitataguchi@gmail.com"]').count()>=2
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
                     page.screenshot(path=str(evidence/f'{width}-home.png'))
-                    expect(page.get_by_role('link', name='Review 9 sample payments', exact=True)).to_be_in_viewport()
+                    expect(page.get_by_role('link', name='See a reconciliation example', exact=True)).to_be_in_viewport()
                     sales_entry = page.get_by_role('link', name='Check the duplicate order', exact=True)
                     expect(sales_entry).to_be_visible()
                     sales_entry.click()
@@ -217,7 +225,8 @@ def check(base,evidence):
                     expect(sales.get_by_text('5 rows', exact=False)).to_be_visible()
                     page.get_by_role('navigation', name='Demo navigation').get_by_role('link', name='Portfolio', exact=True).click()
                     for label, filename in [('Resume in Portuguese', 'mauricio-taguchi-curriculo-pt.pdf'), ('Resume in English', 'mauricio-taguchi-resume.pdf')]:
-                        link = page.get_by_role('link', name=label, exact=True)
+                        link = page.locator('#sobre .hiring-links').get_by_role('link', name=label, exact=True)
+                        link.scroll_into_view_if_needed()
                         expect(link).to_be_in_viewport()
                         with page.expect_download() as d:
                             link.click()
@@ -226,7 +235,9 @@ def check(base,evidence):
                             d.value.save_as(target)
                             assert d.value.suggested_filename == filename
                             assert target.read_bytes() == (ROOT / 'docs/resume' / filename).read_bytes()
-                    power_bi = page.get_by_role('link', name='Power BI report and 15 DAX checks', exact=True)
+                    power_bi = page.locator('#projetos .income-intro').get_by_role(
+                        'link', name='Power BI report and 15 DAX checks', exact=True)
+                    power_bi.scroll_into_view_if_needed()
                     expect(power_bi).to_be_in_viewport()
                     power_bi.click()
                     expect(page.locator('#power-bi-validation')).to_be_in_viewport()
@@ -292,6 +303,7 @@ def check(base,evidence):
                         expect(page.locator('html')).to_have_attribute('lang','en');assert page.locator('h1').count()==1
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
                     resume_case = page.locator('main a[href="https://mauriciotaguchi.com.br/case-studies/brazil-retail.html"]')
+                    expect(page.locator(f'main a[href="{FIPE_BULLETIN}"]')).to_be_visible()
                     expect(resume_case).to_be_visible()
                     expect(resume_case).to_have_accessible_name(re.compile(r'\S'))
                     page.goto(base+'case-studies/brazil-income.html')

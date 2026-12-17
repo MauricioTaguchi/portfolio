@@ -45,7 +45,7 @@ def check(base: str, evidence: Path, axe: Path):
                             page.screenshot(path=str(evidence/f'{name}-{width}-{route.split("/")[0] or "home"}.png'))
                     page.goto(base,wait_until='networkidle')
                     if width<600:
-                        require(page.locator('.portrait-stage').bounding_box()['y'] >= page.locator('.availability').bounding_box()['y'] + page.locator('.availability').bounding_box()['height'] + 4,'Portrait overlaps hiring copy')
+                        require(page.locator('.portrait-stage').bounding_box()['y'] >= page.locator('.hero-project-links').bounding_box()['y'] + page.locator('.hero-project-links').bounding_box()['height'] + 4,'Portrait overlaps the payment example')
                     page.keyboard.press('Tab')
                     require(page.locator('.skip-link').evaluate('(e)=>e===document.activeElement'),'Skip link is not first')
                     page.keyboard.press('Enter');require(page.evaluate('document.activeElement.id')=='projetos','Skip link did not move focus')

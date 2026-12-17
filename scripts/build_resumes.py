@@ -6,20 +6,32 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
-from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, KeepTogether
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen.canvas import Canvas
 
-rl_config.invariant = 1
 SITE = 'https://mauriciotaguchi.com.br/'
 PDFS = {'en': 'mauricio-taguchi-resume.pdf', 'pt': 'mauricio-taguchi-curriculo-pt.pdf'}
 RECONCILIATION = SITE + 'demos/reconciliation/'
-LABELS = {
-    'en': ['PROFILE', 'TECHNICAL SKILLS', 'PROFESSIONAL EXPERIENCE', 'SELECTED PERSONAL PROJECTS', 'EDUCATION', 'COMPLETED COURSES AND MODULES', 'LANGUAGES'],
-    'pt': ['PERFIL', 'COMPETÊNCIAS TÉCNICAS', 'EXPERIÊNCIA PROFISSIONAL', 'PROJETOS PESSOAIS SELECIONADOS', 'FORMAÇÃO', 'CURSOS E MÓDULOS CONCLUÍDOS', 'IDIOMAS'],
+FIPE_BULLETIN = 'https://downloads.fipe.org.br/publicacoes/boletim-salariometro-202407.pdf#page=20'
+PDF_LABELS = {
+    'en': {
+        'experience': 'EXPERIENCE', 'projects': 'PERSONAL PROJECTS', 'skills': 'TOOLS',
+        'education': 'EDUCATION AND LANGUAGES',
+        'income': ['Power BI study', 'Revised dashboard', 'Source code'],
+        'dataflow': ['DataFlow', 'Sales simulation', 'DataFlow code', 'Brazilian retail'],
+    },
+    'pt': {
+        'experience': 'EXPERIÊNCIA', 'projects': 'PROJETOS PESSOAIS', 'skills': 'FERRAMENTAS',
+        'education': 'FORMAÇÃO E IDIOMAS',
+        'income': ['Estudo em Power BI', 'Painel com a série revisada', 'Código-fonte'],
+        'dataflow': ['DataFlow', 'Vendas simuladas', 'Código-fonte', 'Varejo brasileiro'],
+    },
 }
+
 
 def localized(url, language):
     return f'{url}?lang={language}'
@@ -49,79 +61,140 @@ def project_links(project, language):
         yield study['label'], study['url']
 
 
+def print_links(project, language, key):
+    """Use compact labels for the same destinations in both editions."""
+    return [(label, url) for label, (_, url) in
+            zip(PDF_LABELS[language][key], project_links(project, language), strict=True)]
+
+
+def build_resume_pdf(path: Path, resume: dict, language: str) -> None:
+    """Keep the two printed editions on one page, independent of host fonts."""
+    labels = PDF_LABELS[language]
+    short = resume['print']
+    width, height = A4
+    left, right = 42, width - 42
+    regular, bold = 'Vera', 'VeraBd'
+    registerFont(TTFont(regular, 'Vera.ttf'))
+    registerFont(TTFont(bold, 'VeraBd.ttf'))
+    ink, body, muted, blue = '#172233', '#26364A', '#47566B', '#2346B0'
+    pdf = Canvas(str(path), pagesize=A4, lang='pt-BR' if language == 'pt' else 'en',
+                 invariant=1, pageCompression=1)
+    pdf.setTitle(f'Maurício Taguchi | {resume["headline"]}')
+    pdf.setAuthor(resume['name'])
+    pdf.setCreator('Maurício Taguchi')
+    pdf.setProducer('Maurício Taguchi')
+    pdf.setSubject(resume['summary'])
+    revision = datetime.fromisoformat(resume['revised']).astimezone(timezone.utc)
+    pdf.setDateFormatter(lambda *_: revision.strftime('D:%Y%m%d%H%M%SZ'))
+
+    # Positions are baselines measured in points from the top of the sheet.
+    def draw(text, y, font=regular, size=11, color=ink, x=left):
+        end = x + stringWidth(text, font, size)
+        if end > right + 0.1 or y > height - 30:
+            raise ValueError(f'{path.name} exceeds the page margins at {text!r}')
+        pdf.setFont(font, size)
+        pdf.setFillColor(colors.HexColor(color))
+        pdf.drawString(x, height - y, text)
+        return end
+
+    def links(entries, y, size=9.5, gap=20):
+        x = left
+        for label, url in entries:
+            end = draw(label, y, regular, size, blue, x)
+            pdf.setLineWidth(0.37)
+            pdf.setStrokeColor(colors.HexColor('#748CD4'))
+            pdf.line(x, height - y - 1.8, end, height - y - 1.8)
+            pdf.linkURL(url, (x, height - y - 3.5, end, height - y + size), thickness=0)
+            x = end + gap
+
+    def paragraph(text, y, size=10.05):
+        for line in simpleSplit(text, regular, size, right - left):
+            draw(line, y, regular, size, body)
+            y += size * 1.5
+        return y
+
+    def heading(text, y, aside=None, size=10.7, color=ink):
+        end = draw(text, y, bold, size, color)
+        if aside:
+            x = right - stringWidth(aside, regular, 9.1)
+            if x - end < 10:
+                raise ValueError(f'{path.name} has an overlapping heading at {text!r}')
+            draw(aside, y, regular, 9.1, muted, x)
+        return y + 17.2
+
+    def section(key, y):
+        end = draw(labels[key], y, bold, 10.5, blue)
+        pdf.setLineWidth(0.5)
+        pdf.setStrokeColor(colors.HexColor('#C8D1E3'))
+        pdf.line(end + 12, height - y + 3.7, right, height - y + 3.7)
+        return y + 21.5
+
+    draw(resume['name'], 55, bold, 24)
+    heading(resume['headline'], 77, short['location'], 13, blue)
+    contacts = [(resume['email'], 'mailto:' + resume['email'])]
+    contacts += [(label, localized(url, language) if url == SITE else url)
+                 for label, url in resume['links'].items() if url != SITE + 'case-studies/']
+    links(contacts, 98)
+    y = paragraph(resume['summary'], 127, 10.4)
+
+    freelance, fipe = resume['experience']
+    y = section('experience', y + 21)
+    y = heading(freelance['role'], y, short['freelance_dates'])
+    y = paragraph(' '.join(freelance['bullets']), y)
+    y = heading(fipe['organization'], y + 11, short['fipe_dates'])
+    draw(fipe['role'], y, regular, 9.8, muted)
+    y = paragraph(short['fipe'][0], y + 19)
+    y = paragraph(short['fipe'][1], y + 4)
+    links([(fipe['source_label'], FIPE_BULLETIN)], y + 3)
+
+    example = resume['reconciliation']
+    income, dataflow = resume['projects']
+    y = section('projects', y + 39)
+    y = heading(example['name'], y)
+    y = paragraph(example['text'], y)
+    links([(example['demo_label'], localized(RECONCILIATION, language))], y + 1)
+    y = heading(income['name'], y + 31)
+    y = paragraph(income['text'], y)
+    links(print_links(income, language, 'income'), y + 1)
+
+    y = section('skills', y + 37)
+    y = paragraph(short['skills'], y)
+    y = section('education', y + 17)
+    y = heading(short['education'], y, short['degree'])
+    y = paragraph(resume['training'][0], y)
+    y = paragraph(resume['languages'], y + 2)
+
+    # Keep supporting work accessible without crowding the two featured projects.
+    more = [(label, localized(url, language)) for label, url in resume['links'].items()
+            if url == SITE + 'case-studies/']
+    more += print_links(dataflow, language, 'dataflow')
+    more.append((resume['communication']['label'], resume['communication']['url']))
+    if y > height - 63:
+        raise ValueError(f'{path.name} has no room for the supporting links')
+    pdf.setLineWidth(0.5)
+    pdf.setStrokeColor(colors.HexColor('#C8D1E3'))
+    pdf.line(left, 56, right, 56)
+    links(more, height - 38, size=8.7, gap=12)
+    pdf.showPage()
+    pdf.save()
+    remove_pdf_comments(path)
+
+
 def build_resumes(root: Path, page: Callable) -> None:
     out = root / 'public/resume'
     out.mkdir(parents=True, exist_ok=True)
     for language, filename in PDFS.items():
         source = 'resume.json' if language == 'en' else 'resume-pt.json'
-        r = json.loads((root / 'content/hiring' / source).read_text(encoding='utf-8'))
-        labels = LABELS[language]
-        body = ParagraphStyle('body', fontName='Helvetica', fontSize=10, leading=13.2,
-                              textColor=colors.HexColor('#212735'), spaceAfter=2.8)
-        small = ParagraphStyle('small', parent=body, fontSize=9.2, leading=12, spaceAfter=2.5)
-        bullet = ParagraphStyle('bullet', parent=body, leftIndent=10, firstLineIndent=-10)
-        entry = ParagraphStyle('entry', parent=body, spaceBefore=6)
-        heading = ParagraphStyle('heading', parent=body, fontName='Helvetica-Bold', fontSize=10,
-                                 leading=12, spaceBefore=10, spaceAfter=4, textColor=colors.HexColor('#233de5'))
-        name = ParagraphStyle('name', parent=body, fontName='Helvetica-Bold', fontSize=20,
-                              leading=24, spaceAfter=2.3)
-        escape = html.escape
-        def para(text: str, style=body) -> Paragraph:
-            return Paragraph(text, style)
-        def link(label: str, url: str) -> str:
-            return f'<link href="{escape(url, quote=True)}" color="#233de5">{escape(label)}</link>'
-        story = [para(escape(r['name']), name), para('<b>' + escape(r['headline']) + '</b>'),
-                 para(escape(r['location']), small),
-                 para(link(r['email'], 'mailto:' + r['email']) + ' | ' + ' | '.join(
-                     link(k, localized(v, language) if v.startswith(SITE) else v) for k, v in r['links'].items()), small)]
-        story += [para(labels[0], heading), para(escape(r['summary']))]
-        story.append(para(labels[1], heading))
-        for label, text in r['skills']:
-            story.append(para('<b>' + escape(label) + '</b> · ' + escape(text)))
-        story.append(para(labels[2], heading))
-        for ex in r['experience']:
-            story.append(para('<b>' + escape(ex['role']) + '</b> | ' + escape(ex['organization']), entry))
-            story.append(para(escape(ex['dates']), small))
-            for text in ex['bullets']:
-                story.append(para('•&#160;&#160;' + escape(text), bullet))
-            if example := ex.get('example'):
-                story.append(para(link(example, localized(RECONCILIATION, language)), small))
-        story.append(para(labels[3], heading))
-        for project in r['projects']:
-            story.append(KeepTogether([
-                para('<b>' + escape(project['name']) + '</b>', entry),
-                para(escape(project['text'])),
-                para(' · '.join(link(label, url) for label, url in project_links(project, language)), small),
-            ]))
-        com = r['communication']
-        story.append(para('<b>' + link(com['label'], com['url']) + '</b> · ' + escape(com['text']), small))
-        story += [para(labels[4], heading), para(escape(r['education']))]
-        story.append(para(labels[5], heading))
-        for item in r['training']:
-            story.append(para('•&#160;&#160;' + escape(item), small))
-        story += [para(labels[6], heading), para(escape(r['languages']))]
-        doc = SimpleDocTemplate(str(out / filename), pagesize=A4, leftMargin=42, rightMargin=42,
-                                topMargin=30, bottomMargin=31, title=('Maurício Taguchi - Data Analyst Résumé' if language == 'en' else 'Maurício Taguchi - Currículo de Analista de Dados'),
-                                author=r['name'], creator='Maurício Taguchi', subject=r['headline'], pageCompression=1)
-        revision = datetime.fromisoformat(r['revised']).astimezone(timezone.utc)
-        def footer(canvas, document):
-            canvas.setAuthor(r['name']); canvas.setCreator('Maurício Taguchi')
-            canvas.setProducer('Maurício Taguchi')
-            canvas.setDateFormatter(lambda *_: revision.strftime('D:%Y%m%d%H%M%SZ'))
-            canvas.setFillColor(colors.HexColor('#233de5')); canvas.setFont('Helvetica-Bold', 9)
-            canvas.drawString(42, 18, 'TM.')
-            canvas.setFillColor(colors.HexColor('#555b65')); canvas.setFont('Helvetica', 8)
-            canvas.drawRightString(A4[0] - 42, 18, 'mauriciotaguchi.com.br')
-        doc.build(story, onFirstPage=footer, onLaterPages=footer)
-        remove_pdf_comments(out / filename)
+        resume = json.loads((root / 'content/hiring' / source).read_text(encoding='utf-8'))
+        build_resume_pdf(out / filename, resume, language)
     build_resume_html(root, page)
-    print('Built English and Portuguese résumés, with selected courses and consistent career facts.')
+    print('Built one-page English and Portuguese résumés and a trilingual web edition.')
 
 
 HTML_LABELS = {
     'en': {
         'title': 'Resume', 'description': 'Data analysis experience, selected training, personal projects and English or Portuguese resume downloads.',
-        'eyebrow': 'DATA ANALYTICS & BUSINESS INTELLIGENCE', 'switch': 'Resume language',
+        'switch': 'Resume language',
         'downloads': 'English and Portuguese PDF downloads', 'pdf_en': 'Download resume (PDF)',
         'pdf_pt': 'Portuguese resume (PDF)', 'email': 'Email me',
         'skills': 'Technical skills', 'experience': 'Professional experience',
@@ -130,7 +203,7 @@ HTML_LABELS = {
     },
     'pt': {
         'title': 'Currículo', 'description': 'Experiência em análise de dados, formação, projetos e currículo para baixar em inglês ou português.',
-        'eyebrow': 'ANÁLISE DE DADOS E BUSINESS INTELLIGENCE', 'switch': 'Idioma do currículo',
+        'switch': 'Idioma do currículo',
         'downloads': 'Currículo em PDF', 'pdf_en': 'Baixar currículo em inglês (PDF)',
         'pdf_pt': 'Baixar currículo em português (PDF)', 'email': 'Enviar e-mail',
         'skills': 'Competências técnicas', 'experience': 'Experiência profissional',
@@ -139,7 +212,7 @@ HTML_LABELS = {
     },
     'ja': {
         'title': '履歴書', 'description': 'データ分析の職歴、スキル、学歴、個人プロジェクトを紹介します。英語版とポルトガル語版の履歴書をPDFでダウンロードできます。',
-        'eyebrow': 'データ分析とビジネスインテリジェンス', 'switch': '履歴書の表示言語',
+        'switch': '履歴書の表示言語',
         'downloads': '履歴書PDFのダウンロード', 'pdf_en': '英語版をダウンロード（PDF）',
         'pdf_pt': 'ポルトガル語版をダウンロード（PDF）', 'email': 'メールで連絡する',
         'skills': '技術スキル', 'experience': '職歴', 'projects': '主な個人プロジェクト',
@@ -155,7 +228,8 @@ def japanese_resume(english: dict, translation: dict) -> dict:
     result['communication'] = {**english['communication'], **translation['communication']}
     projects = []
     for source, translated in zip(english['projects'], translation['projects'], strict=True):
-        project = {**source, **translated}
+        project = {key: source[key] for key in ('url', 'demo', 'repo')}
+        project.update(translated)
         if study := source.get('retail_study'):
             project['retail_study'] = {**study, 'label': translated['retail_label']}
         projects.append(project)
@@ -183,33 +257,42 @@ def resume_body(resume: dict, language: str) -> str:
         tag = 'pt-BR' if lang == 'pt' else lang
         downloads.append(f'<a class="{style}" href="{PDFS[lang]}" hreflang="{tag}" download>{labels["pdf_" + lang]}</a>')
     headline = escape(resume["headline"]).replace('Power BI', 'Power&nbsp;BI')
+    freelance, fipe = resume['experience']
+    example = resume['reconciliation']
+    social = [link(resume['links'][name], name) for name in ('GitHub', 'LinkedIn')]
     parts = [
-        f'<nav class="resume-languages" aria-label="{labels["switch"]}">' + ' · '.join(choices) + '</nav>',
-        f'<div class="eyebrow">{escape(labels["eyebrow"])}</div>',
-        f'<h1>{escape(resume["name"])}</h1><p class="lead" style="text-wrap:balance">{headline}</p>',
-        f'<p>{escape(resume["location"])}</p><p class="small">{labels["downloads"]}</p>',
-        '<div class="actions">',
+        f'<nav class="resume-languages case-languages" aria-label="{labels["switch"]}">' + ''.join(choices) + '</nav>',
+        f'<h1>{escape(resume["name"])}</h1><p class="role"><strong>{headline}</strong></p>',
+        f'<p class="location">{escape(resume["location"])}</p>',
+        f'<p class="summary">{escape(resume["summary"])}</p>',
+        f'<div class="actions" role="group" aria-label="{labels["downloads"]}">',
         *downloads,
-        f'<a class="button secondary" href="mailto:{escape(resume["email"])}">{labels["email"]}</a></div>',
-        f'<p>{escape(resume["summary"])}</p>', heading('skills'),
+        f'<a class="button secondary" href="mailto:{escape(resume["email"])}">{labels["email"]}</a>',
+        *social, '</div>',
+        heading('experience'),
+        f'<h3>{escape(freelance["role"])}</h3><p class="dates">{escape(freelance["dates"])}</p>',
+        '<p>' + (' ' if language != 'ja' else '').join(map(escape, freelance['bullets'])) + '</p>',
+        f'<h3>{escape(fipe["organization"])}</h3>',
+        f'<p class="dates">{escape(fipe["role"])} · {escape(fipe["dates"])}</p>',
+        items(fipe['bullets']),
+        '<p>' + link(FIPE_BULLETIN, fipe['source_label']) + '</p>',
+        heading('projects'),
+        f'<h3>{escape(example["name"])}</h3><p>{escape(example["text"])}</p>',
+        '<p>' + link(localized(RECONCILIATION, language), example['demo_label']) + '</p>',
     ]
-    for label, value in resume['skills']:
-        parts.append(f'<p><strong>{escape(label)}</strong> · {escape(value)}</p>')
-    parts.append(heading('experience'))
-    for job in resume['experience']:
-        parts.extend([f'<h3>{escape(job["role"])} | {escape(job["organization"])}</h3>',
-                      f'<p>{escape(job["dates"])}</p>', items(job['bullets'])])
-        if example := job.get('example'):
-            parts.append('<p>' + link(localized(RECONCILIATION, language), example) + '</p>')
-    parts.append(heading('projects'))
     for project in resume['projects']:
         parts.extend(['<h3>' + escape(project['name']) + '</h3>',
                       f'<p>{escape(project["text"])}</p>'])
+        if details := project.get('details'):
+            parts.append('<p>' + escape(details) + '</p>')
         links = [link(url, label) for label, url in project_links(project, language)]
         parts.append('<p>' + ' · '.join(links) + '</p>')
     writing = resume['communication']
-    parts.extend(['<p><strong>' + link(writing['url'], writing['label']) + '</strong> · ' + escape(writing['text']) + '</p>',
-                  heading('education'), '<p>' + escape(resume['education']) + '</p>',
+    parts.append('<p><strong>' + link(writing['url'], writing['label']) + '</strong> · ' + escape(writing['text']) + '</p>')
+    parts.append(heading('skills'))
+    for label, value in resume['skills']:
+        parts.append(f'<p><strong>{escape(label)}</strong> · {escape(value)}</p>')
+    parts.extend([heading('education'), '<p>' + escape(resume['education']) + '</p>',
                   heading('training'), items(resume['training']),
                   heading('languages'), '<p>' + escape(resume['languages']) + '</p>'])
     return ''.join(parts)
@@ -229,5 +312,7 @@ def build_resume_html(root: Path, page: Callable) -> None:
     body += '<script src="/resume/language.js" defer></script>'
     labels = HTML_LABELS['en']
     document = page(labels['title'], labels['description'], body, 'resume/',
+                    extra_css='<link rel="stylesheet" href="/case-studies/case-i18n.css">'
+                              '<link rel="stylesheet" href="/resume/resume.css">',
                     alternate_pages={'en': 'resume/?lang=en', 'pt-BR': 'resume/?lang=pt', 'ja': 'resume/?lang=ja'})
     (root / 'public/resume/index.html').write_text(document, encoding='utf-8')

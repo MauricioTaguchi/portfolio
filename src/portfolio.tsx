@@ -39,35 +39,61 @@ function Navbar() {
   </header>;
 }
 
+const fipeBulletin = 'https://downloads.fipe.org.br/publicacoes/boletim-salariometro-202407.pdf#page=20';
+
 function Hero() {
   const t = useTranslation();
-  const { language } = useLanguage();
-  const resumes = {
-    en: { path: 'resume/mauricio-taguchi-resume.pdf', lang: 'en', label: t('Resume in English', 'Currículo em inglês') },
-    pt: { path: 'resume/mauricio-taguchi-curriculo-pt.pdf', lang: 'pt-BR', label: t('Resume in Portuguese', 'Currículo em português') },
-  };
-  const downloads = language === 'pt' ? [resumes.pt, resumes.en] : [resumes.en, resumes.pt];
   const localUrl = useLocalizedUrl();
-  return <section className="hero-track" aria-label={t('Introduction', 'Apresentação')}><div className="hero">
-    <div className="hero-heading"><span className="eyebrow">{t('DATA ANALYTICS & BUSINESS INTELLIGENCE', 'ANÁLISE DE DADOS E BUSINESS INTELLIGENCE')}</span>
-      <h1>{t('Data', 'Análise')}<br />{t('Analysis', 'de dados')}<br /><em>&amp; BI.</em></h1>
-      <div className="freelance-intro"><strong>{t('Available for remote freelance work', 'Projetos freelance 100% remotos')}</strong><span>{t('I reconcile payments and automate monthly reports.', 'Concilio pagamentos e automatizo relatórios mensais.')}</span></div>
-      <div className="hero-project-links">
-        <a href={email} className="button-primary">{t('Request a quote by email', 'Pedir orçamento por e-mail')} <ArrowUpRight size={19} /></a>
-        <a href={localUrl('demos/reconciliation/')} className="text-link">{t('Review 9 sample payments', 'Conferir 9 casos simulados de pagamento')} <ArrowUpRight size={17} /></a>
-        <a href={localUrl('case-studies/brazil-income.html#power-bi-validation')} className="text-link">{t('Power BI report and 15 DAX checks', 'Relatório Power BI e 15 testes DAX')} <ArrowUpRight size={16} /></a>
+  return (
+    <section className="hero-track" aria-label={t('Introduction', 'Apresentação')}>
+      <div className="hero">
+        <div className="hero-heading">
+          <span className="eyebrow">{t('Data analyst · São Paulo', 'Analista de dados · São Paulo')}</span>
+          <h1>Maurício <br />Taguchi<span aria-hidden="true" /></h1>
+          <div className="freelance-intro">
+            <p>{t('I match payments to invoices and automate monthly reports with Python and Power BI.', 'Confiro se os pagamentos batem com as faturas e automatizo relatórios mensais em Python e Power BI.')}</p>
+            <strong>{t('Fully remote freelance work', 'Projetos 100% remotos')}</strong>
+          </div>
+          <div className="hero-project-links">
+            <a href={email} className="button-primary">{t('Request a quote by email', 'Pedir orçamento por e-mail')} <ArrowUpRight size={19} /></a>
+            <a href={localUrl('demos/reconciliation/')} className="text-link">{t('See a reconciliation example', 'Ver um exemplo de conciliação')} <ArrowUpRight size={17} /></a>
+          </div>
+        </div>
+        <HeroPortrait />
+        <div className="hero-bio">
+          <p>{t('At FIPE, I worked with collective bargaining data for the Salariômetro bulletin.', 'Na FIPE, trabalhei com os dados de negociações coletivas do Salariômetro.')}</p>
+          <a href={fipeBulletin} hrefLang="pt-BR" type="application/pdf">
+            {t('Read the FIPE bulletin', 'Ver o boletim da FIPE')}
+            <span className="sr-only"> (PDF, p. 20)</span>
+          </a>
+        </div>
+        <div className="hero-bottom">
+          <a href="#projetos" className="scroll-hint">{t('View projects', 'Ver projetos')} <ArrowDown size={15} /></a>
+        </div>
       </div>
+    </section>
+  );
+}
+
+function ResumeLinks() {
+  const t = useTranslation();
+  const { language } = useLanguage();
+  const en = { path: 'resume/mauricio-taguchi-resume.pdf', lang: 'en', label: t('Resume in English', 'Currículo em inglês') };
+  const pt = { path: 'resume/mauricio-taguchi-curriculo-pt.pdf', lang: 'pt-BR', label: t('Resume in Portuguese', 'Currículo em português') };
+  const downloads = language === 'pt' ? [pt, en] : [en, pt];
+  return (
+    <>
       <div className="hiring-links">
         {downloads.map(({ path, lang, label }) => (
           <a key={lang} href={assetUrl(path)} hrefLang={lang} type="application/pdf" download>{label}</a>
         ))}
       </div>
-      <p className="availability">{t('Open to staff roles in analytics and BI', 'Também aceito propostas de vagas em dados e BI')}<br />{t('São Paulo · Remote or hybrid', 'São Paulo · Remoto ou híbrido')}</p>
-    </div>
-    <HeroPortrait />
-    <div className="hero-bio"><p className="small-label">{t('HELLO, I’M', 'OLÁ, SOU')}</p><h2>Maurício<br />Taguchi</h2><p className="role">{t('Data Analyst', 'Analista de Dados')}</p><span>{t('SQL, Python and Power BI', 'SQL, Python e Power BI')}</span><p className="hero-description">{t('At FIPE, I prepared data for economic reports and built Power BI dashboards for the research team.', 'Na FIPE, preparei dados para relatórios econômicos e criei painéis em Power BI para a equipe de pesquisa.')}</p><a href={github} target="_blank" rel="noreferrer" className="text-link">{t('My GitHub', 'Meu GitHub')} <ArrowUpRight size={16} /></a></div>
-    <div className="hero-bottom"><span>{t('SÃO PAULO, BRAZIL', 'SÃO PAULO, BRASIL')}</span><a href="#sobre" className="scroll-hint">{t('SCROLL TO EXPLORE', 'EXPLORE O PORTFÓLIO')} <ArrowDown size={15} /></a><span>{t('PORTFOLIO / 2026', 'PORTFÓLIO / 2026')}</span></div>
-  </div></section>;
+      <p className="availability">
+        {t('Open to staff roles in analytics and BI', 'Também aceito propostas de vagas em dados e BI')}<br />
+        {t('São Paulo · Remote or hybrid', 'São Paulo · Remoto ou híbrido')}
+      </p>
+    </>
+  );
 }
 
 function Projects() {
@@ -82,6 +108,7 @@ function Projects() {
     <article className="income-project"><div className="income-intro"><span className="project-index">/01</span><span className="small-label">{t('ANALYTICS & BI', 'ANÁLISE DE DADOS E BI')}</span><h3>{t('Income Analysis', 'Análise de Renda')}<br />{t('in Brazil', 'no Brasil')}<span>.</span></h3>
       <p>{t('Compare monthly earnings across Brazil’s 27 federal units over 20 quarters. The dashboard uses the December 2026 IBGE data release. The Power BI study preserves the figures I downloaded in August.', 'Compare a renda mensal das 27 unidades da Federação ao longo de 20 trimestres. O painel usa a série do IBGE revisada em dezembro de 2026. No estudo em Power BI, mantive os dados que baixei em agosto.')}</p>
       <div className="stack"><span>Power BI</span><span>DAX</span><span>SQL</span><span>Python</span></div><div className="income-actions"><a href={localUrl('demos/income/')} className="text-link">{t('Explore the dashboard', 'Explore o dashboard')} <ArrowUpRight size={17} /></a><a href={localUrl('case-studies/brazil-income.html')} className="text-link">{t('Read income case study', 'Leia o estudo de renda')} <ArrowUpRight size={17} /></a><a href={github + '/analise-renda-brasil'} className="text-link" target="_blank" rel="noreferrer">{t('Source code on GitHub', 'Código-fonte no GitHub')} <ArrowUpRight size={16} /></a></div>
+      <a href={localUrl('case-studies/brazil-income.html#power-bi-validation')} className="text-link">{t('Power BI report and 15 DAX checks', 'Relatório Power BI e 15 testes DAX')} <ArrowUpRight size={16} /></a>
       <a href={github + '/analise-renda-brasil/blob/main/docs/FORECAST_BACKTEST.md'} className="forecast-study">
         {t('Read the one-quarter-ahead income forecast study', 'Ler a avaliação da previsão de renda para o trimestre seguinte')}
       </a>
@@ -101,7 +128,31 @@ function Projects() {
 
 function About() {
   const t = useTranslation();
-  return <><section id="sobre" className="section about"><div className="section-label">{t('02 / ABOUT ME', '02 / SOBRE MIM')}</div><div className="about-grid"><h2>{t('From FIPE', 'Da FIPE aos')}<br /><span className="muted">{t('to freelancing', 'projetos atuais')}</span></h2><div className="about-copy"><p className="lead">{t('During my internship at FIPE, I checked collective bargaining records before researchers used them in their reports.', 'No meu estágio na FIPE, eu conferia os registros de negociações coletivas que os pesquisadores usavam nos relatórios.')}</p><p>{t('When records disagreed, I investigated the differences and documented the checks so my colleagues could repeat them. I also automated parts of the data collection and processing with Python and R.', 'Quando os registros divergiam, eu investigava a diferença e documentava a conferência para que a equipe pudesse repeti-la. Também usei Python e R para automatizar parte da coleta e do tratamento dos dados.')}</p><p>{t('Since August 2026 I’ve offered these services on a freelance basis. I work remotely from São Paulo and agree on the scope and deadline for each project by email.', 'Desde agosto de 2026, ofereço esses serviços como freelancer. Trabalho de São Paulo, de forma 100% remota, e combino o escopo e o prazo de cada entrega por e-mail.')}</p><a href={linkedin} className="text-link" target="_blank" rel="noreferrer">{t('Explore my background', 'Conheça minha trajetória')} <ArrowUpRight size={17} /></a></div></div><div className="credentials"><div><span className="small-label">{t('EXPERIENCE', 'EXPERIÊNCIA')}</span><strong>FIPE</strong><p>{t('Data Analysis Internship', 'Estágio em Análise de Dados')}<br />{t('Jun. 2024 — Dec. 2025', 'Jun. 2024 — Dez. 2025')}</p></div><div><span className="small-label">{t('EDUCATION', 'FORMAÇÃO')}</span><strong>{t('Computer Science', 'Ciência da Computação')}</strong><p>{t('Bachelor’s degree · UNIP · 2026', 'Bacharelado · UNIP · 2026')}</p></div><div><span className="small-label">{t('FOCUS', 'FOCO')}</span><strong>{t('Data quality', 'Qualidade de dados')}</strong><p>{t('Reconciliation and reporting', 'Conciliação e relatórios')}</p></div></div></section><div className="marquee" aria-hidden="true"><div>{[0, 1].map(i => <span key={i}>{t('DATA ANALYTICS', 'ANÁLISE DE DADOS')} <i>✳</i> PYTHON &amp; SQL <i>✳</i> {t('Business intelligence', 'Business intelligence').toUpperCase()} <i>✳</i> {t('AUTOMATION', 'AUTOMAÇÃO')} <i>✳</i> </span>)}</div></div></>;
+  return (
+    <section id="sobre" className="section about">
+      <div className="section-label">{t('02 / ABOUT ME', '02 / SOBRE MIM')}</div>
+      <div className="about-grid">
+        <div>
+          <h2>{t('From FIPE', 'Da FIPE aos')}<br /><span className="muted">{t('to freelancing', 'projetos atuais')}</span></h2>
+          <ResumeLinks />
+        </div>
+        <div className="about-copy">
+          <p className="lead">{t('During my internship at FIPE, I checked collective bargaining records before researchers used them in their reports.', 'No estágio na FIPE, eu conferia os registros de negociações coletivas usados nos relatórios da equipe de pesquisa.')}</p>
+          <p>{t('When records disagreed, I investigated the differences and documented the checks so my colleagues could repeat them. I also automated parts of the data collection and processing with Python and R.', 'Quando dois registros não batiam, eu investigava a diferença e anotava como tinha feito a conferência. Assim, meus colegas podiam repetir o processo. Também usei Python e R para automatizar parte da coleta e do tratamento dos dados.')}</p>
+          <p>{t('I’ve worked on a freelance basis since August 2026. To estimate the cost and timeline, I ask for a sample with personal details removed and a description of the result you need. We can agree on the details by email.', 'Desde agosto de 2026, trabalho por projeto. Para estimar preço e prazo, peço uma amostra sem dados pessoais e uma descrição do que a equipe precisa receber. Podemos combinar tudo por e-mail.')}</p>
+          <div className="career-links">
+            <a href={linkedin} className="text-link" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={17} /></a>
+            <a href={github} className="text-link" target="_blank" rel="noreferrer">{t('My GitHub', 'Meu GitHub')} <ArrowUpRight size={17} /></a>
+          </div>
+        </div>
+      </div>
+      <div className="credentials">
+        <div><span className="small-label">{t('EXPERIENCE', 'EXPERIÊNCIA')}</span><strong>FIPE</strong><p>{t('Data Analysis Internship', 'Estágio em Análise de Dados')}<br />{t('Jun. 2024 — Dec. 2025', 'Jun. 2024 — Dez. 2025')}</p></div>
+        <div><span className="small-label">{t('EDUCATION', 'FORMAÇÃO')}</span><strong>{t('Computer Science', 'Ciência da Computação')}</strong><p>{t('Bachelor’s degree · UNIP · 2026', 'Bacharelado · UNIP · 2026')}</p></div>
+        <div><span className="small-label">{t('FOCUS', 'FOCO')}</span><strong>{t('Data quality', 'Qualidade de dados')}</strong><p>{t('Reconciliation and reporting', 'Conciliação e relatórios')}</p></div>
+      </div>
+    </section>
+  );
 }
 
 function Expertise() {
@@ -121,7 +172,7 @@ function Services() {
   const services = [
     {
       name: t('Dashboards & BI', 'Dashboards e BI'),
-      description: t('Which regions grew compared with the same quarter last year? I can build a dashboard with filters for region and period, plus a table your team can check against the source.', 'Quais regiões cresceram em relação ao mesmo trimestre do ano passado? Posso montar um painel com filtros por região e período e uma tabela para sua equipe conferir os números na fonte.'),
+      description: t('Where did earnings rise compared with the same quarter last year? I can build a dashboard with filters by region and period, plus a table your team can check against the source.', 'Em quais regiões o rendimento aumentou em relação ao mesmo trimestre do ano passado? Posso montar um painel com filtros por região e período e uma tabela para sua equipe conferir os números na fonte.'),
       proof: t('Explore the IBGE income dashboard', 'Explorar o painel de renda do IBGE'),
       href: localUrl('demos/income/'),
       subject: t('Project enquiry: a dashboard for regional indicators', 'Projeto de painel de indicadores por região'),

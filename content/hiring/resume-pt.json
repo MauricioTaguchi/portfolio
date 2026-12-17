@@ -1,10 +1,10 @@
 {
-  "revised": "2026-12-17T16:27:02+00:00",
+  "revised": "2026-12-17T18:34:08+00:00",
   "name": "Maurício Ryo Toita Taguchi",
-  "headline": "Analista de Dados | SQL, Python e Power BI",
+  "headline": "Analista de dados",
   "email": "mauricioryotoitataguchi@gmail.com",
-  "location": "São Paulo, Brasil | Projetos freelance 100% remotos | Vagas fixas remotas ou híbridas",
-  "summary": "Uso Python e SQL para conferir se os valores dos relatórios batem com os registros de origem. Na FIPE, trabalhei com indicadores econômicos e dados de negociações coletivas.",
+  "location": "São Paulo, Brasil · Projetos 100% remotos · Vagas fixas remotas ou híbridas",
+  "summary": "Uso Python e SQL para conferir se os valores dos relatórios batem com os registros de origem. Na FIPE, trabalhei com dados de negociações coletivas para a equipe de pesquisa.",
   "skills": [
     [
       "Dados e BI",
@@ -22,35 +22,42 @@
   "experience": [
     {
       "organization": "Autônomo",
-      "role": "Analista de Dados Freelancer",
+      "role": "Analista de dados freelancer",
       "dates": "Agosto de 2026 - atual",
       "bullets": [
-        "Crio painéis no Power BI e automatizo a conferência de planilhas e relatórios mensais."
-      ],
-      "example": "Como concilio faturas e pagamentos em nove casos simulados"
+        "Crio painéis no Power BI e automatizo a conferência de planilhas e relatórios mensais.",
+        "Trabalho por entrega e defino o orçamento e o prazo depois de analisar uma amostra dos dados."
+      ]
     },
     {
-      "organization": "FIPE - Fundação Instituto de Pesquisas Econômicas",
-      "role": "Estagiário de Análise de Dados",
+      "organization": "FIPE · Fundação Instituto de Pesquisas Econômicas",
+      "role": "Estagiário de análise de dados",
       "dates": "Junho de 2024 - dezembro de 2025",
       "bullets": [
-        "Conferi e consolidei os registros de negociações coletivas para pesquisadores e gestores.",
-        "Automatizei a coleta e o processamento de dados com Python, R, Excel e VBA.",
+        "Consolidei registros de negociações coletivas para pesquisadores e gestores e investiguei divergências entre as bases.",
         "Cruzei os resultados de consultas SQL com dados de APIs REST e planilhas.",
-        "Criei e atualizei painéis no Power BI e no Excel. Usei DAX para calcular os indicadores.",
-        "Documentei as verificações para que a equipe pudesse repetir as análises."
-      ]
+        "Automatizei parte da coleta e do tratamento dos dados com Python, R, Excel e VBA.",
+        "Preparei relatórios no Excel e mantive painéis no Power BI e no Excel. Usei DAX para calcular indicadores econômicos.",
+        "Documentei as verificações para que outros integrantes da equipe pudessem repetir a análise."
+      ],
+      "source_label": "Equipe técnica do Boletim Salariômetro de julho de 2024, p. 20"
     }
   ],
+  "reconciliation": {
+    "name": "Conciliação de faturas e pagamentos",
+    "text": "Simulei nove situações em Python. Conciliei dois depósitos de R$ 240 pelo código de cada fatura. Deixei o de R$ 88 para revisão porque o valor coincidia com o de uma fatura, mas o extrato não trazia o código.",
+    "demo_label": "Conferir os nove casos"
+  },
   "projects": [
     {
-      "name": "Análise de Renda no Brasil | IBGE/SIDRA",
+      "name": "Rendimento do trabalho no Brasil",
       "url": "https://mauriciotaguchi.com.br/case-studies/brazil-income.html",
       "repo": "https://github.com/MauricioTaguchi/analise-renda-brasil",
-      "text": "Comparei a renda das 27 unidades da Federação ao longo de 20 trimestres. Preparei os dados com Python e SQL e conferi os cálculos do relatório em Power BI com 15 testes em DAX.",
+      "text": "Comparei o rendimento médio nas 27 unidades da Federação ao longo de 20 trimestres e validei os cálculos do Power BI com 15 testes em DAX. Depois que o IBGE revisou a série, preservei a base original de agosto e publiquei a atualização de dezembro em um painel separado.",
       "demo": "https://mauriciotaguchi.com.br/demos/income/",
       "case_label": "Estudo em Power BI (base de agosto de 2026)",
-      "demo_label": "Painel com a série revisada em dezembro de 2026"
+      "demo_label": "Painel com a série revisada em dezembro de 2026",
+      "details": "Preparei os dados do SIDRA com Python e SQL."
     },
     {
       "name": "DataFlow | Análise e qualidade de dados",
@@ -66,7 +73,7 @@
     }
   ],
   "education": "Ciência da Computação | Universidade Paulista (UNIP), São Paulo | Bacharelado concluído em agosto de 2026",
-  "languages": "Português: nativo | Inglês: B2 | Japonês: iniciante | Espanhol: básico",
+  "languages": "Português nativo, inglês B2, espanhol básico e japonês iniciante.",
   "links": {
     "Portfólio": "https://mauriciotaguchi.com.br/",
     "Estudos de caso": "https://mauriciotaguchi.com.br/case-studies/",
@@ -82,5 +89,17 @@
     "Curso de SQL Server, Azure SQL Database e Power BI (97 horas).",
     "Microsoft Learn - 8 módulos de Power BI, incluindo DAX, modelos semânticos e criação de relatórios.",
     "Fundação Bradesco, Escola Virtual (2025) - análise e preparação de dados no Power BI."
-  ]
+  ],
+  "print": {
+    "location": "São Paulo, Brasil   ·   Projetos 100% remotos",
+    "freelance_dates": "Ago. 2026 - atual",
+    "fipe_dates": "Jun. 2024 - dez. 2025",
+    "fipe": [
+      "Consolidei registros de negociações coletivas e investiguei divergências entre as bases. Documentei as verificações para que outros integrantes da equipe pudessem repetir a análise.",
+      "Automatizei parte da coleta e do tratamento dos dados com Python e R. Também preparei relatórios no Excel e painéis no Power BI para os pesquisadores."
+    ],
+    "skills": "Python (Pandas), SQL, R, Excel e VBA para preparar e conferir bases. Power BI e DAX para relatórios e indicadores. PostgreSQL e SQL Server para consultas.",
+    "education": "Ciência da Computação · Universidade Paulista (UNIP)",
+    "degree": "Bacharelado, ago. 2026"
+  }
 }
