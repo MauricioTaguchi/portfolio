@@ -11,3 +11,20 @@
   -webkit-user-select: all;
   user-select: all;
 }
+
+/* The test link stays with its explanation even when the table is narrow. */
+.recovery-tests { table-layout: fixed; }
+.recovery-tests tr > :first-child { width: 36%; }
+.recovery-tests :is(th,td) { vertical-align: top; overflow-wrap: anywhere; }
+.recovery-tests th[scope=row] {
+  background: transparent;
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.recovery-tests a { display: block; width: fit-content; padding-block: .5rem; scroll-margin-block-end: 84px; }
+@media (max-width: 650px) {
+  .recovery-tests :is(th,td) { padding: 12px 6px; line-height: 1.5; }
+  .recovery-tests tr > :first-child { padding-left: 4px; }
+  .recovery-tests a { min-height: 44px; padding-block: 11px; }
+}

@@ -1,13 +1,14 @@
 """Keep the requested site monogram consistent without changing personal names."""
 from pathlib import Path
+import re
 import unittest
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 class BrandingTests(unittest.TestCase):
     def test_portfolio_wordmarks(self):
         source=(ROOT/'src/portfolio.tsx').read_text()
-        self.assertEqual(source.count('>TM<span>'),3)
-        self.assertNotIn('>MT<span>',source)
+        self.assertEqual(len(re.findall(r'>\s*TM<span>\.</span>', source)), 3)
+        self.assertNotRegex(source, r'>\s*MT<span>')
         self.assertIn('Maurício',source)
     def test_public_page_marks_and_mirror(self):
         pages=[p for p in (ROOT/'public').rglob('*.html') if 'class="brand"' in p.read_text()]
@@ -28,7 +29,7 @@ class BrandingTests(unittest.TestCase):
     def test_html_generator_preserves_monogram(self):
         source=(ROOT/'scripts/build_hiring_resources.py').read_text()
         self.assertIn('>TM<span>',source)
-        self.assertNotIn('>MT<span>',source)
+        self.assertNotRegex(source, r'>\s*MT<span>')
     def test_favicon_and_mirror(self):
         icon=ROOT/'public/favicon.svg'
         self.assertEqual(ET.fromstring(icon.read_text()).get('aria-label'),'TM')

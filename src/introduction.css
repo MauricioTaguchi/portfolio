@@ -120,19 +120,19 @@
     transform: none;
   }
   .hero-bottom { display: none; }
-  body:has(.hero) .theme-control {
+  body.portfolio-page .theme-control {
     inset: 13px auto auto calc(6vw + 53px);
     padding: 0;
     box-shadow: none;
   }
-  body:has(.hero) .theme-control button { padding: 0; }
-  body:has(.hero) .theme-control-label { display: none; }
+  body.portfolio-page .theme-control button { padding: 0; }
+  body.portfolio-page .theme-control-label { display: none; }
 }
 @media (max-width: 375px) {
   .site-header { padding-inline: 12px; }
   .site-header .language-switch button { min-width: 32px; padding-inline: 5px; }
-  body:has(.hero) .theme-control { left: 62px; }
-  body:has(.hero) .theme-control button { min-width: 38px; }
+  body.portfolio-page .theme-control { left: 62px; }
+  body.portfolio-page .theme-control button { min-width: 38px; }
 }
 @media (max-width: 360px) {
   .hero { padding-top: 95px; }

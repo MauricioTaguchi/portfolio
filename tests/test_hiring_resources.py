@@ -60,5 +60,7 @@ class HiringResourcesTests(unittest.TestCase):
         for filename, label in [('mauricio-taguchi-curriculo-pt.pdf', 'Resume in Portuguese'), ('mauricio-taguchi-resume.pdf', 'Resume in English')]:
             self.assertIn('resume/' + filename, s)
             self.assertIn(label, s)
-        self.assertIn('mailto:mauricioryotoitataguchi@gmail.com',s);self.assertIn('case-studies/',s)
+        links = (ROOT/'src/links.ts').read_text()
+        self.assertIn('mailto:mauricioryotoitataguchi@gmail.com', links)
+        self.assertIn('case-studies/', s)
 if __name__=='__main__':unittest.main()

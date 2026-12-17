@@ -3,6 +3,11 @@ import json, unittest, zipfile
 from pathlib import Path
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
+def compact_css():
+    css = (ROOT/'src/globals.css').read_text()
+    return ''.join(css.split()).replace(';}','}')
+
+
 class FinalMaterialsTests(unittest.TestCase):
     def setUp(self):
         self.en=json.loads((ROOT/'content/hiring/resume.json').read_text())
@@ -59,7 +64,7 @@ class FinalMaterialsTests(unittest.TestCase):
         self.assertIn(f'R${gaps[1] - gaps[0]:,.0f}', script)
 
     def test_message_panel_focus_contrast(self):
-        self.assertIn('.prepared-message :focus-visible{outline:3px solid #233de5',(ROOT/'src/globals.css').read_text())
+        self.assertIn('.prepared-message:focus-visible{outline:3pxsolid#233de5', compact_css())
 if __name__=='__main__':unittest.main()
 
 
@@ -69,4 +74,4 @@ class LoadingAndContrastTests(unittest.TestCase):
     def test_portrait_preload_keeps_relative_base(self):
         self.assertIn('as="image" href="%BASE_URL%images/portrait.webp" fetchpriority="high"',(ROOT/"index.html").read_text())
     def test_secondary_text_uses_accessible_color(self):
-        self.assertIn(".section-heading>p,.skill-index,.service-number{color:#62636b}",(ROOT/"src/globals.css").read_text())
+        self.assertIn(".section-heading>p,.skill-index,.service-number{color:#62636b}", compact_css())

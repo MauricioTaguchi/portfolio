@@ -93,6 +93,7 @@ def cases(rows):
     high=max(latest,key=lambda r:r['income_real_brl']);low=min(latest,key=lambda r:r['income_real_brl'])
     source=f'https://github.com/MauricioTaguchi/analise-renda-brasil/tree/{INCOME_COMMIT}'
     dataflow=f'https://github.com/MauricioTaguchi/data-analytics-platform/tree/{DATAFLOW_COMMIT}'
+    test_files = f'https://github.com/MauricioTaguchi/data-analytics-platform/blob/{DATAFLOW_COMMIT}/backend/tests'
     def q1_gap(snapshot):
         values = {r['state_code']: r['income_real_brl'] for r in snapshot if r['quarter_code'] == '202601'}
         return values[53] - values[21]
@@ -104,7 +105,7 @@ def cases(rows):
     write(PUBLIC/'case-studies/index.html',page('Case studies','Brazilian earnings and retail data from IBGE, plus two examples of how to spot a duplicate order or a delayed price update.',introduction+cards,'case-studies/'))
     body=f'''<div class="eyebrow">CASE STUDY 01 / PYTHON · SQL · BI</div><h1>Average earnings<br><span>across Brazil</span></h1><p class="lead">For this study I compared average real monthly earnings across all 26 states and the Federal District. The Power BI report and SQL queries use the same August 2026 download from IBGE.</p>
 <p>The dashboard below uses the August data. <a href="/demos/income/?quarter=202601">View Q1 2026 in the revised December series</a> to check which figures changed.</p>
-<div class="actions"><a class="button" href="/demos/income/?edition=2026q1">Open interactive dashboard</a><a class="button secondary" href="downloads/income-analysis-lab.zip" download>Download SQL lab</a></div><div class="facts"><div><strong>540</strong><span>state-quarter observations</span></div><div><strong>27</strong><span>federal units per quarter</span></div><div><strong>20</strong><span>quarters in this snapshot</span></div></div><h2>Year-over-year comparison</h2><p>How much did average real monthly earnings change in each federal unit compared with the same quarter a year earlier?</p><h2>How I checked the data</h2><p>I downloaded the quarterly figures from IBGE and checked that each period had exactly one record for each of the 27 federal units. I then compared the SQL results with the measures in Power BI.</p><h2>Which figures I compared</h2><p>I used variable 5933 from SIDRA table 6472. Each row covers one state or the Federal District in one quarter. The file I downloaded on <strong>15 August 2026</strong> runs from Q2 2021 through Q1 2026.</p><p>When you select several states, the dashboard gives <strong>each one the same weight</strong>. The official national estimate accounts for population size. In SQL, I matched each state and quarter to the same quarter a year earlier. That keeps the dates aligned even if a row is missing.</p><h2>Earnings in Q1 2026</h2><p>For Q1 2026, the simple mean across all 27 federal units is <strong>BRL {mean:,.2f}</strong>. {html.escape(high['state'])} has the highest value (BRL {high['income_real_brl']:,.2f}) and {html.escape(low['state'])} the lowest (BRL {low['income_real_brl']:,.2f}). These are descriptive observations from this snapshot, not causal explanations.</p>{income_gap_case(rows)}
+<div class="actions"><a class="button" href="/demos/income/?edition=2026q1">Open interactive dashboard</a><a class="button secondary" href="downloads/income-analysis-lab.zip" download>Download SQL lab</a></div><div class="facts"><div><strong>{len(rows)}</strong><span>observations in total</span></div><div><strong>27</strong><span>federal units per quarter</span></div><div><strong>20</strong><span>quarters in this snapshot</span></div></div><h2>Year-over-year comparison</h2><p>How much did average real monthly earnings change in each federal unit compared with the same quarter a year earlier?</p><h2>How I checked the data</h2><p>I downloaded the quarterly figures from IBGE and checked that each period had exactly one record for each of the 27 federal units. I then compared the SQL results with the measures in Power BI.</p><h2>Which figures I compared</h2><p>I used variable 5933 from SIDRA table 6472. Each row covers one state or the Federal District in one quarter. The file I downloaded on <strong>15 August 2026</strong> runs from Q2 2021 through Q1 2026.</p><p>When you select several states, the dashboard gives <strong>each one the same weight</strong>. The official national estimate accounts for population size. In SQL, I matched each state and quarter to the same quarter a year earlier. That keeps the dates aligned even if a row is missing.</p><h2>Earnings in Q1 2026</h2><p>For Q1 2026, the simple mean across all 27 federal units is <strong>BRL {mean:,.2f}</strong>. {html.escape(high['state'])} has the highest value (BRL {high['income_real_brl']:,.2f}) and {html.escape(low['state'])} the lowest (BRL {low['income_real_brl']:,.2f}). These are descriptive observations from this snapshot, not causal explanations.</p>{income_gap_case(rows)}
 <section class="note"><h2>Why did the figure change for the same quarter?</h2>
 <p>For Q1 2026, the August download puts the gap at <strong>BRL {archive_gap:,.0f}</strong>. In the IBGE data I downloaded on 15 December 2026, the gap for that same quarter is <strong>BRL {revised_gap:,.0f}</strong>. I use one release at a time when calculating annual changes.</p>
 <p><a href="https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/docs/ARCHITECTURE.md#source-revisions">Compare the two IBGE downloads</a></p></section>
@@ -138,7 +139,24 @@ def cases(rows):
 </tbody></table></div>
 <p>At 100,000 rows, reading only two columns cut the Pandas median from 75.868 to 27.088 ms. With those two columns, DuckDB finished first at 100,000 rows and Pandas at 10,000.</p>
 <p><a href="/case-studies/downloads/dataflow-control.zip" download>Download the second test and results (ZIP)</a></p>
-<h2>What happens if a job fails?</h2><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Design choice</th><th>Test in the repository</th></tr></thead><tbody><tr><td>A stale transformation finishes late</td><td>Expected revisions and conditional publication</td><td><a href="{dataflow}/backend/tests/test_dataset_concurrency.py">Concurrency tests</a></td></tr><tr><td>An undo response is lost</td><td>Idempotency keys and durable operation receipts</td><td><a href="{dataflow}/backend/tests/test_dataset_audit_receipts.py">Receipt tests</a></td></tr><tr><td>A broker or worker fails</td><td>Transactional outbox, leases and a recovery scheduler</td><td><a href="{dataflow}/backend/tests/test_outbox_recovery.py">Recovery tests</a></td></tr><tr><td>Historical bytes are damaged</td><td>Snapshot digests checked before restoration</td><td><a href="{dataflow}/backend/tests/test_snapshot_integrity.py">Integrity tests</a></td></tr></tbody></table></div><h2>Try the correction</h2>
+<h2 id="job-recovery">What happens if a job fails?</h2>
+<table class="recovery-tests" aria-labelledby="job-recovery">
+<thead><tr><th scope="col">Problem</th><th scope="col">How DataFlow handles it</th></tr></thead>
+<tbody>
+<tr><th scope="row">A stale transformation finishes late</th>
+<td><span>Expected revisions and conditional publication</span>
+<span><a href="{test_files}/test_dataset_concurrency.py">Concurrency tests</a></span></td></tr>
+<tr><th scope="row">An undo response is lost</th>
+<td><span>Idempotency keys and durable operation receipts</span>
+<span><a href="{test_files}/test_dataset_audit_receipts.py">Receipt tests</a></span></td></tr>
+<tr><th scope="row">A broker or worker fails</th>
+<td><span>Transactional outbox, leases and a recovery scheduler</span>
+<span><a href="{test_files}/test_outbox_recovery.py">Recovery tests</a></span></td></tr>
+<tr><th scope="row">Historical bytes are damaged</th>
+<td><span>Snapshot digests checked before restoration</span>
+<span><a href="{test_files}/test_snapshot_integrity.py">Integrity tests</a></span></td></tr>
+</tbody></table>
+<h2>Try the correction</h2>
 <ol><li>Open the sales demo and find both rows for order 100002.</li><li>Remove the duplicate. Four rows should remain, including the two monitor orders.</li><li>Undo the change and check that Retail leads again.</li></ol>
 <h2>Scope of the demo</h2>
 <p>The browser demo uses simulated orders. You can check the totals before and after the correction. To test recovery after a server failure, you need the full application, a database and a message broker.</p>
