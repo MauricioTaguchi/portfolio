@@ -62,12 +62,11 @@
   font-size: 14px;
 }
 .scroll-hint { display: inline-flex; align-items: center; gap: 14px; }
-.scroll-hint:focus-visible { opacity: 1 !important; }
 .career-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .availability { font-size: 14px; color: #56585e; line-height: 1.55; margin: 15px 0 0; }
 .portrait-stage {
   position: absolute;
-  height: min(87%, 62vw, 1100px);
+  height: min(87%, calc(100% - 118px), 62vw, 1100px);
   width: min(46%, 850px);
   left: 54%;
   transform: translateX(-50%);
@@ -75,7 +74,7 @@
   pointer-events: none;
   mix-blend-mode: multiply;
 }
-.portrait-fallback, .portrait-canvas {
+.portrait-stage img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -83,13 +82,6 @@
   object-fit: contain;
   object-position: center bottom;
   mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
-}
-.portrait-fallback.is-hidden, .portrait-canvas { opacity: 0; }
-.portrait-canvas.is-ready { opacity: 1; }
-
-@media (min-width: 1001px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
-  .hero-track.has-sequence { min-height: 160svh; }
-  .has-sequence .hero { position: sticky; top: 0; }
 }
 
 @media (max-width: 1000px) {

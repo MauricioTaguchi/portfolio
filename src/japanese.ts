@@ -165,7 +165,6 @@ export const japanese = {
   "Explore the blog": "ブログを読む（英語）",
   "Skip to projects": "プロジェクト一覧へ",
   "Portrait of Maurício Taguchi": "Maurício Taguchiのポートレート",
-  "Portrait of Maurício Taguchi that rotates as you scroll": "スクロールに合わせて回転するMaurício Taguchiのポートレート",
   "Website language": "表示言語",
   "Blog": "ブログ（英語）",
   "Business intelligence": "ビジネスインテリジェンス",
