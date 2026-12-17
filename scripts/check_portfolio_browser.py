@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -84,6 +85,23 @@ def check_homepage(page: Page, lang: str) -> None:
         expect(resumes.nth(index)).to_have_attribute('hreflang', language)
         expect(resumes.nth(index)).to_have_attribute('type', 'application/pdf')
         expect(resumes.nth(index)).to_be_visible()
+    comparison = page.locator('.income-comparison')
+    links = comparison.locator('dt a')
+    expect(links).to_have_count(2)
+    for i, (edition, filename) in enumerate([('2026q1', 'income.csv'), (None, 'income-2026q3.csv')]):
+        source = Path(__file__).resolve().parents[1] / 'public/case-studies/data' / filename
+        with source.open(encoding='utf-8-sig') as csv_file:
+            values = {r['state_code']: float(r['income_real_brl']) for r in csv.DictReader(csv_file)
+                      if r['quarter_code'] == '202601'}
+        df, ma = values['53'], values['21']
+        url = urlsplit(links.nth(i).get_attribute('href'))
+        query = parse_qs(url.query)
+        require(url.path == '/demos/income/' and url.fragment == 'df-ma-gap-title', 'Missing comparison anchor')
+        require(query.get('lang') == [lang] and query.get('quarter') == ['202601'], 'Wrong income period')
+        require(query.get('edition', [None])[0] == edition, 'Mixed up income snapshots')
+        displayed = comparison.locator('dd').nth(i).inner_text().splitlines()
+        amounts = [int(n.replace(',', '').replace('.', '')) for n in re.findall(r'\d[.,]\d{3}', ' '.join(displayed))]
+        require(amounts == [df - ma, df, ma], 'Earnings comparison disagrees with ' + filename)
     validation = page.locator('#projetos .income-intro a[href$="#power-bi-validation"]')
     expect(validation).to_have_attribute('href', f'/case-studies/brazil-income.html?lang={lang}#power-bi-validation')
     for term in ('Power BI', 'DAX', '15'):
@@ -100,6 +118,17 @@ def exercise(base: str, evidence: Path) -> dict:
             options['executable_path'] = os.environ['BROWSER_EXECUTABLE']
         browser = runtime.chromium.launch(**options)
         try:
+            for locale, lang in [('pt-BR', 'pt-BR'), ('ja-JP', 'ja'), ('fr-FR', 'en')]:
+                fresh = browser.new_page(locale=locale)
+                fresh.goto(base)
+                expect(fresh.locator('html')).to_have_attribute('lang', lang)
+                fresh.goto(base + '?lang=en')
+                expect(fresh.locator('html')).to_have_attribute('lang', 'en')
+                fresh.wait_for_function("localStorage.getItem('portfolio-language-v1') === 'en'")
+                fresh.goto(base)
+                expect(fresh.locator('h1')).to_be_visible()
+                expect(fresh.locator('html')).to_have_attribute('lang', 'en')
+                fresh.close()
             for width, height in [(1440, 1000), (390, 844), (320, 844)]:
                 context = browser.new_context(
                     viewport={'width': width, 'height': height},
@@ -160,6 +189,7 @@ def exercise(base: str, evidence: Path) -> dict:
                             draft = urlsplit(compose.get_attribute('href'))
                             require(draft.scheme == 'mailto' and draft.path == 'mauricioryotoitataguchi@gmail.com', 'Wrong service email recipient')
                             require(subject in parse_qs(draft.query)['subject'][0], 'Wrong service email subject')
+                            require('body' not in parse_qs(draft.query), 'Service link should leave the message to the sender')
                             expect(card.get_by_role('heading')).to_be_visible()
                         require(page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Services overflow in ' + lang)
                         expect(page.locator('a.forecast-study')).to_have_attribute('href', 'https://github.com/MauricioTaguchi/analise-renda-brasil/blob/main/docs/FORECAST_BACKTEST.md')
@@ -215,11 +245,16 @@ def exercise(base: str, evidence: Path) -> dict:
                     submit.click()
                     expect(page.locator('.prepared-message')).to_have_count(0)
                     require(not page.locator('input[name="name"]').evaluate('(el) => el.checkValidity()'), 'Required field accepted empty input')
-                    page.locator('input[name="name"]').fill('Demonstration Reader')
+                    name_field = page.locator('input[name="name"]')
+                    name_field.fill('    ')
+                    require(not name_field.evaluate('(el) => el.checkValidity()'), 'Whitespace accepted as a name')
+                    name_field.fill('Demonstration Reader')
                     page.locator('input[name="email"]').fill('reader@example.invalid')
+                    page.locator('textarea[name="message"]').fill('        hi      ')
+                    submit.click()
+                    expect(page.locator('.prepared-message')).to_have_count(0)
                     page.locator('textarea[name="message"]').fill('Synthetic message to verify the interface without external submission.')
-                    page.get_by_role('combobox', name='Project type', exact=True).click()
-                    page.get_by_role('option', name='Automation', exact=True).click()
+                    page.get_by_role('combobox', name='Project type', exact=True).select_option(label='Automation')
                     submit.click()
                     prepared = page.get_by_role('textbox', name='Prepared message', exact=True)
                     expect(prepared).to_be_visible()
@@ -235,11 +270,9 @@ def exercise(base: str, evidence: Path) -> dict:
                     expect(page.locator('.open-email')).to_have_count(0)
                     submit.click()
                     require('revised@example.invalid' in prepared.input_value(), 'Updated email is missing')
-                    page.get_by_role('combobox', name='Project type', exact=True).click()
-                    page.get_by_role('option', name='Data and BI', exact=True).click()
+                    page.get_by_role('combobox', name='Project type', exact=True).select_option(label='Data and BI')
                     expect(page.locator('.prepared-message')).to_have_count(0)
-                    page.get_by_role('combobox', name='Project type', exact=True).click()
-                    page.get_by_role('option', name='Automation', exact=True).click()
+                    page.get_by_role('combobox', name='Project type', exact=True).select_option(label='Automation')
                     submit.click()
                     expect(prepared).to_be_visible()
                     page.locator('textarea[name="message"]').fill('Updated synthetic message: the result must reflect the edit.')

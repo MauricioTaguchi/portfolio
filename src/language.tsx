@@ -8,16 +8,25 @@ const LanguageContext = createContext<LanguageState | null>(null);
 const preferenceKey = 'portfolio-language-v1';
 const pageInfo = {
   en: {
-    lang: 'en', locale: 'en_US', title: 'Maurício Taguchi — Data Analyst',
-    description: 'I’m Maurício Taguchi, a data analyst in São Paulo. See how I match payments to invoices in Python and check revised IBGE figures against a Power BI report.',
+    lang: 'en',
+    locale: 'en_US',
+    title: 'Maurício Taguchi — Data Analyst',
+    description:
+      'I’m Maurício Taguchi, a data analyst in São Paulo. See how I match payments to invoices in Python and check revised IBGE figures against a Power BI report.',
   },
   pt: {
-    lang: 'pt-BR', locale: 'pt_BR', title: 'Maurício Taguchi — Analista de Dados',
-    description: 'Sou Maurício Taguchi, analista de dados em São Paulo. Veja como concilio pagamentos em Python e confiro o efeito de uma revisão do IBGE em um relatório do Power BI.',
+    lang: 'pt-BR',
+    locale: 'pt_BR',
+    title: 'Maurício Taguchi — Analista de Dados',
+    description:
+      'Sou Maurício Taguchi, analista de dados em São Paulo. Veja como concilio pagamentos em Python e confiro o efeito de uma revisão do IBGE em um relatório do Power BI.',
   },
   ja: {
-    lang: 'ja', locale: 'ja_JP', title: 'Maurício Taguchi — データアナリスト',
-    description: 'サンパウロでデータ分析をしているMaurício Taguchiです。Pythonでの入金照合や、IBGEの改定値をPower BIのレポートと照らし合わせた例を紹介します。',
+    lang: 'ja',
+    locale: 'ja_JP',
+    title: 'Maurício Taguchi — データアナリスト',
+    description:
+      'サンパウロでデータ分析をしているMaurício Taguchiです。Pythonでの入金照合や、IBGEの改定値をPower BIのレポートと照らし合わせた例を紹介します。',
   },
 };
 
@@ -30,9 +39,12 @@ function initialLanguage(): Language {
   if (supported(requested)) return requested;
   try {
     const saved = localStorage.getItem(preferenceKey);
-    return supported(saved) ? saved : 'en';
+    if (supported(saved)) return saved;
+  } catch {
+    /* The browser can still provide its preferred language. */
   }
-  catch { return 'en'; }
+  const locale = navigator.language.split('-')[0].toLowerCase();
+  return supported(locale) ? locale : 'en';
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -56,7 +68,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', page.locale);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', page.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', page.description);
-    try { localStorage.setItem(preferenceKey, language); } catch { /* The URL still preserves the choice. */ }
+    try {
+      localStorage.setItem(preferenceKey, language);
+    } catch {
+      /* The URL still preserves the choice. */
+    }
   }, [language]);
   return <LanguageContext.Provider value={{ language, changeLanguage }}>{children}</LanguageContext.Provider>;
 }
@@ -87,9 +103,35 @@ export function useLocalizedUrl() {
 export function LanguageSwitch() {
   const { language, changeLanguage } = useLanguage();
   const t = useTranslation();
-  return <div className="language-switch" role="group" aria-label={t('Website language', 'Idioma do site')}>
-    <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button>
-    <button type="button" lang="pt-BR" aria-label="Português do Brasil" aria-pressed={language === 'pt'} onClick={() => changeLanguage('pt')}>PT-BR</button>
-    <button type="button" lang="ja" aria-label="日本語" aria-pressed={language === 'ja'} onClick={() => changeLanguage('ja')}>日本語</button>
-  </div>;
+  return (
+    <div className="language-switch" role="group" aria-label={t('Website language', 'Idioma do site')}>
+      <button
+        type="button"
+        lang="en"
+        aria-label="English"
+        aria-pressed={language === 'en'}
+        onClick={() => changeLanguage('en')}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        lang="pt-BR"
+        aria-label="Português do Brasil"
+        aria-pressed={language === 'pt'}
+        onClick={() => changeLanguage('pt')}
+      >
+        PT-BR
+      </button>
+      <button
+        type="button"
+        lang="ja"
+        aria-label="日本語"
+        aria-pressed={language === 'ja'}
+        onClick={() => changeLanguage('ja')}
+      >
+        日本語
+      </button>
+    </div>
+  );
 }
