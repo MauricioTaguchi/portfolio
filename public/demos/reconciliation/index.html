@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DataFlow · Payment reconciliation</title>
   <link rel="icon" href="/favicon.svg">
@@ -36,7 +37,13 @@
       <div class="actions"><a class="button" download href="evidence.xlsx">Excel</a><a class="button secondary" download href="summary.pdf">PDF</a>
         <a id="source" data-text="source" href="https://github.com/MauricioTaguchi/data-analytics-platform/tree/main/examples/reconciliation"></a>
       </div>
-      <p><a data-text="contact" href="mailto:mauricioryotoitataguchi@gmail.com?subject=DataFlow%20-%20Reconciliation"></a></p>
+      <p><a id="review-contact" data-text="contact" href="mailto:mauricioryotoitataguchi@gmail.com?subject=DataFlow%20-%20Reconciliation"></a></p>
+      <div class="email-address">
+        <span id="address" class="contact-email" dir="ltr" tabindex="-1">mauricioryotoitataguchi@gmail.com</span>
+        <button class="copy-address" type="button" id="copy" data-text="copyAddress" hidden></button>
+        <span class="copy-status" id="copy-status" role="status"></span>
+      </div>
+      <a id="privacy" data-text="privacy" href="/#privacidade"></a>
     </section>
   </main>
 </body>

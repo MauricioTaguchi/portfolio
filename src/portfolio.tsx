@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { email, github, fipeBulletin, linkedin, salesReplay } from './links';
 import Projects from './projects';
 import ContactForm from './contact-form';
+import EmailAddress from './email-address';
+import PrivacyNotice from './privacy-notice';
 import HeroPortrait from './portrait';
 import { assetUrl } from './lib/assets';
 import { LanguageProvider, LanguageSwitch, useLanguage, useLocalizedUrl, useTranslation } from './language';
@@ -133,6 +135,7 @@ function Hero() {
             <a href={email} className="button-primary">
               {t('Request a quote by email', 'Pedir orçamento por e-mail')} <ArrowUpRight size={19} />
             </a>
+            <EmailAddress />
             <a href={localUrl('demos/reconciliation/')} className="text-link">
               {t('See a reconciliation example', 'Ver um exemplo de conciliação')} <ArrowUpRight size={17} />
             </a>
@@ -472,6 +475,7 @@ function Contact() {
           <a className="contact-main-link" href={email}>
             {t('Email me', 'Envie um e-mail')} <ArrowUpRight size={27} />
           </a>
+          <EmailAddress />
           <div className="social-links">
             <a href={localUrl('resume/')}>
               {t('Resume', 'Currículo')} <ArrowUpRight size={14} />
@@ -486,6 +490,7 @@ function Contact() {
         </div>
         <ContactForm />
       </div>
+      <PrivacyNotice />
       <footer>
         <a href="#inicio" className="wordmark">
           TM<span>.</span>

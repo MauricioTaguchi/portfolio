@@ -9,6 +9,12 @@ h1{max-width:20ch;text-wrap:balance}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
 .filters button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px 16px;color:var(--ink);font-weight:600}
 .filters [aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.email-address{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:14px}
+.email-address .contact-email{font-size:16px;color:var(--ink)}
+.copy-address{min-height:44px;padding:8px 14px;background:transparent;color:var(--blue);border:1px solid currentColor;border-radius:6px;font:600 14px Arial,sans-serif;cursor:pointer}
+.copy-address:hover{text-decoration:underline}
+.copy-status:not(:empty){flex-basis:100%;font-size:15px}
+#privacy{font-size:15px;text-decoration:underline;text-underline-offset:3px}
 details{border-bottom:1px solid var(--line);padding:18px 0}
 summary{cursor:pointer;list-style:none;display:grid;align-items:center;grid-template-columns:minmax(7rem,20%) 1fr auto 1rem;gap:16px}
 summary::-webkit-details-marker{display:none}
