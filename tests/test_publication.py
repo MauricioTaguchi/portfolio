@@ -32,6 +32,33 @@ class PublicationTests(unittest.TestCase):
     def test_valid_build_assets(self):
         publication.check_local(self.root)
 
+    def test_live_inventory_includes_the_application_and_screenshots(self):
+        expected = publication.hiring_inventory(publication.ROOT)
+        self.assertTrue(any(name.startswith('assets/') and name.endswith('.js') for name in expected))
+        self.assertTrue(any(name.startswith('assets/') and name.endswith('.css') for name in expected))
+        self.assertIn('images/marketpulse.webp', expected)
+        self.assertIn('demos/dataflow/source.json', expected)
+        self.assertIn('theme.js', expected)
+
+    def test_stale_image_fails_even_if_the_homepage_is_identical(self):
+        for folder in ('assets', 'images', 'resume', 'case-studies', 'demos'):
+            directory = self.root / 'docs' / folder
+            directory.mkdir()
+            (directory / 'file').write_bytes(b'old')
+        for name in ('mobile-navigation.css', 'theme.css', 'theme.js', 'favicon.svg'):
+            (self.root / 'docs' / name).write_bytes(b'fixture')
+        source = self.root / 'public/images'
+        source.mkdir()
+        (source / 'file').write_bytes(b'new')
+        with self.assertRaisesRegex(ValueError, 'images/file'):
+            publication.hiring_inventory(self.root)
+        (self.root / 'docs/images/file').write_bytes(b'new')
+        assets = publication.hiring_inventory(self.root)
+        with self.assertRaisesRegex(TimeoutError, 'images/file'):
+            publication.wait_for_publication(
+                assets, timeout=2, interval=1, clock=lambda: self.now, sleep=self.sleep,
+                fetch=lambda name, size, timeout: b'old' if name == 'images/file' else assets[name])
+
     def test_source_domain_missing(self):
         (self.root/'public/CNAME').unlink()
         with self.assertRaises(OSError):

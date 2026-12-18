@@ -87,10 +87,10 @@ export default function Projects() {
       name: 'MarketPulse',
       number: '03',
       category: t('NEAR-REAL-TIME DATA', 'DADOS QUASE EM TEMPO REAL'),
-      description: t('Spotting a stale quote', 'Como identificar uma cotação atrasada'),
+      description: t('How long does a price update take to arrive?', 'Quanto tempo uma cotação leva para chegar?'),
       body: t(
-        'I compare the time of each trade with the time it reached the server. The demo replays simulated trades. The full application receives Binance quotes and updates the chart over a WebSocket.',
-        'Para medir o atraso, comparo o horário da negociação com o instante em que o servidor recebeu a cotação. Aqui você pode testar com operações simuladas. Na versão completa, o servidor recebe as cotações da Binance e atualiza o gráfico via WebSocket.',
+        'I built MarketPulse to measure the delay between a price update and its arrival at the server. The demo shows the closing price and delay for each minute of simulated BTC/USDT data. The full dashboard can stream Binance prices over WebSocket.',
+        'Criei o MarketPulse para medir quanto tempo cada atualização leva para chegar ao servidor. Na simulação de BTC/USDT, você pode comparar o preço de fechamento e o atraso de cada minuto. O painel completo pode receber cotações da Binance via WebSocket.',
       ),
       href: localUrl('demos/marketpulse/'),
       linkLabel: t('Open the market demo', 'Abrir a demonstração do mercado'),
@@ -184,8 +184,8 @@ export default function Projects() {
                 src={project.image}
                 alt={project.alt}
                 loading="lazy"
-                width={project.cls === 'dataflow' ? 1266 : 1488}
-                height={project.cls === 'dataflow' ? 712 : 1380}
+                width={project.cls === 'dataflow' ? 1266 : 1487}
+                height={project.cls === 'dataflow' ? 712 : 1787}
               />
             </div>
             <span className="image-caption">{t('SIMULATED DATA', 'DADOS SIMULADOS')}</span>

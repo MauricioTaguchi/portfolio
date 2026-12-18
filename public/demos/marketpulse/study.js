@@ -16,7 +16,7 @@ const translations = {
     stream:'O React carrega o estado inicial via REST e recebe as atualizações por WebSocket/STOMP. Após uma interrupção, o backend compara os candles recentes com o histórico da API REST da Binance para recuperar lacunas.',
     measure:'Como ler a saúde do pipeline', measureText:'O tempo desde a última atualização indica há quanto tempo o fluxo está sem novidades. A latência de ingestão indica quanto tempo um evento levou para chegar. O MarketPulse acompanha esses dois sinais, além da taxa de eventos, cobertura e reconexões.',
     stack:'Tecnologias', backend:'Processamento', storage:'Armazenamento', ui:'Interface', ops:'Observabilidade',
-    try:'Experimente na simulação', tryText:'Compare 09:05 com 09:06 UTC. O preço de fechamento cai enquanto o atraso da amostra aumenta. Avance um minuto para observar o volume acumulado e o percentil 95 da latência da sessão.',
+    try:'Experimente na simulação', tryText:'Às 09:05 UTC, a última atualização levou 125 ms para chegar. O percentil 95 (p95) da sessão era de 145 ms. Avance um minuto. A nova atualização levou 890 ms e o p95 da sessão também subiu para 890 ms.',
   },
   ja: {
     ...sharedCopy.ja,
@@ -32,7 +32,7 @@ const translations = {
     stream:'ReactはRESTで初期状態を読み込み、その後はWebSocket/STOMPで更新を受け取ります。切断後、バックエンドは直近の足をBinanceのREST履歴と照合して欠損を補います。',
     measure:'データ配信の状態を読む', measureText:'最終更新からの経過時間は、配信がどれだけ途絶えているかを示します。取り込み遅延は、イベントの発生から受信までの時間です。MarketPulseはこれらとともに、処理件数、データの網羅率、再接続回数を追跡します。',
     stack:'使用技術', backend:'処理', storage:'ストレージ', ui:'画面', ops:'監視',
-    try:'リプレイで確認する', tryText:'09:05と09:06（UTC）を比較してください。終値が下がる一方、サンプルの取り込み遅延は急増します。さらに1分進めると、累積出来高とセッション内の遅延の95パーセンタイル値を確認できます。',
+    try:'リプレイで確認する', tryText:'09:05（UTC）時点では、直近の更新が届くまでに125ミリ秒かかり、セッション全体の遅延の95パーセンタイル値（p95）は145ミリ秒でした。1分進めてみてください。次の更新には890ミリ秒かかり、p95も890ミリ秒に上がります。',
   },
 };
 setUpLanguage(translations, t => { document.getElementById('screen').alt = t.alt; });

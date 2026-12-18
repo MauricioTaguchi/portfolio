@@ -166,11 +166,21 @@ def check_project_journeys(page, base):
                 page.go_back(wait_until='domcontentloaded')
                 expect(page.locator('html')).to_have_attribute('lang', html_language)
 
-        page.locator('article.marketpulse a[href*="case-studies/marketpulse.html"]').click()
+        market = page.locator('article.marketpulse')
+        expect(market.locator('.project-copy p')).to_contain_text('BTC/USDT')
+        market.locator('a[href*="case-studies/marketpulse.html"]').click()
         expect(page.locator('html')).to_have_attribute('lang', html_language)
         expect(page.get_by_role('heading', level=1)).to_contain_text('MarketPulse')
         lead = page.locator('main .lead')
         descriptions.append(lead.inner_text())
+        for value in ('125', '145', '890'):
+            expect(page.locator('[data-copy="tryText"]')).to_contain_text(value)
+        image = page.locator('#screen')
+        assert image.evaluate('''async img => {
+          await img.decode();
+          return img.naturalWidth === Number(img.getAttribute('width')) &&
+                 img.naturalHeight === Number(img.getAttribute('height'));
+        }''')
         page.locator('main a[data-link="demo"]').first.click()
         expect(page).to_have_url(base + 'demos/marketpulse/?lang=' + language)
         expect(page.locator('html')).to_have_attribute('lang', html_language)
@@ -185,11 +195,13 @@ def check_project_journeys(page, base):
         rows = page.locator('#rows tr')
         expect(cursor).to_have_value('6')
         expect(rows).to_have_count(6)
+        expect(rows.first.locator('td').last).to_have_text('125')
         expect(page.locator('#latency')).to_have_text('145')
         page.locator('#step').click()
         expect(cursor).to_have_value('7')
         expect(rows).to_have_count(7)
         expect(page.locator('#position')).to_contain_text('09:06')
+        expect(rows.first.locator('td').last).to_have_text('890')
         expect(page.locator('#latency')).to_have_text('890')
         alternate = 'pt' if language == 'ja' else 'ja'
         page.locator(f'button[data-lang="{alternate}"]').click()
