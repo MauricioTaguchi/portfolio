@@ -7,6 +7,7 @@ export default function ContactForm() {
   const t = useTranslation();
   const { language } = useLanguage();
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
   const messageTooShort = t(
     'Please enter at least 10 characters, excluding spaces at either end.',
     'Escreva pelo menos 10 caracteres, sem contar os espaços no início e no fim.',
@@ -86,10 +87,13 @@ export default function ContactForm() {
       setCopied(true);
       setError('');
     } catch {
+      draftRef.current?.focus();
+      draftRef.current?.select();
+      setCopied(false);
       setError(
         t(
-          'Select and copy the text below, or open it in your email app.',
-          'Selecione e copie o texto abaixo ou abra a mensagem no seu aplicativo de e-mail.',
+          'Copy the draft manually or open it in your email app.',
+          'Copie o rascunho manualmente ou abra a mensagem no seu aplicativo de e-mail.',
         ),
       );
     }
@@ -111,7 +115,7 @@ export default function ContactForm() {
           'Você pode abrir o rascunho no seu e-mail ou copiar o texto para o LinkedIn.',
         )}
       </p>
-      <form onSubmit={prepare} onInput={invalidateDraft}>
+      <form onSubmit={prepare} onInput={invalidateDraft} spellCheck={false}>
         <div className="form-pair">
           <label>
             {t('Your name', 'Seu nome')}
@@ -175,15 +179,17 @@ export default function ContactForm() {
         </button>
         <p className="privacy-note">
           {t(
-            'Only you can send this draft. Leave out confidential data.',
-            'Só você pode enviar o rascunho. Evite incluir dados confidenciais.',
-          )}
+            'The draft stays in this browser until you copy it or open your email app. Leave out confidential data.',
+            'O rascunho fica neste navegador até você copiar ou abrir o e-mail. Evite incluir dados confidenciais.',
+          )}{' '}
+          <a href="#privacidade">{t('Privacy notice', 'Aviso de privacidade')}</a>
         </p>
       </form>
       {prepared ? (
         <div className="prepared-message" role="status">
           <h4>{t('Your message is ready to copy', 'Sua mensagem está pronta')}</h4>
           <textarea
+            ref={draftRef}
             aria-label={t('Prepared message', 'Mensagem preparada')}
             value={message}
             readOnly
@@ -201,7 +207,7 @@ export default function ContactForm() {
               {t('Open LinkedIn', 'Abrir LinkedIn')} <ArrowUpRight size={16} />
             </a>
           </div>
-          {error ? <p>{error}</p> : null}
+          {error ? <p role="alert">{error}</p> : null}
         </div>
       ) : null}
     </div>

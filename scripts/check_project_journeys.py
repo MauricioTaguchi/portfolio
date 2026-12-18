@@ -177,6 +177,9 @@ def check_project_journeys(page, base):
         expect(page.locator(f'button[data-lang="{language}"]')).to_have_attribute('aria-pressed', 'true')
         expect(page.get_by_role('heading', level=1)).to_have_text(locale_headings[language])
         check_demo_contact(page, '#latency-contact', market_subjects[language])
+        expect(page.locator('a[data-copy="provider"]')).to_have_attribute(
+            'href', 'https://github.com/MauricioTaguchi/marketpulse-live-dashboard#run-the-dashboard'
+        )
 
         cursor = page.get_by_role('slider')
         rows = page.locator('#rows tr')
