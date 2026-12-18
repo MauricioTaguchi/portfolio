@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { useLanguage, useTranslation } from './language';
 import { email, linkedin } from './links';
@@ -6,6 +6,11 @@ import { email, linkedin } from './links';
 export default function ContactForm() {
   const t = useTranslation();
   const { language } = useLanguage();
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const messageTooShort = t(
+    'Please enter at least 10 characters, excluding spaces at either end.',
+    'Escreva pelo menos 10 caracteres, sem contar os espaços no início e no fim.',
+  );
   const [topic, setTopic] = useState('data');
   const [prepared, setPrepared] = useState<{
     name: string;
@@ -60,14 +65,9 @@ export default function ContactForm() {
   function prepare(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const body = e.currentTarget.elements.namedItem('message');
-    if (body instanceof HTMLTextAreaElement && body.value.trim().length < 10) {
-      body.setCustomValidity(
-        t(
-          'Please enter at least 10 characters, excluding spaces at either end.',
-          'Escreva pelo menos 10 caracteres, sem contar os espaços no início e no fim.',
-        ),
-      );
+    const body = messageRef.current;
+    if (body && body.value.trim().length < 10) {
+      body.setCustomValidity(messageTooShort);
       body.reportValidity();
       return;
     }
@@ -95,9 +95,11 @@ export default function ContactForm() {
     }
   }
   useEffect(() => {
+    const body = messageRef.current;
+    if (body?.validity.customError) body.setCustomValidity(messageTooShort);
     setCopied(false);
     setError('');
-  }, [language]);
+  }, [language, messageTooShort]);
   const emailDraft =
     email + '?subject=' + encodeURIComponent(selected?.label ?? '') + '&body=' + encodeURIComponent(message);
   return (
@@ -155,6 +157,7 @@ export default function ContactForm() {
         <label>
           {t('Your message', 'Sua mensagem')}
           <textarea
+            ref={messageRef}
             name="message"
             onInput={(e) => e.currentTarget.setCustomValidity('')}
             required

@@ -8,7 +8,7 @@ Open the [August extract](https://mauriciotaguchi.com.br/demos/income/?lang=en&e
 
 Now open the [December extract for the same quarter](https://mauriciotaguchi.com.br/demos/income/?lang=en&quarter=202601). The numbers are R$6,881 and R$2,317. The gap comes to R$4,564, an increase of R$84 in the reported difference.
 
-We’re still looking at January through March. The source series was revised. That’s why I keep the original extract with the Power BI report and label the later series separately. For a year-over-year comparison, I select both quarters from the same release.
+Both files cover January through March. The December figures are R$161 higher for the Federal District and R$77 higher for Maranhão. That accounts for the R$84 difference. The files don’t identify the price base, so I can’t tell from them why the estimates differ. I keep the August extract with the Power BI report and label the December data separately. For a year-over-year comparison, I select both quarters from the same release.
 
 [View the Power BI checks](https://mauriciotaguchi.com.br/case-studies/brazil-income.html#power-bi-validation) · [Inspect the SQL](income-lab/queries.sql)
 

@@ -3,7 +3,7 @@
 I use this site to show how I check the numbers behind a report. You can follow each example from the source records to the decision I made.
 
 - [Review nine reconciliation cases](https://mauriciotaguchi.com.br/demos/reconciliation/?lang=en). Two deposits match their invoices. The other seven cases need a closer look.
-- [Compare two releases of the same earnings data](content/hiring/demonstration-script.md). The first-quarter gap changed by R$84 after IBGE revised the estimates.
+- [Compare two releases of the same earnings data](content/hiring/demonstration-script.md). The gap was R$84 wider in the December extract than in the August extract.
 - [Check a duplicate sale](https://mauriciotaguchi.com.br/blog/csv-validation.html) in Python. The [download page](https://mauriciotaguchi.com.br/blog/reproduce.html#downloads) includes the files, exercises and slides.
 - Read the articles in [English](https://mauriciotaguchi.com.br/blog/) or [Portuguese](https://mauriciotaguchi.com.br/blog/index-pt.html).
 
@@ -39,6 +39,7 @@ The browser checks start a local server. Run them from the repository root after
 ```sh
 python -m pip install playwright==1.57.0
 python -m playwright install chromium
+python -B scripts/check_contact_locale.py
 python -B scripts/check_portfolio_browser.py --evidence-dir ../portfolio-evidence
 python -B scripts/check_hiring_browser.py --evidence-dir ../portfolio-evidence/hiring
 python -B scripts/check_blog_browser.py
