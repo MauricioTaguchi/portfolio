@@ -34,6 +34,60 @@ class DataFlowDemoTests(unittest.TestCase):
                  and any(isinstance(target,ast.Name) and target.id=='DATAFLOW_COMMIT' for target in node.targets))
         self.assertEqual(pin,demo.COMMIT)
         self.assertEqual(json.loads((ROOT/'public/demos/dataflow/source.json').read_text())['commit'],demo.COMMIT)
+        self.assertIn(pin, (ROOT/'public/case-studies/dataflow.html').read_text())
+
+    def test_guide_matches_the_sales_figures_in_all_three_languages(self):
+        folder = ROOT / 'public/demos/dataflow'
+        html = (folder / 'guide.html').read_text()
+        self.assertLess(html.index('sales-replay.js'), html.index('guide.js'))
+        script = (folder / 'sales-replay.js').read_text().strip()
+        rows = json.loads(script.removeprefix('window.salesReplay = ').removesuffix(';'))
+        self.assertEqual([row['id'] for row in rows], [100002, 100003, 100004, 100005, 100002])
+        self.assertEqual(rows[0], rows[-1])
+        self.assertEqual(rows[0]['amount'], 89990)
+        self.assertEqual([r['id'] for r in rows if r['amount'] is None], [100004])
+        for row in rows:
+            self.assertEqual(set(row), {'id', 'product', 'channel', 'amount'})
+
+        def retail_lead(orders):
+            return sum(r['amount'] if r['channel'] == 'Retail' else -r['amount']
+                       for r in orders if r['amount'] is not None)
+
+        self.assertEqual(retail_lead(rows), 40180)
+        self.assertEqual(retail_lead({r['id']: r for r in rows}.values()), -49810)
+        projects = (ROOT / 'src/projects.tsx').read_text()
+        for figure in ('R$899.90', 'R$498.10', 'R$ 899,90', 'R$ 498,10'):
+            self.assertIn(figure, projects)
+        japanese = (ROOT / 'src/japanese.ts').read_text()
+        for figure in ('899.90レアル', '498.10レアル'):
+            self.assertIn(figure, japanese)
+
+    def test_sales_builder_rejects_changes_that_invalidate_the_explanation(self):
+        sample = """order_id,product,total,channel
+100002,Office Chair,899.90,Retail
+100003,24-inch Monitor,699,Online
+100004,Mechanical Keyboard,,Online
+100005,24-inch Monitor,699,Online
+100002,Office Chair,899.90,Retail
+"""
+        self.assertEqual(len(demo.guided_sales(sample)), 5)
+        for old, new in [('899.90', '899.901'), ('899.90', 'Infinity'), ('100005', '100003'),
+                         ('699', '695'), ('Keyboard,,', 'Keyboard,0,'), ('Retail', 'Online')]:
+            with self.subTest(change=new), self.assertRaises(ValueError):
+                demo.guided_sales(sample.replace(old, new, 1))
+
+    def test_license_grouping_keeps_each_attribution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            store = work / 'frontend/node_modules/.pnpm'
+            for name in ('a', '@org/b'):
+                path = store / 'pkg/node_modules' / name / 'LICENSE'
+                path.parent.mkdir(parents=True)
+                path.write_text('shared license text\n')
+            notices = demo.license_notices(work)
+            self.assertIn('/a/LICENSE', notices)
+            self.assertIn('/@org/b/LICENSE', notices)
+            self.assertEqual(notices.count('shared license text'), 1)
 
     def test_public_boundary_disables_uploads_and_connections(self):
         adapted = demo.adapt_app(APP)

@@ -1,11 +1,11 @@
 {
   "repository": "MauricioTaguchi/data-analytics-platform",
-  "commit": "8c56e802b01af4364c8fec049eb8f4d5b188520b",
+  "commit": "734c33b896af626b31093fea64729c3c12ff8e4a",
   "mode": "Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.",
   "adaptations": [
     "About this demo button displays a scope notice",
     "File input disabled and its file-selection handler removed",
-    "Five-order sales replay and its undo run in memory",
+    "The guided view and the workspace use the same five sales records from the pinned CSV",
     "Eight retail activities from the IBGE release are available for local comparison",
     "Portuguese retail view shares the pinned filter, source rows and native CSV export",
     "Password reset fragments are removed without opening account actions",
@@ -16,5 +16,5 @@
     "Guided tour and status explain the sample-only scope",
     "Supporting labels use readable sizes on small screens"
   ],
-  "source_archive_sha256": "dacd07b69ec45989192be18fa367f43ba37a2de2d3f030c0cc1b5d67ecd4303d"
+  "source_archive_sha256": "9a230e9566f6e7103301846503a352670f3dbeefc6f4eedab1125ebbe93521d1"
 }

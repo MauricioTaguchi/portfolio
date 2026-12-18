@@ -1,9 +1,11 @@
 """Build the pinned DataFlow frontend with a sample-only, network-free API boundary."""
 from __future__ import annotations
 import argparse, hashlib, io, json, shutil, subprocess, tempfile, urllib.request, zipfile
+import csv
+from decimal import Decimal
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-COMMIT='8c56e802b01af4364c8fec049eb8f4d5b188520b'
+COMMIT='734c33b896af626b31093fea64729c3c12ff8e4a'
 
 def replace_once(source, before, after):
     if source.count(before) != 1:
@@ -104,6 +106,61 @@ def source_archive(checkout=None):
         raise ValueError('Source archive exceeds the size limit')
     return data
 
+def guided_sales(csv_text):
+    """Share the upstream sales fixture without publishing customer fields in the guide."""
+    products = ("Office Chair", "24-inch Monitor", "Mechanical Keyboard")
+    records = list(csv.DictReader(io.StringIO(csv_text)))
+    if len(records) != 5 or records[0] != records[-1]:
+        raise ValueError("Expected five rows with the chair order replayed last")
+    orders = []
+    for row in records:
+        amount = Decimal(row["total"]) * 100 if row["total"] else None
+        if amount is not None and (not amount.is_finite() or amount != amount.to_integral_value() or amount < 0):
+            raise ValueError("Expected a non-negative price in whole cents")
+        if row["channel"] not in ("Retail", "Online"):
+            raise ValueError("Unknown channel in the sales example")
+        orders.append({
+            "id": int(row["order_id"]),
+            "product": products.index(row["product"]),
+            "amount": int(amount) if amount is not None else None,
+            "channel": row["channel"],
+        })
+    if [o["id"] for o in orders] != [100002, 100003, 100004, 100005, 100002]:
+        raise ValueError("The sales example no longer matches the order IDs in the guide")
+    if [(o["product"], o["channel"], o["amount"] is None) for o in orders[:-1]] != [
+        (0, "Retail", False), (1, "Online", False), (2, "Online", True), (1, "Online", False)
+    ]:
+        raise ValueError("The products, channels or unpriced order changed in the guide")
+    if orders[1]["amount"] != orders[3]["amount"]:
+        raise ValueError("The two monitor orders must have the same price")
+    return orders
+
+
+def sales_script(front):
+    sample = front / "src/samples/sales-replay.csv"
+    orders = guided_sales(sample.read_text(encoding="utf-8-sig"))
+    return "window.salesReplay = " + json.dumps(orders, indent=2) + ";\n"
+
+
+def license_notices(work):
+    """Retain all package attributions and print identical license texts only once."""
+    modules = work / "frontend/node_modules"
+    store = modules / ".pnpm"
+    licenses = {}
+
+    def include(label, path):
+        if path.is_file():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            body = "\n".join(line.rstrip() for line in lines).rstrip()
+            licenses.setdefault(body, []).append(label)
+
+    include("DataFlow project", work / "LICENSE")
+    paths = [*store.glob("*/node_modules/*/LICENSE*"), *store.glob("*/node_modules/@*/*/LICENSE*")]
+    for path in sorted(paths):
+        include(path.relative_to(modules).as_posix(), path)
+    return "\n\n".join("\n".join(labels) + "\n" + body for body, labels in licenses.items()).rstrip() + "\n"
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,default=ROOT/'public/demos/dataflow');parser.add_argument('--source-checkout',type=Path,help='Read the pinned commit from a local Git checkout instead of downloading it');args=parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
@@ -133,17 +190,15 @@ def main():
         subprocess.run([pnpm,'install','--frozen-lockfile'],cwd=front,check=True)
         subprocess.run([pnpm,'typecheck'],cwd=front,check=True)
         subprocess.run([pnpm,'exec','vite','build','--base','/demos/dataflow/app/'],cwd=front,check=True)
+        guide_data = sales_script(front)
         output=args.output;output.mkdir(parents=True,exist_ok=True)
         if (output/'app').exists():shutil.rmtree(output/'app')
         shutil.copytree(front/'dist',output/'app')
+        (output / 'sales-replay.js').write_text(guide_data, encoding='utf-8')
         # No upload/account endpoint is reachable; the CSP is additional defense.
         p=output/'app/index.html';html=sandbox_entry(output/'app');html=html.replace('<head>','<head>\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'self\'">',1);p.write_text(html)
-        notices=[]
-        for file in sorted((front/'node_modules/.pnpm').glob('*/node_modules/*/LICENSE*')):
-            if file.is_file():notices.append(str(file.relative_to(front/'node_modules'))+'\n'+file.read_text(errors='replace'))
-        if (work/'LICENSE').exists():notices.insert(0,'DataFlow project\n'+(work/'LICENSE').read_text())
-        (output/'THIRD-PARTY-NOTICES.txt').write_text('\n\n'.join(notices))
-        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled and its file-selection handler removed', 'Five-order sales replay and its undo run in memory', 'Eight retail activities from the IBGE release are available for local comparison', 'Portuguese retail view shares the pinned filter, source rows and native CSV export','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
+        (output/'THIRD-PARTY-NOTICES.txt').write_text(license_notices(work), encoding="utf-8")
+        (output/'source.json').write_text(json.dumps({'repository':'MauricioTaguchi/data-analytics-platform','commit':COMMIT,'mode':'Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.','adaptations':['About this demo button displays a scope notice','File input disabled and its file-selection handler removed', 'The guided view and the workspace use the same five sales records from the pinned CSV', 'Eight retail activities from the IBGE release are available for local comparison', 'Portuguese retail view shares the pinned filter, source rows and native CSV export','Password reset fragments are removed without opening account actions','API interceptor rejects all requests','connect-src and form-action disabled','Upstream metric definitions, chart limits, totals and preview scope remain unchanged','Expandable tables retain the actual displayed chart values','Guided tour and status explain the sample-only scope','Supporting labels use readable sizes on small screens'],'source_archive_sha256':hashlib.sha256(data).hexdigest()},indent=2))
         if any(p.suffix.lower() in {'.ttf','.woff','.woff2','.otf'} for p in output.rglob('*')):raise ValueError('Unexpected font files in output')
         print('Built isolated sample-only DataFlow frontend from '+COMMIT)
 if __name__=='__main__':main()
