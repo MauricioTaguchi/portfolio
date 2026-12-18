@@ -12,21 +12,21 @@ const pageInfo = {
     locale: 'en_US',
     title: 'Maurício Taguchi — Data Analyst',
     description:
-      'I’m Maurício Taguchi, a data analyst in São Paulo. See how I match payments to invoices in Python and check revised IBGE figures against a Power BI report.',
+      'I’m Maurício Taguchi, a data analyst in São Paulo. See how I match payments to invoices in Python and compare a Power BI report with a later IBGE extract for the same quarter.',
   },
   pt: {
     lang: 'pt-BR',
     locale: 'pt_BR',
     title: 'Maurício Taguchi — Analista de Dados',
     description:
-      'Sou Maurício Taguchi, analista de dados em São Paulo. Veja como concilio pagamentos em Python e confiro o efeito de uma revisão do IBGE em um relatório do Power BI.',
+      'Sou Maurício Taguchi, analista de dados em São Paulo. Veja como concilio pagamentos em Python e comparo dados do IBGE para o mesmo trimestre em dois arquivos baixados em datas diferentes.',
   },
   ja: {
     lang: 'ja',
     locale: 'ja_JP',
     title: 'Maurício Taguchi — データアナリスト',
     description:
-      'サンパウロでデータ分析をしているMaurício Taguchiです。Pythonでの入金照合や、IBGEの改定値をPower BIのレポートと照らし合わせた例を紹介します。',
+      'サンパウロでデータ分析をしているMaurício Taguchiです。Pythonでの入金照合や、同じ四半期について異なる時期に取得したIBGEのデータを比較した例を紹介します。',
   },
 };
 

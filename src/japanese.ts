@@ -152,11 +152,11 @@ export const japanese = {
   "At FIPE, I often had to work out why a spreadsheet and a database query gave different results.": "FIPEでは、表計算ファイルとデータベースの集計結果が食い違うときに原因を調べていました。",
   "I checked the original records and wrote down the queries and steps so other researchers could repeat the analysis. I also used Python and R to automate parts of the data collection and processing.": "元の記録を確認し、ほかの研究員も分析を再現できるよう、使ったクエリや条件を記録しました。データの収集や加工の一部はPythonとRで自動化しました。",
   "Since August 2026, I’ve taken on freelance work. To quote a project by email, I ask for an example with personal details removed and a description of the report you need.": "2026年8月からフリーランスとして活動しています。個人情報を除いたサンプルとご希望の成果物を確認し、メールでお見積もりをお送りします。",
-  "My Power BI report and the latest IBGE data showed different figures for the same quarter. I checked the dates of the two extracts and kept both so you can see what changed.": "Power BIのレポートとIBGEの最新データで、同じ四半期の数値が異なっていました。取得日を確認し、違いを比較できるよう両方のデータを残しました。",
+  "My August Power BI report and the IBGE data I downloaded in December showed different figures for the same quarter. I kept both files so you can compare them.": "8月に作成したPower BIのレポートと12月に取得したIBGEのデータでは、同じ四半期の数値が異なっていました。比較できるように、両方のファイルを残しました。",
   "August 2026 extract": "2026年8月取得分",
   "December 2026 extract": "2026年12月取得分",
   "Monthly earnings in Q1 2026": "2026年第1四半期の月収",
   "I subtracted Maranhão’s estimate from Distrito Federal’s in each release.": "それぞれのデータで連邦区の平均月収からマラニョン州の平均月収を引きました。",
-  "The revision widened the gap by R$84.": "IBGEの改定で差額が84レアル広がりました。",
+  "The gap was R$84 wider in the December extract than in the August extract.": "12月に取得したデータでは、8月に取得したデータよりも差額が84レアル大きくなっていました。",
   "Please enter at least 10 characters, excluding spaces at either end.": "先頭と末尾の空白を除き、10文字以上入力してください。"
 } as const;

@@ -88,6 +88,7 @@ def check_homepage(page: Page, lang: str) -> None:
     comparison = page.locator('.income-comparison')
     links = comparison.locator('dt a')
     expect(links).to_have_count(2)
+    gaps = []
     for i, (edition, filename) in enumerate([('2026q1', 'income.csv'), (None, 'income-2026q3.csv')]):
         source = Path(__file__).resolve().parents[1] / 'public/case-studies/data' / filename
         with source.open(encoding='utf-8-sig') as csv_file:
@@ -102,6 +103,15 @@ def check_homepage(page: Page, lang: str) -> None:
         displayed = comparison.locator('dd').nth(i).inner_text().splitlines()
         amounts = [int(n.replace(',', '').replace('.', '')) for n in re.findall(r'\d[.,]\d{3}', ' '.join(displayed))]
         require(amounts == [df - ma, df, ma], 'Earnings comparison disagrees with ' + filename)
+        gaps.append(int(df - ma))
+    difference = gaps[1] - gaps[0]
+    summary = comparison.locator('p').last
+    for term in {
+        'en': ('August', 'December', f'R${difference}'),
+        'pt': ('agosto', 'dezembro', f'R$ {difference}'),
+        'ja': ('8月', '12月', f'{difference}レアル'),
+    }[lang]:
+        expect(summary).to_contain_text(term)
     validation = page.locator('#projetos .income-intro a[href$="#power-bi-validation"]')
     expect(validation).to_have_attribute('href', f'/case-studies/brazil-income.html?lang={lang}#power-bi-validation')
     for term in ('Power BI', 'DAX', '15'):

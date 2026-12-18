@@ -3,7 +3,7 @@ import { useLanguage, useLocalizedUrl, useTranslation } from './language';
 import { assetUrl } from './lib/assets';
 import { github, salesReplay } from './links';
 
-function IncomeRevision() {
+function IncomeComparison() {
   const t = useTranslation();
   const localUrl = useLocalizedUrl();
   const { language } = useLanguage();
@@ -49,7 +49,10 @@ function IncomeRevision() {
         ))}
       </dl>
       <p>
-        {t('The revision widened the gap by R$84.', 'Com a revisão do IBGE, a diferença ficou R$ 84 maior.')}
+        {t(
+          'The gap was R$84 wider in the December extract than in the August extract.',
+          'Na extração de dezembro, a diferença foi R$ 84 maior que na de agosto.',
+        )}
       </p>
     </div>
   );
@@ -128,8 +131,8 @@ export default function Projects() {
           </h3>
           <p>
             {t(
-              'My Power BI report and the latest IBGE data showed different figures for the same quarter. I checked the dates of the two extracts and kept both so you can see what changed.',
-              'Quando consultei o IBGE em dezembro, a diferença de renda entre o Distrito Federal e o Maranhão já não batia com o meu relatório de agosto. Guardei as duas bases para conferir de onde vieram os R$ 84 a mais.',
+              'My August Power BI report and the IBGE data I downloaded in December showed different figures for the same quarter. I kept both files so you can compare them.',
+              'Meu relatório de agosto no Power BI e os dados que baixei do IBGE em dezembro mostravam valores diferentes para o mesmo trimestre. Guardei os dois arquivos para você comparar.',
             )}
           </p>
           <div className="stack">
@@ -163,7 +166,7 @@ export default function Projects() {
             )}
           </a>
         </div>
-        <IncomeRevision />
+        <IncomeComparison />
       </article>
       {projects.map((project) => (
         <article className={'project ' + project.cls} key={project.repo}>
