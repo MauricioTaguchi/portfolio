@@ -31,7 +31,7 @@
       ranking: (leader, other, margin) => leader + ' leads ' + other + ' by ' + margin + ' in recorded sales.',
       basis: (rows, priced, missing) => rows + ' rows · ' + priced + ' with a recorded amount · ' + missing + ' missing amount.',
       totals: ['Recorded total', 'Mean priced order'], apply: 'Remove duplicate sale', undo: 'Undo last change',
-      note: 'Chair order 100002 appears twice with identical fields. The two monitor orders have different IDs, so both count. I left the keyboard order in the table and excluded it from the totals because its price was missing.',
+      note: 'The original file lists chair order 100002 twice. I counted both monitor orders because their IDs differ. The keyboard order stays in the table, but its missing price keeps it out of the total and the average.',
       orders: 'Orders included in the comparison', missing: 'Missing'
     },
     pt: {
@@ -43,7 +43,7 @@
       ranking: (leader, other, margin) => leader + ' supera ' + other + ' em ' + margin + ' nas vendas com valor informado.',
       basis: (rows, priced, missing) => rows + ' linhas · ' + priced + ' com valor informado · ' + missing + ' sem valor.',
       totals: ['Total com valor informado', 'Média dos pedidos com valor'], apply: 'Remover venda duplicada', undo: 'Desfazer alteração',
-      note: 'O pedido de cadeira 100002 aparece duas vezes com os mesmos dados. Os dois monitores têm números de pedido diferentes, por isso ambos entram na soma. Deixei o pedido do teclado na tabela e fora da soma porque faltava o preço.',
+      note: 'No arquivo original, o pedido 100002, da cadeira, aparece duas vezes. Mantive as duas vendas de monitores porque os pedidos têm números diferentes. O teclado está na tabela, mas ficou fora da soma e da média porque faltava o preço.',
       orders: 'Pedidos incluídos na comparação', missing: 'Sem valor'
     },
     ja: {
@@ -55,15 +55,12 @@
       ranking: (leader, other, margin) => '金額が記録された売上では、' + leader + 'が' + other + 'を' + margin + '上回ります。',
       basis: (rows, priced, missing) => '全' + rows + '行のうち、金額あり' + priced + '行、金額未入力' + missing + '行。',
       totals: ['金額が記録された売上合計', '金額のある注文の平均額'], apply: '重複した注文を除く', undo: '元に戻す',
-      note: '椅子の注文番号100002は、すべての項目が一致します。2件のモニターは注文番号が異なるため、どちらも集計します。キーボードの注文は金額が未入力のまま残ります。',
+      note: '元のファイルには椅子の注文（100002）が2回記録されています。モニターの注文は番号が異なるので、2件とも集計しました。キーボードの注文は表に残し、金額が未入力のため合計と平均の計算から除きました。',
       orders: '比較に使用した注文', missing: '未入力'
     }
   };
   // Pinned sales-replay.csv in the bundled workspace, with amounts in centavos.
-  const chair = {id:100002, date:'2024-01-02', customer:'John Santos', product:0, category:'Furniture', amount:89990, channel:'Retail', state:'RJ'};
-  const monitor = {id:100003, date:'2024-01-02', customer:'Carla Lima', product:1, category:'Computers', amount:69900, channel:'Online', state:'MG'};
-  const keyboard = {id:100004, date:'2024-01-03', customer:'Lucas Rocha', product:2, category:'Accessories', amount:null, channel:'Online', state:'SP'};
-  const sample = [chair, monitor, keyboard, {...monitor, id:100005}, {...chair}];
+  const sample = window.salesReplay;
   const moneyFormat = new Intl.NumberFormat(locale, {style:'currency', currency:'BRL'});
   const money = cents => moneyFormat.format(cents / 100);
   function cell(type, value, scope) {
