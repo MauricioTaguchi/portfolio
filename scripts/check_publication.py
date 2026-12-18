@@ -58,6 +58,32 @@ def inventory(directory: Path) -> dict[str, bytes]:
     return files
 
 
+def hiring_inventory(root: Path) -> dict[str, bytes]:
+    """Include the homepage bundles and project images as well as the linked demos."""
+    output = root / 'docs'
+    files = {'index.html': (output / 'index.html').read_bytes()}
+    for folder in ('assets', 'images', 'resume', 'case-studies', 'demos'):
+        directory = output / folder
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError(f'Missing or unsafe asset directory: {folder}')
+        count = len(files)
+        for path in sorted(directory.rglob('*')):
+            if path.is_symlink() or path.suffix == '.pyc' or '__pycache__' in path.parts:
+                raise ValueError(f'Unexpected published asset: {path}')
+            if path.is_file():
+                files[path.relative_to(output).as_posix()] = path.read_bytes()
+        if len(files) == count:
+            raise ValueError(f'Empty asset directory: {folder}')
+    for name in ('blog-entry.css', 'mobile-navigation.css', 'theme.css', 'theme.js', 'favicon.svg'):
+        files[name] = (output / name).read_bytes()
+    for path in (root / 'public/images').rglob('*'):
+        if path.is_file():
+            name = path.relative_to(root / 'public').as_posix()
+            if files.get(name) != path.read_bytes():
+                raise ValueError(f'Rebuild the portfolio image: {name}')
+    return files
+
+
 class SameOriginRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         target = urlsplit(newurl)
@@ -106,7 +132,7 @@ def wait_for_publication(
         if remaining <= 0:
             break
         sleep(min(interval, remaining))
-    raise TimeoutError(f'Published blog did not match this checkout. {reason}')
+    raise TimeoutError(f'Published files did not match this checkout. {reason}')
 
 
 def main() -> int:

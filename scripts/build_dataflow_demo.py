@@ -5,7 +5,7 @@ import csv
 from decimal import Decimal
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-COMMIT='734c33b896af626b31093fea64729c3c12ff8e4a'
+COMMIT='ed5979f6ca32a0151d924113ecb71262d1fef87c'
 
 def replace_once(source, before, after):
     if source.count(before) != 1:

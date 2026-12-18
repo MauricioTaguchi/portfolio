@@ -1,6 +1,6 @@
 {
   "repository": "MauricioTaguchi/data-analytics-platform",
-  "commit": "734c33b896af626b31093fea64729c3c12ff8e4a",
+  "commit": "ed5979f6ca32a0151d924113ecb71262d1fef87c",
   "mode": "Synthetic sales examples and the December 2025 IBGE retail release; in-memory transformations; account actions, API requests and file upload disabled.",
   "adaptations": [
     "About this demo button displays a scope notice",
@@ -16,5 +16,5 @@
     "Guided tour and status explain the sample-only scope",
     "Supporting labels use readable sizes on small screens"
   ],
-  "source_archive_sha256": "9a230e9566f6e7103301846503a352670f3dbeefc6f4eedab1125ebbe93521d1"
+  "source_archive_sha256": "cbdd2e34dc2f2638e8d1a877e769ac029b3797d3e81cae1377044f6389cbce20"
 }

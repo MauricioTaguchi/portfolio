@@ -409,7 +409,7 @@ function Services() {
         'A price that stays flat can mean the feed stopped. I can show the last reading alongside its arrival time and the delay between updates.',
         'Um preço parado na tela pode ser sinal de que os dados deixaram de chegar. Posso mostrar o último valor recebido, o horário de chegada e o intervalo entre as atualizações.',
       ),
-      proof: t('Inspect data freshness in MarketPulse', 'Ver a atualização dos dados no MarketPulse'),
+      proof: t('Compare delays in MarketPulse', 'Comparar atrasos no MarketPulse'),
       href: localUrl('demos/marketpulse/'),
       subject: t('Project enquiry: a live event dashboard', 'Projeto de painel de eventos em tempo real'),
     },
